@@ -1,0 +1,5 @@
+# Mac folder files
+.DS_Store
+
+# Working notes from Claude: private, never publish
+Claude outputs/
