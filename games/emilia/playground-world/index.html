@@ -67,6 +67,67 @@ body{height:100%;background:var(--page);color:var(--ui-fg);
 .btn.target{background:var(--ui-accent);color:#fff;transform:scale(1.15)}
 #town{top:calc(env(safe-area-inset-top,0px) + 14px);left:calc(env(safe-area-inset-left,0px) + 14px)}
 #reset{top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px)}
+#season{top:calc(env(safe-area-inset-top,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 78px);font-size:26px}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+body.gaming #fx{display:none}
+#wx{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;display:none}
+body.gaming #wx{display:none !important}
+.pl-seat{position:absolute;width:30px;height:30px;border-radius:50%;overflow:hidden;pointer-events:none}
+.pl-seat svg{position:absolute;left:-8px;top:-12px;width:52px;height:auto;overflow:visible}
+.item.locked{display:none}
+.item.swimming .shadow{background:transparent;border:3px solid rgba(255,255,255,.9);height:18px;bottom:calc(6% - 9px);left:10%;right:10%;opacity:1;transform:none}
+.fall{animation:fallflow .7s linear infinite}
+@keyframes fallflow{to{stroke-dashoffset:-48}}
+@media (prefers-reduced-motion:reduce){.fall{animation:none}}
+#advent{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;background:radial-gradient(circle at 50% 30%,#b33a3a,#6e1f1f)}
+#advent.on{display:flex}
+#advent .b-title{color:#fff}
+#advent .m-moves{background:#2f8a43}
+.adv-grid{flex:1;min-height:0;display:grid;gap:10px;padding:8px 16px calc(env(safe-area-inset-bottom,0px) + 16px);align-content:center;justify-content:center}
+.adv-door{position:relative;border:4px solid #3b2b2b;border-radius:14px;font:inherit;font-weight:600;color:#fff;cursor:pointer;padding:0;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25);text-shadow:0 2px 0 #3b2b2b;overflow:hidden}
+.adv-door .n{font-size:clamp(20px,4.5vh,36px)}
+.adv-door.open{background:#fff8e1 !important}
+.adv-door.open svg{width:72%;height:72%;overflow:visible}
+.adv-door .tag{position:absolute;left:5px;top:3px;font-size:13px;color:#3b2b2b;text-shadow:none}
+.adv-door.today{animation:advglow .9s ease-in-out infinite alternate}
+@keyframes advglow{to{box-shadow:0 0 0 6px #ffd23f,0 4px 0 rgba(0,0,0,.25)}}
+.adv-door.pop{animation:advpop .5s ease}
+.adv-door.no{animation:wiggle .4s ease}
+@keyframes advpop{50%{transform:scale(1.15) rotate(-3deg)}}
+.adv-door:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.adv-door.today,.adv-door.pop,.adv-door.no{animation:none}}
+#flyask{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(20,40,60,.3)}
+#flyask .card{width:min(360px,90vw)}
+#flight{position:fixed;inset:0;z-index:70;overflow:hidden;background:linear-gradient(#5fb6e8,#d6f1fb)}
+#flight.cold{background:linear-gradient(#9fc8ef,#f4f9ff)}
+#flight.hot{background:linear-gradient(#ffb36b,#ffe9a8)}
+.fl-plane{position:absolute;top:36%;width:min(64vw,440px);animation:flyby 3.4s ease-in-out forwards}
+.fl-plane svg{width:100%;height:auto;display:block;overflow:visible}
+@keyframes flyby{0%{left:-70%;transform:rotate(-8deg)}45%{left:calc(50% - min(32vw,220px));transform:translateY(-14px) rotate(0)}55%{left:calc(50% - min(32vw,220px));transform:translateY(6px)}100%{left:110%;transform:rotate(5deg)}}
+.fl-cloud{position:absolute;width:180px;height:60px;border-radius:40px;background:#fff;opacity:.9;animation:sweep 1.4s linear infinite}
+.fl-cloud::after{content:'';position:absolute;left:40px;top:-28px;width:90px;height:70px;border-radius:50%;background:#fff}
+@keyframes sweep{from{transform:translateX(110vw)}to{transform:translateX(-260px)}}
+.fl-msg{position:absolute;left:50%;top:14%;transform:translateX(-50%);background:var(--ui-bg);color:var(--ui-fg);padding:12px 24px;border-radius:999px;font-size:22px;font-weight:600;box-shadow:0 4px 0 var(--ui-shadow);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.fl-plane{animation:none;left:calc(50% - min(32vw,220px))}.fl-cloud{animation:none}}
+.fx-p{position:absolute;top:-40px;will-change:transform}
+.fx-snow{width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 3px rgba(120,160,200,.6);animation:fxfall var(--d) linear infinite}
+.fx-petal{width:var(--s);height:calc(var(--s) * .6);border-radius:60% 10%;background:#ffc2d6;animation:fxfall var(--d) linear infinite}
+.fx-confetti{width:var(--s);height:calc(var(--s) * .5);background:var(--c);border-radius:2px;animation:fxfall var(--d) linear infinite}
+.fx-heart{top:auto;bottom:-40px;color:#ff5d7a;font-size:var(--s);animation:fxrise var(--d) linear infinite}
+.fx-bat{width:60px;height:30px;animation:fxbat var(--d) linear infinite}
+@keyframes fxfall{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(var(--x),55vh) rotate(180deg)}100%{transform:translate(0,110vh) rotate(360deg)}}
+@keyframes fxrise{0%{transform:translate(0,0);opacity:0}10%{opacity:.85}100%{transform:translate(var(--x),-110vh);opacity:0}}
+@keyframes fxbat{0%{transform:translate(-80px,0)}25%{transform:translate(25vw,-30px)}50%{transform:translate(50vw,10px)}75%{transform:translate(75vw,-25px)}100%{transform:translate(calc(100vw + 80px),0)}}
+.fw{position:absolute;width:0;height:0}
+.fw i{position:absolute;width:9px;height:9px;margin:-4px;border-radius:50%;background:var(--c);animation:fwb 1.1s ease-out forwards}
+@keyframes fwb{0%{transform:rotate(var(--a)) translateX(0);opacity:1}100%{transform:rotate(var(--a)) translateX(90px);opacity:0}}
+.decor{position:absolute;left:0;top:0;height:800px;pointer-events:none;z-index:2;overflow:visible}
+.bulb{animation:twinkle 1.1s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:1}to{opacity:.35}}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .35s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scaleY(1)}to{transform:scaleY(.85) scaleX(1.05)}}
+.item.lit .art{filter:drop-shadow(0 0 14px #ffb347) drop-shadow(0 0 4px #ffd23f)}
+@media (prefers-reduced-motion:reduce){#fx{display:none}.bulb,.flame{animation:none}}
 .hidden{display:none !important}
 #place{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 20px);
   background:var(--ui-bg);color:var(--ui-fg);padding:8px 20px;border-radius:999px;font-size:18px;font-weight:600;
@@ -153,7 +214,7 @@ body.gaming .scene .item,body.gaming .scene .spot,body.gaming > .btn,body.gaming
 .dx-sw.on,.dx-chip.on,.dx-icon.on{box-shadow:0 0 0 4px var(--ui-accent);transform:scale(1.06)}
 .dx-sw:focus-visible,.dx-chip:focus-visible,.dx-icon:focus-visible,.dx-tab:focus-visible{outline:3px solid var(--ui-accent);outline-offset:3px}
 @media (orientation:portrait){.dx-body{flex-direction:column}.dx-preview{flex:0 0 36%}}
-.want{position:absolute;left:50%;top:-30%;width:100px;height:86px;margin-left:-50px;background:#fff;border:4px solid #3b2b2b;border-radius:42px;
+.want{position:absolute;left:50%;top:calc(-30% - 24px);width:100px;height:86px;margin-left:-50px;background:#fff;border:4px solid #3b2b2b;border-radius:42px;
   display:grid;place-items:center;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.15);animation:wantbob 2.4s ease-in-out infinite}
 .want::after{content:'';position:absolute;bottom:-16px;left:30px;width:16px;height:16px;background:#fff;border:4px solid #3b2b2b;border-radius:50%}
 .want svg{width:66%;height:66%;overflow:visible}
@@ -194,8 +255,31 @@ body.gaming .scene .item,body.gaming .scene .spot,body.gaming > .btn,body.gaming
 .crumb{position:absolute;width:11px;height:11px;margin:-5px 0 0 -5px;border-radius:50%;border:2px solid #3b2b2b;pointer-events:none;z-index:99999;
   animation:crumb .7s ease-in forwards}
 @keyframes crumb{100%{transform:translate(var(--dx),var(--dy));opacity:0}}
+.item.posed .shadow{opacity:0}
+.item.lying .want{top:calc(50% - 190px)}
+.siren-glow{opacity:0}
+.spot.flash .siren-glow{animation:sirenGlow .32s ease-in-out infinite alternate}
+@keyframes sirenGlow{0%{opacity:0}100%{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.spot.flash .siren-glow{animation:none;opacity:.7}}
 .pop-text{position:absolute;width:200px;margin-left:-100px;text-align:center;font-size:38px;font-weight:600;color:#fff;white-space:nowrap;
   text-shadow:0 3px 0 #3b2b2b,0 -2px 0 #3b2b2b,2px 0 0 #3b2b2b,-2px 0 0 #3b2b2b;pointer-events:none;z-index:99999;animation:floatUp 1.3s ease-out forwards}
+.car{position:absolute;pointer-events:none}
+.car-flip{position:relative}
+.car-layer{position:absolute;inset:0}
+.driver{position:absolute;overflow:hidden;display:none}
+.driver.on{display:block}
+.car .driver svg{position:absolute;left:0;width:100%;height:auto;overflow:visible}
+.driver svg *{cursor:grab;touch-action:none}
+.item.incar{display:none}
+.car svg{width:100%;height:100%;display:block;overflow:visible}
+.car svg *{pointer-events:visiblePainted;touch-action:pan-x;cursor:pointer}
+.car-bob,.car-flip{width:100%;height:100%}
+.car-bob.hop{animation:carhop .4s ease}
+@keyframes carhop{40%{transform:translateY(-16px)}}
+.wheel{transform-box:fill-box;transform-origin:center}
+.car.moving .wheel,.spot.driving .wheel{animation:spin .45s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.car.moving .wheel,.spot.driving .wheel{animation:none}.car-bob.hop{animation:none}}
 @media (prefers-reduced-motion:reduce){.item .art,.shadow,.spot .art{transition:none}.item.hop .art,.item.wiggle .art,.item.land .art,.spot.press .art{animation:none}}
 </style>
 </head>
@@ -205,6 +289,19 @@ body.gaming .scene .item,body.gaming .scene .spot,body.gaming > .btn,body.gaming
   <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 13 L14 4 L24 13"/><path d="M7 11 V24 H21 V11"/><path d="M12 24 V17 H16 V24"/></svg>
 </button>
 <button class="btn" id="reset" aria-label="Put everything back">↺</button>
+<button class="btn" id="season" aria-label="Change the celebration">✨</button>
+<div id="fx" aria-hidden="true"></div>
+<div id="wx" aria-hidden="true"></div>
+<div id="advent" aria-label="Advent calendar">
+  <div class="b-top">
+    <div class="m-moves" id="advday"></div>
+    <div class="b-title">Advent calendar</div>
+    <button class="pill" id="advclose">Done</button>
+  </div>
+  <div class="adv-grid" id="advgrid"></div>
+</div>
+<div id="flyask" class="hidden"><div class="card"><h2>Where shall we fly?</h2><p id="flyp"></p><div id="flybtns"></div></div></div>
+<div id="flight" class="hidden" aria-live="polite"></div>
 <div id="place">Town</div>
 <div class="toast" id="toast"></div>
 
@@ -325,6 +422,11 @@ const HATS = {
   chef: () => `<rect x="34" y="18" width="52" height="24" fill="#fff" ${S()}/><g fill="#fff" ${S()}><circle cx="40" cy="8" r="16"/><circle cx="60" cy="0" r="18"/><circle cx="80" cy="8" r="16"/></g><path d="M36 18 H84" stroke="#fff" stroke-width="10"/><path d="M34 42 H86" ${S(3)}/>`,
   flowers: () => [26, 38, 50, 62, 74, 86, 96].map((x, i) => `<circle cx="${x}" cy="${36 - Math.sin(i / 6 * Math.PI) * 14}" r="8" fill="${['#ff5d7a', '#ffd23f', '#b48cff', '#ff9a3d', '#3fa9f5', '#ff8fb1', '#4cd28a'][i]}" ${S(2)}/><circle cx="${x}" cy="${36 - Math.sin(i / 6 * Math.PI) * 14}" r="2.5" fill="#fff"/>`).join(''),
   bow: c => `<path d="M60 26 L36 10 L34 42Z M60 26 L84 10 L86 42Z" fill="${c}" ${S()}/><circle cx="60" cy="26" r="8" fill="${c}" ${S(3)}/>`,
+  santa: () => `<path d="M26 50 L60 4 Q82 -2 98 20 L102 36 L94 38 Q86 24 72 22 L94 50Z" fill="#e8504a" ${S()}/><rect x="18" y="42" width="84" height="16" rx="8" fill="#fff" ${S(3)}/><circle cx="100" cy="40" r="9" fill="#fff" ${S(3)}/>`,
+  bunny: c => `<ellipse cx="42" cy="2" rx="12" ry="32" transform="rotate(-12 42 2)" fill="#fff" ${S()}/><ellipse cx="42" cy="4" rx="5" ry="21" transform="rotate(-12 42 4)" fill="#ffc2d1"/><ellipse cx="78" cy="2" rx="12" ry="32" transform="rotate(12 78 2)" fill="#fff" ${S()}/><ellipse cx="78" cy="4" rx="5" ry="21" transform="rotate(12 78 4)" fill="#ffc2d1"/><path d="M24 46 Q60 18 96 46" fill="none" stroke="${OL}" stroke-width="10" stroke-linecap="round"/><path d="M24 46 Q60 18 96 46" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`,
+  witch: c => `<path d="M30 42 Q60 34 90 42 L70 -40 Q62 -34 58 -18Z" fill="${c}" ${S()}/><path d="M36 32 Q60 26 84 32 L86 40 Q60 34 34 40Z" fill="#ff9a3d" ${S(2)}/><ellipse cx="60" cy="44" rx="52" ry="9" fill="${c}" ${S()}/>`,
+  antlers: () => `<path d="M40 36 L30 6 M34 18 L20 12 M32 26 L18 26 M80 36 L90 6 M86 18 L100 12 M88 26 L102 26" fill="none" stroke="${OL}" stroke-width="10" stroke-linecap="round"/><path d="M40 36 L30 6 M34 18 L20 12 M32 26 L18 26 M80 36 L90 6 M86 18 L100 12 M88 26 L102 26" fill="none" stroke="#a0673f" stroke-width="5" stroke-linecap="round"/>`,
+  pirate: () => `<path d="M10 48 Q20 6 60 6 Q100 6 110 48 Q60 32 10 48Z" fill="#2b2f34" ${S()}/><path d="M18 44 Q60 30 102 44" fill="none" stroke="#ffd23f" stroke-width="4"/><circle cx="60" cy="22" r="7" fill="#fff"/><path d="M50 32 L70 40 M70 32 L50 40" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`,
   cowboy: c => `<path d="M38 36 Q36 4 60 4 Q84 4 82 36Z" fill="${c}" ${S()}/><path d="M10 34 Q60 52 110 34 Q104 48 60 50 Q16 48 10 34Z" fill="${c}" ${S()}/><rect x="38" y="26" width="44" height="7" fill="#3b2b2b"/>`
 };
 const SPECS = {
@@ -355,10 +457,11 @@ function kid(o) {
     front = `<path d="M21 74 Q18 24 60 24 Q102 24 99 74 Q96 54 86 48 Q74 58 56 50 Q36 52 21 74Z" fill="${h}" ${S()}/>`;
   }
   const legFill = o.bottomType === 'trousers' ? o.bottom : sk;
-  let lower = `<rect x="43" y="158" width="14" height="46" rx="6" fill="${legFill}" ${S()}/>
-               <rect x="63" y="158" width="14" height="46" rx="6" fill="${legFill}" ${S()}/>`;
-  if (o.socks) lower += `<rect x="43" y="186" width="14" height="14" fill="${o.socks}" ${S(3)}/><rect x="63" y="186" width="14" height="14" fill="${o.socks}" ${S(3)}/>`;
-  lower += `<ellipse cx="49" cy="206" rx="12" ry="7" fill="${o.shoes}" ${S()}/><ellipse cx="71" cy="206" rx="12" ry="7" fill="${o.shoes}" ${S()}/>`;
+  const sit = o.pose === 'sit', klt = sit ? 154 : 158, klb = sit ? 183 : 204;
+  let lower = [43, 63].map(x => `<rect x="${x}" y="${klt}" width="14" height="${klb - klt}" rx="6" fill="${legFill}" ${S()}/>`).join('');
+  if (sit) lower += [50, 70].map(x => `<ellipse cx="${x}" cy="164" rx="11" ry="9" fill="${legFill}" ${S(3)}/>`).join('');
+  if (o.socks) lower += [43, 63].map(x => `<rect x="${x}" y="${klb - 18}" width="14" height="14" fill="${o.socks}" ${S(3)}/>`).join('');
+  lower += `<ellipse cx="49" cy="${klb + 2}" rx="12" ry="7" fill="${o.shoes}" ${S()}/><ellipse cx="71" cy="${klb + 2}" rx="12" ry="7" fill="${o.shoes}" ${S()}/>`;
   if (o.bottomType === 'skirt') lower += `<path d="M36 150 L84 150 L92 182 Q60 190 28 182Z" fill="${o.bottom}" ${S()}/>`;
   if (o.bottomType === 'shorts') lower += `<path d="M36 150 H84 L87 182 H64 L60 170 L56 182 H33Z" fill="${o.bottom}" ${S()}/>`;
   if (o.bottomType === 'trousers') lower += `<path d="M36 150 H84 L80 166 H40Z" fill="${o.bottom}" ${S()}/>`;
@@ -421,7 +524,8 @@ function dog() {
 }
 
 function person(o) {
-  const [tb, lt, lb, HH] = { kid: [160, 158, 204, 216], adult: [186, 182, 252, 264], baby: [148, 144, 166, 180] }[o.type || 'kid'];
+  let [tb, lt, lb, HH] = { kid: [160, 158, 204, 216], adult: [186, 182, 252, 264], baby: [148, 144, 166, 180] }[o.type || 'kid'];
+  if (o.pose === 'sit') { lb = tb + Math.round((lb - lt) * .5); lt = tb - 6; }
   const h = o.hair, sk = o.skin;
   const hc = (x, y, r) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${h}" ${S()}/>`;
   const cap = `<path d="M21 76 Q16 24 60 24 Q104 24 99 76 Q92 50 60 48 Q28 50 21 76Z" fill="${h}" ${S()}/>`;
@@ -446,6 +550,7 @@ function person(o) {
   const bt = o.bottomType, baby = o.type === 'baby';
   const legFill = bt === 'trousers' ? o.bottom : bt === 'onesie' ? o.top : (o.tights || sk);
   let lower = [43, 63].map(x => `<rect x="${baby ? x - 1 : x}" y="${lt}" width="${baby ? 16 : 14}" height="${lb - lt}" rx="6" fill="${legFill}" ${S()}/>`).join('');
+  if (o.pose === 'sit') lower += [50, 70].map(x => `<ellipse cx="${x}" cy="${tb + 4}" rx="11" ry="9" fill="${legFill}" ${S(3)}/>`).join('');
   if (o.socks) lower += [43, 63].map(x => `<rect x="${x}" y="${lb - 18}" width="14" height="14" fill="${o.socks}" ${S(3)}/>`).join('');
   lower += `<ellipse cx="49" cy="${lb + 2}" rx="12" ry="7" fill="${o.shoes}" ${S()}/><ellipse cx="71" cy="${lb + 2}" rx="12" ry="7" fill="${o.shoes}" ${S()}/>`;
   if (bt === 'skirt') lower += `<path d="M36 ${tb - 10} L84 ${tb - 10} L92 ${tb + 22} Q60 ${tb + 30} 28 ${tb + 22}Z" fill="${o.bottom}" ${S()}/>`;
@@ -987,6 +1092,140 @@ const OBJ = {
   tomato: () => svg('0 0 46 42', `
     <circle cx="23" cy="24" r="17" fill="#e8504a" ${S(3)}/><ellipse cx="16" cy="18" rx="4" ry="6" fill="#ff8a80"/>
     <path d="M23 8 L17 4 M23 8 L30 3 M23 8 L23 0 M23 8 L14 10 M23 8 L32 10" stroke="#3f9a4a" stroke-width="4" stroke-linecap="round"/>`),
+  plaster: (c = '#f2c08f', d = '#d99a63') => svg('0 0 76 34', `
+    <rect x="4" y="6" width="68" height="22" rx="11" fill="${c}" ${S(3)}/>
+    <rect x="27" y="8" width="22" height="18" rx="3" fill="#fff6ea" ${S(2)}/>
+    <g fill="${d}"><circle cx="14" cy="17" r="1.8"/><circle cx="20" cy="12.5" r="1.8"/><circle cx="20" cy="21.5" r="1.8"/><circle cx="56" cy="12.5" r="1.8"/><circle cx="56" cy="21.5" r="1.8"/><circle cx="62" cy="17" r="1.8"/></g>`),
+  medicine: (c = '#ff8fb1') => svg('0 0 44 72', `
+    <rect x="13" y="2" width="18" height="12" rx="3" fill="#fff" ${S(2.5)}/>
+    <path d="M10 16 Q10 12 14 12 H30 Q34 12 34 16 L38 26 V66 Q38 70 34 70 H10 Q6 70 6 66 V26Z" fill="${c}" ${S(3)}/>
+    <rect x="10" y="34" width="24" height="22" rx="3" fill="#fff"/>
+    <path d="M22 52 Q14 46 14 41 Q14 37 18 37 Q21 37 22 40 Q23 37 26 37 Q30 37 30 41 Q30 46 22 52Z" fill="#e8504a"/>`),
+  stetho: () => svg('0 0 84 84', `
+    <path d="M22 8 Q14 32 30 44 Q42 54 54 44 Q70 32 62 8 M42 50 Q40 70 54 70" fill="none" stroke="${OL}" stroke-width="9" stroke-linecap="round"/>
+    <path d="M22 8 Q14 32 30 44 Q42 54 54 44 Q70 32 62 8 M42 50 Q40 70 54 70" fill="none" stroke="#3fa9f5" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="22" cy="7" r="5" fill="#3d474c"/><circle cx="62" cy="7" r="5" fill="#3d474c"/>
+    <circle cx="64" cy="70" r="12" fill="#c9ced6" ${S(3)}/><circle cx="64" cy="70" r="5" fill="#fff"/>`),
+  thermo: () => svg('0 0 26 74', `
+    <rect x="7" y="4" width="12" height="56" rx="6" fill="#fff" ${S(3)}/>
+    <rect x="11" y="26" width="4" height="34" fill="#e8504a"/>
+    <path d="M19 16 h-4 M19 26 h-4 M19 36 h-4 M19 46 h-4" stroke="${OL}" stroke-width="2"/>
+    <circle cx="13" cy="63" r="9" fill="#e8504a" ${S(3)}/>`),
+  bandage: () => svg('0 0 64 50', `
+    <path d="M10 44 Q4 48 10 48 H40" fill="none" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="M10 44 Q4 48 10 48 H40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <rect x="8" y="8" width="40" height="36" rx="5" fill="#fff8ee" ${S(3)}/>
+    <path d="M18 8 V44 M28 8 V44 M38 8 V44" stroke="#efe3d0" stroke-width="2"/>
+    <ellipse cx="48" cy="26" rx="9" ry="18" fill="#fff" ${S(3)}/><ellipse cx="48" cy="26" rx="3.5" ry="7" fill="#e3ddd1"/>`),
+  card: () => svg('0 0 56 64', `
+    <path d="M6 60 L12 6 H50 L44 60Z" fill="#ffd36b" ${S(3)}/>
+    <path d="M28 44 Q16 36 17 28 Q18 22 23 22 Q26 22 28 26 Q30 22 33 22 Q38 22 39 28 Q40 36 28 44Z" fill="#ff5d7a" ${S(2)}/>`),
+  drip: () => svg('0 0 80 250', `
+    <path d="M40 26 V228 M16 28 H64 M14 236 L40 222 L66 236" fill="none" ${S(5)}/>
+    <path d="M44 32 h22 v44 q0 10 -11 10 q-11 0 -11 -10z" fill="#bfe8ff" ${S(3)}/>
+    <path d="M44 54 h22 v22 q0 10 -11 10 q-11 0 -11 -10z" fill="#7fc4f0"/>
+    <path d="M44 32 h22 v44 q0 10 -11 10 q-11 0 -11 -10z" fill="none" ${S(3)}/>
+    <path d="M55 88 Q62 140 48 190" fill="none" stroke="#9fdcf5" stroke-width="3"/>
+    <circle cx="14" cy="240" r="7" fill="#3d474c" ${S(2)}/><circle cx="66" cy="240" r="7" fill="#3d474c" ${S(2)}/>`),
+  wheelchair: () => svg('0 0 150 160', `
+    <path d="M40 18 V96 H112 L128 140 H142" fill="none" stroke="${OL}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 18 V96 H112 L128 140 H142" fill="none" stroke="#5a6270" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M40 20 L22 16" stroke="${OL}" stroke-width="9" stroke-linecap="round"/>
+    <rect x="44" y="20" width="16" height="66" rx="6" fill="#3fa9f5" ${S(3)}/>
+    <rect x="46" y="82" width="70" height="16" rx="6" fill="#3fa9f5" ${S(3)}/>
+    <circle cx="64" cy="112" r="40" fill="none" stroke="${OL}" stroke-width="10"/><circle cx="64" cy="112" r="40" fill="none" stroke="#c9ced6" stroke-width="5"/>
+    <path d="M64 76 V148 M28 112 H100 M38 86 L90 138 M90 86 L38 138" stroke="#c9ced6" stroke-width="2.5"/>
+    <circle cx="64" cy="112" r="7" fill="#3d474c" ${S(2)}/>
+    <circle cx="132" cy="148" r="9" fill="#3d474c" ${S(3)}/>`),
+  hbed: (c = '#7fc4f0') => svg('0 0 320 190', `
+    <path d="M70 144 V172 M290 144 V172" fill="none" ${S(6)}/>
+    <circle cx="70" cy="178" r="9" fill="#3d474c" ${S(3)}/><circle cx="290" cy="178" r="9" fill="#3d474c" ${S(3)}/>
+    <rect x="6" y="20" width="58" height="160" rx="14" fill="#dfe4e8" ${S(4)}/>
+    <rect x="16" y="32" width="38" height="52" rx="8" fill="#9fdcf5" ${S(3)}/>
+    <rect x="300" y="70" width="16" height="110" rx="6" fill="#dfe4e8" ${S(3)}/>
+    <rect x="40" y="90" width="270" height="44" rx="10" fill="#fff" ${S(4)}/>
+    <path d="M130 92 H308 V132 H130Z" fill="${c}"/>
+    <path d="M130 92 H308 V132 H130Z" fill="none" ${S(3)}/>
+    <path d="M130 104 H308" stroke="#fff" stroke-width="5" opacity=".7"/>
+    <ellipse cx="88" cy="88" rx="36" ry="14" fill="#fff" ${S(3)}/>
+    <rect x="36" y="132" width="278" height="12" rx="5" fill="#c9ced6" ${S(3)}/>`),
+  couch: () => svg('0 0 280 150', `
+    <path d="M40 80 V138 M240 80 V138" fill="none" ${S(7)}/>
+    <path d="M30 138 H250" ${S(6)}/>
+    <rect x="10" y="50" width="260" height="32" rx="12" fill="#4fb3a5" ${S(4)}/>
+    <path d="M10 62 Q8 30 30 22 L70 50Z" fill="#4fb3a5" ${S(4)}/>
+    <rect x="70" y="46" width="200" height="12" rx="4" fill="#fff" ${S(2.5)}/>
+    <rect x="20" y="82" width="240" height="10" rx="4" fill="#c9ced6" ${S(3)}/>`),
+  suitcase: (c = '#e8504a') => svg('0 0 90 84', `
+    <path d="M32 20 V8 H58 V20" fill="none" ${S(5)}/>
+    <rect x="6" y="20" width="78" height="58" rx="10" fill="${c}" ${S(4)}/>
+    <path d="M26 20 V78 M64 20 V78" stroke="${OL}" stroke-width="3"/>
+    <rect x="38" y="40" width="14" height="14" rx="3" fill="#ffd23f" ${S(2)}/>`),
+  penguin: () => svg('0 0 70 92', `
+    <ellipse cx="35" cy="54" rx="28" ry="34" fill="#2b2f34" ${S(3)}/>
+    <ellipse cx="35" cy="60" rx="19" ry="26" fill="#fff"/>
+    <circle cx="35" cy="24" r="20" fill="#2b2f34" ${S(3)}/>
+    <ellipse cx="35" cy="28" rx="13" ry="11" fill="#fff"/>
+    <circle cx="29" cy="24" r="3" fill="#2a1d1d"/><circle cx="41" cy="24" r="3" fill="#2a1d1d"/>
+    <path d="M30 31 L40 31 L35 38Z" fill="#ff9a3d" ${S(2)}/>
+    <path d="M22 88 H32 L27 82Z M38 88 H48 L43 82Z" fill="#ff9a3d" ${S(2)}/>`),
+  parrot: () => svg('0 0 70 100', `
+    <path d="M30 70 L22 98 M40 70 L44 98" fill="none" stroke="#3fa9f5" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="35" cy="52" rx="20" ry="28" fill="#e8504a" ${S(3)}/>
+    <path d="M18 50 Q8 70 20 80 Q26 66 28 52Z" fill="#4cd28a" ${S(2.5)}/>
+    <circle cx="36" cy="24" r="16" fill="#e8504a" ${S(3)}/>
+    <circle cx="40" cy="20" r="5" fill="#fff" ${S(2)}/><circle cx="41" cy="20" r="2" fill="#2a1d1d"/>
+    <path d="M50 22 Q62 24 56 36 Q52 30 46 30Z" fill="#ffd23f" ${S(2.5)}/>`),
+  turtle: () => svg('0 0 120 66', `
+    <ellipse cx="104" cy="40" rx="13" ry="11" fill="#7fd36a" ${S(3)}/><circle cx="108" cy="37" r="2.5" fill="#2a1d1d"/>
+    <ellipse cx="30" cy="58" rx="12" ry="7" fill="#7fd36a" ${S(3)}/><ellipse cx="80" cy="58" rx="12" ry="7" fill="#7fd36a" ${S(3)}/>
+    <path d="M12 52 Q14 12 56 10 Q98 12 98 52Z" fill="#3f9a4a" ${S(4)}/>
+    <path d="M40 18 L36 50 M72 18 L76 50 M20 36 H92" stroke="#2f7a3a" stroke-width="3"/>`),
+  coconut: () => svg('0 0 56 64', `
+    <path d="M30 22 L42 2" stroke="#ff5d7a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M6 30 Q6 62 28 62 Q50 62 50 30Z" fill="#8a5a3c" ${S(3)}/>
+    <ellipse cx="28" cy="30" rx="22" ry="7" fill="#fff8ee" ${S(3)}/>
+    <path d="M38 30 l10 -10 M38 30 l12 -2" stroke="#4cd28a" stroke-width="4" stroke-linecap="round"/>`),
+  hammock: () => svg('0 0 280 210', `
+    <path d="M20 206 V30 M260 206 V30" fill="none" stroke="${OL}" stroke-width="14" stroke-linecap="round"/><path d="M20 206 V30 M260 206 V30" fill="none" stroke="#a0673f" stroke-width="8" stroke-linecap="round"/>
+    <path d="M20 60 L50 100 M260 60 L230 100" fill="none" ${S(3)}/>
+    <path d="M48 98 Q140 170 232 98 L232 108 Q140 186 48 108Z" fill="#ff9a3d" ${S(4)}/>
+    <path d="M70 116 Q140 162 210 116" fill="none" stroke="#ffd23f" stroke-width="5"/>`),
+  deckchair: (c = '#3fa9f5') => svg('0 0 120 130', `
+    <path d="M20 126 L90 30 M96 126 L40 50" fill="none" stroke="${OL}" stroke-width="10" stroke-linecap="round"/><path d="M20 126 L90 30 M96 126 L40 50" fill="none" stroke="#e1b07e" stroke-width="5" stroke-linecap="round"/>
+    <path d="M34 92 L86 30 L106 42 L58 104Z" fill="${c}" ${S(3)}/>
+    <path d="M47 77 L96 36 M60 90 L102 48" stroke="#fff" stroke-width="6"/>
+    <path d="M34 92 L86 30 L106 42 L58 104Z" fill="none" ${S(3)}/>
+    <path d="M20 84 H100" ${S(5)}/>`),
+  pram: (c = '#9fdcf5', d = '#3fa9f5') => svg('0 0 190 170', `
+    <path d="M150 60 L176 20 H188" fill="none" ${S(6)}/>
+    <path d="M62 112 L50 142 M118 112 L130 142" fill="none" ${S(5)}/>
+    <path d="M20 60 H162 Q160 112 110 116 H70 Q22 112 20 60Z" fill="${c}" ${S(4)}/>
+    <path d="M22 62 Q22 14 74 10 L86 62Z" fill="${d}" ${S(4)}/>
+    <path d="M30 40 L80 36 M44 22 L82 24" stroke="#fff" stroke-width="3" opacity=".6"/>
+    <circle cx="50" cy="150" r="16" fill="#3d474c" ${S(3)}/><circle cx="50" cy="150" r="5" fill="#c9ced6"/>
+    <circle cx="130" cy="150" r="16" fill="#3d474c" ${S(3)}/><circle cx="130" cy="150" r="5" fill="#c9ced6"/>`),
+  babybottle: () => svg('0 0 30 66', `
+    <path d="M11 14 Q11 2 15 2 Q19 2 19 14Z" fill="#f2c08f" ${S(2)}/>
+    <rect x="6" y="12" width="18" height="8" rx="3" fill="#ff8fb1" ${S(2.5)}/>
+    <rect x="5" y="20" width="20" height="44" rx="6" fill="#fff" ${S(3)}/>
+    <rect x="7" y="34" width="16" height="28" rx="4" fill="#fff8e1"/>
+    <path d="M9 30 h6 M9 40 h6 M9 50 h6" stroke="#9fdcf5" stroke-width="2"/>`),
+  toothbrush: (c = '#3fa9f5') => svg('0 0 28 86', `
+    <rect x="9" y="22" width="10" height="62" rx="5" fill="${c}" ${S(3)}/>
+    <rect x="6" y="4" width="16" height="22" rx="3" fill="#fff" ${S(3)}/>
+    <path d="M10 6 V24 M14 6 V24 M18 6 V24" stroke="#bfe8ff" stroke-width="2"/>`),
+  toothpaste: () => svg('0 0 80 34', `
+    <path d="M6 6 H52 L62 12 V22 L52 28 H6 Q2 28 2 24 V10 Q2 6 6 6Z" fill="#fff" ${S(3)}/>
+    <rect x="62" y="11" width="14" height="12" rx="3" fill="#4cd28a" ${S(2.5)}/>
+    <path d="M12 12 H42 M12 18 H36" stroke="#3fa9f5" stroke-width="4" stroke-linecap="round"/>`),
+  dchair: () => svg('0 0 240 200', `
+    <ellipse cx="130" cy="190" rx="70" ry="9" fill="#8d969e" ${S(3)}/>
+    <rect x="110" y="138" width="40" height="52" fill="#c9ced6" ${S(4)}/>
+    <path d="M200 116 V70 H232" fill="none" ${S(5)}/><rect x="212" y="58" width="28" height="10" rx="4" fill="#fff" ${S(3)}/>
+    <path d="M74 118 L22 42 Q16 32 28 28 L42 24 Q52 22 56 32 L104 116Z" fill="#4fb3a5" ${S(4)}/>
+    <ellipse cx="30" cy="22" rx="22" ry="12" fill="#4fb3a5" ${S(3)}/>
+    <rect x="62" y="110" width="150" height="32" rx="14" fill="#4fb3a5" ${S(4)}/>
+    <path d="M208 126 L232 168 H212" fill="none" ${S(5)}/>`),
   balloon: () => svg('0 0 70 200', `
     <path d="M35 86 Q24 130 40 160 Q48 180 34 198" fill="none" ${S(2.5)}/>
     <ellipse cx="35" cy="44" rx="30" ry="38" fill="#ff5d7a" ${S()}/>
@@ -1212,7 +1451,7 @@ const BUILD = {
     <path d="M10 120 L210 20 L410 120Z" fill="#ff7a6b" ${S()}/>
     <circle cx="210" cy="84" r="24" fill="#2a9d8f" ${S(3)}/><path d="M210 64 l5 11 12 1.5 -9 8 2.5 12 -10.5 -6 -10.5 6 2.5 -12 -9 -8 12 -1.5Z" fill="#ff9a8a" ${S(2)}/>
     <rect x="16" y="116" width="388" height="26" fill="#f4f1ea" ${S()}/>
-    ${plaque(210, 129, 160, 'Lee’s Bank', '#fff', 22)}
+    ${plaque(210, 129, 160, 'Town Bank', '#fff', 22)}
     <rect x="30" y="142" width="360" height="226" fill="#f4f1ea" ${S()}/>
     ${[56, 126, 266, 336].map(x => `<rect x="${x}" y="150" width="30" height="210" fill="#fff" ${S(3)}/><rect x="${x - 6}" y="148" width="42" height="10" fill="#e3ddd1" ${S(2)}/><rect x="${x - 6}" y="352" width="42" height="10" fill="#e3ddd1" ${S(2)}/>`).join('')}
     <path d="M176 368 V250 Q210 214 244 250 V368Z" fill="#2a9d8f" ${S()}/><path d="M210 232 V368" ${S(3)}/>
@@ -1355,6 +1594,108 @@ const BUILD = {
     <circle cx="100" cy="102" r="13" fill="#ffe3f4" stroke="#d98ac0" stroke-width="3"/><circle cx="96" cy="97" r="3" fill="#fff"/>
     <circle cx="124" cy="116" r="8" fill="#dcffe6" stroke="#5cc27a" stroke-width="2.5"/>
     <text x="85" y="148" font-size="14" fill="#ff7a3d" ${TXT}>Tap to play</text>`),
+  hospital: () => svg('0 0 600 460', `
+    ${[[20, 'Babies', '#ffb3c7'], [420, 'Dentist', '#bff5c9']].map(([x, label, c]) => `
+      <rect x="${x}" y="170" width="160" height="284" fill="#eef4f7" ${S()}/>
+      <rect x="${x - 8}" y="156" width="176" height="22" rx="6" fill="#3fa9f5" ${S()}/>
+      ${[0, 1].map(r => [0, 1].map(k => `<rect x="${x + 22 + k * 64}" y="${200 + r * 78}" width="52" height="52" rx="4" fill="#9fdcf5" ${S(3)}/><path d="M${x + 48 + k * 64} ${200 + r * 78} V${252 + r * 78}" ${S(2)}/>`).join('')).join('')}
+      <rect x="${x + 22}" y="360" width="116" height="36" rx="10" fill="${c}" ${S(3)}/>
+      <text x="${x + 80}" y="385" font-size="20" fill="${OL}" ${TXT}>${label}</text>`).join('')}
+    <rect x="170" y="80" width="260" height="374" fill="#f4f6f7" ${S()}/>
+    <rect x="170" y="270" width="260" height="14" fill="#9fdcf5"/>
+    <rect x="158" y="64" width="284" height="26" rx="6" fill="#3fa9f5" ${S()}/>
+    <rect x="256" y="8" width="88" height="62" rx="12" fill="#f4f6f7" ${S()}/>
+    <circle cx="300" cy="38" r="24" fill="#3fa9f5" ${S(3)}/>
+    <text x="300" y="49" font-size="32" fill="#fff" ${TXT}>H</text>
+    ${[[192, 104], [372, 104], [192, 186], [372, 186]].map(([x, y]) => `<rect x="${x}" y="${y}" width="36" height="54" rx="4" fill="#9fdcf5" ${S(3)}/>`).join('')}
+    <path d="M300 160 Q272 142 272 124 Q272 108 286 108 Q296 108 300 118 Q304 108 314 108 Q328 108 328 124 Q328 142 300 160Z" fill="#ff5d7a" ${S(3)}/>
+    ${plaque(300, 222, 150, 'Hospital', '#fff', 26)}
+    <rect x="218" y="302" width="164" height="22" rx="6" fill="#e8504a" ${S(3)}/>
+    <rect x="240" y="324" width="120" height="130" fill="#bfe8ff" ${S()}/><path d="M300 324 V454" ${S(3)}/>
+    <path d="M258 340 L276 358 M320 340 L338 358" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="200" cy="450" rx="26" ry="12" fill="#5cc27a" ${S(3)}/><ellipse cx="400" cy="450" rx="26" ry="12" fill="#5cc27a" ${S(3)}/>`),
+  airport: () => svg('0 0 520 420', `
+    <rect x="410" y="20" width="60" height="390" fill="#dfe4e8" ${S()}/>
+    <path d="M396 40 H484 L476 96 H404Z" fill="#9fdcf5" ${S()}/><rect x="392" y="24" width="96" height="20" rx="6" fill="#3d474c" ${S(3)}/>
+    <path d="M440 24 V6" ${S(3)}/><circle cx="440" cy="6" r="5" fill="#e8504a" ${S(2)}/>
+    <path d="M10 150 Q205 60 400 150 V414 H10Z" fill="#f4f6f7" ${S()}/>
+    <path d="M10 150 Q205 60 400 150" fill="none" stroke="#3fa9f5" stroke-width="16"/>
+    <path d="M10 150 Q205 60 400 150" fill="none" ${S()}/>
+    <rect x="30" y="220" width="350" height="194" fill="#bfe8ff" ${S()}/>
+    ${[100, 170, 240, 310].map(x => `<path d="M${x} 220 V414" ${S(3)}/>`).join('')}
+    ${plaque(205, 180, 170, 'Airport', '#ffd23f', 26)}
+    <path d="M300 128 l40 -10 l8 6 l-30 14 l6 14 -8 2 -10 -12 -18 8Z" fill="#3fa9f5" ${S(2.5)}/>`),
+  plane: (stairs = true) => svg('0 0 600 230', `
+    <path d="M44 118 L22 18 Q22 8 34 10 L112 96Z" fill="#3fa9f5" ${S(4)}/>
+    <path d="M60 64 Q48 54 48 46 Q48 40 54 40 Q58 40 60 44 Q62 40 66 40 Q72 40 72 46 Q72 54 60 64Z" fill="#fff"/>
+    <path d="M30 98 Q42 80 92 78 H470 Q540 80 582 118 Q560 152 470 152 H92 Q42 150 30 130Z" fill="#fff" ${S(4)}/>
+    <path d="M36 128 H572" stroke="#3fa9f5" stroke-width="9"/>
+    <path d="M30 98 Q42 80 92 78 H470 Q540 80 582 118 Q560 152 470 152 H92 Q42 150 30 130Z" fill="none" ${S(4)}/>
+    <path d="M522 96 Q548 98 564 112 H524Z" fill="#9fdcf5" ${S(3)}/>
+    ${Array.from({ length: 6 }, (_, i) => `<circle cx="${180 + i * 48}" cy="102" r="15" fill="#bfe8ff" ${S(3)}/>`).join('')}
+    <rect x="480" y="90" width="26" height="50" rx="6" fill="#e9f7ff" ${S(3)}/>
+    <path d="M44 116 L100 116 L74 142 H48Z" fill="#c9ced6" ${S(3)}/>
+    <path d="M140 152 V198 M450 152 V198" ${S(6)}/>
+    <circle cx="140" cy="208" r="14" fill="#3d474c" ${S(3)}/><circle cx="450" cy="208" r="14" fill="#3d474c" ${S(3)}/>
+    <path d="M230 132 L336 132 L274 200 H236Z" fill="#c9ced6" ${S(4)}/>
+    <rect x="250" y="148" width="74" height="28" rx="14" fill="#8d969e" ${S(3)}/>
+    ${stairs ? `<path d="M500 140 L552 226 H590 L538 140Z" fill="#dfe4e8" ${S(3)}/><path d="M512 160 H550 M524 180 H562 M536 200 H574" ${S(2.5)}/>` : ''}`),
+  snowhill: () => svg('0 0 380 330', `
+    <path d="M14 330 V58 H110 Q230 104 362 292 L380 330Z" fill="#f4f9ff" ${S(4)}/>
+    <path d="M30 320 V80 M30 120 H96 M30 170 H96 M30 220 H96 M30 270 H96" fill="none" stroke="#bfd8ee" stroke-width="5"/>
+    <path d="M110 58 Q230 104 362 292" fill="none" stroke="#9fc8ef" stroke-width="10" stroke-linecap="round"/>
+    <path d="M40 58 V18" ${S(3)}/><path d="M40 18 L66 26 L40 34Z" fill="#e8504a" ${S(2)}/>
+    <path d="M70 58 Q66 40 80 38 H112 Q122 40 118 50" fill="none" ${S(5)}/><path d="M66 54 H122" stroke="${OL}" stroke-width="8" stroke-linecap="round"/><path d="M66 54 H122" stroke="#e8504a" stroke-width="4" stroke-linecap="round"/>`),
+  tooth: () => svg('0 0 170 190', `
+    <path d="M85 30 Q60 6 36 16 Q8 30 18 76 Q24 104 34 140 Q40 172 54 172 Q68 172 72 140 Q76 118 85 118 Q94 118 98 140 Q102 172 116 172 Q130 172 136 140 Q146 104 152 76 Q162 30 134 16 Q110 6 85 30Z" fill="#fff" ${S(5)}/>
+    <ellipse cx="62" cy="70" rx="6" ry="8" fill="#2a1d1d"/><ellipse cx="108" cy="70" rx="6" ry="8" fill="#2a1d1d"/>
+    <circle cx="48" cy="88" r="8" fill="#ff7f7f" opacity=".45"/><circle cx="122" cy="88" r="8" fill="#ff7f7f" opacity=".45"/>
+    <path d="M70 92 Q85 106 100 92" fill="none" ${S(4)}/>
+    <path d="M150 20 l4 9 9 2 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -2Z M22 120 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1Z" fill="#ffd23f" ${S(2)}/>`),
+  ambulance: () => svg('0 0 300 160', `
+    <g class="siren-glow"><ellipse cx="120" cy="20" rx="60" ry="26" fill="#7fd0ff"/></g>
+    <rect x="94" y="14" width="52" height="18" rx="6" fill="#3fa9f5" ${S(3)}/><rect x="114" y="14" width="12" height="18" fill="#e8504a"/>
+    <rect x="10" y="30" width="204" height="106" rx="10" fill="#fff" ${S(4)}/>
+    <path d="M212 58 H252 Q268 58 278 76 L292 102 V136 H212Z" fill="#fff" ${S(4)}/>
+    <path d="M222 68 H250 Q260 68 266 80 L274 98 H222Z" fill="#9fdcf5" ${S(3)}/>
+    ${Array.from({ length: 10 }, (_, i) => `<rect x="${12 + i * 28}" y="104" width="28" height="18" fill="${i % 2 ? '#4cd28a' : '#ffd23f'}"/>`).join('')}
+    <path d="M10 104 H292 M10 122 H292" ${S(3)}/>
+    <text x="112" y="72" font-size="22" fill="#3fa9f5" ${TXT}>AMBULANCE</text>
+    <path d="M112 96 Q100 88 100 82 Q100 77 105 77 Q109 77 112 81 Q115 77 119 77 Q124 77 124 82 Q124 88 112 96Z" fill="#e8504a"/>
+    <circle cx="288" cy="112" r="5" fill="#ffd23f" ${S(2)}/>
+    ${[66, 242].map(x => `<g class="wheel"><circle cx="${x}" cy="138" r="20" fill="#3d474c" ${S(4)}/><circle cx="${x}" cy="138" r="7" fill="#c9ced6"/><path d="M${x} 122 V130" stroke="#c9ced6" stroke-width="4" stroke-linecap="round"/></g>`).join('')}`),
+  ticket: () => svg('0 0 100 170', `
+    <rect x="44" y="80" width="12" height="80" fill="#c9ced6" ${S(3)}/>
+    <ellipse cx="50" cy="162" rx="30" ry="7" fill="#3d474c" ${S(3)}/>
+    <rect x="10" y="6" width="80" height="80" rx="14" fill="#e8504a" ${S(4)}/>
+    <text x="50" y="34" font-size="14" fill="#fff" ${TXT}>Take a</text><text x="50" y="52" font-size="14" fill="#fff" ${TXT}>number</text>
+    <rect x="28" y="62" width="44" height="8" rx="4" fill="#3d474c"/>
+    <rect x="36" y="66" width="28" height="24" rx="2" fill="#fff" ${S(2)}/>`),
+  xray: (on) => svg('0 0 260 220', `
+    <rect x="4" y="4" width="252" height="192" rx="12" fill="#c9ced6" ${S(4)}/>
+    <rect x="18" y="18" width="224" height="164" rx="6" fill="${on ? '#2f6fa8' : '#2f3a44'}" ${S(3)}/>
+    ${on ? `<g fill="none" stroke="#fff" stroke-linecap="round">
+      <path d="M130 68 V132" stroke-width="7" stroke-dasharray="7 3"/>
+      <path d="M130 82 Q106 84 102 100 M130 82 Q154 84 158 100 M130 96 Q108 98 106 112 M130 96 Q152 98 154 112 M130 110 Q112 112 110 122 M130 110 Q148 112 150 122" stroke-width="4.5"/>
+      <path d="M112 76 L90 112 L84 146 M148 76 L170 112 L176 146" stroke-width="6"/>
+      <path d="M114 134 Q130 146 146 134" stroke-width="7"/>
+      <path d="M120 140 L114 180 M140 140 L146 180" stroke-width="7"/></g>
+      <circle cx="130" cy="48" r="20" fill="#fff"/><circle cx="123" cy="46" r="4.5" fill="#2f6fa8"/><circle cx="137" cy="46" r="4.5" fill="#2f6fa8"/><path d="M124 58 H136" stroke="#2f6fa8" stroke-width="3"/>`
+      : `<text x="130" y="108" font-size="30" fill="#9aa3ab" ${TXT}>Tap me</text>`}
+    <rect x="80" y="192" width="100" height="24" rx="8" fill="#fff" ${S(3)}/>
+    <text x="130" y="210" font-size="16" fill="${OL}" ${TXT}>X-ray</text>`),
+  medcab: () => svg('0 0 260 250', `
+    <rect x="2" y="2" width="176" height="246" rx="10" fill="#f4f6f7" ${S(4)}/>
+    <rect x="12" y="12" width="156" height="226" rx="6" fill="#fff" ${S(3)}/>
+    <circle cx="90" cy="110" r="38" fill="#4cd28a" ${S(3)}/>
+    <path d="M90 132 Q66 116 68 100 Q70 90 79 90 Q86 90 90 98 Q94 90 101 90 Q110 90 112 100 Q114 116 90 132Z" fill="#fff"/>
+    <rect x="148" y="104" width="8" height="40" rx="4" fill="#3d474c"/>`),
+  medcabOpen: () => svg('0 0 260 250', `
+    <rect x="2" y="2" width="176" height="246" rx="10" fill="#f4f6f7" ${S(4)}/>
+    <rect x="12" y="12" width="156" height="226" rx="6" fill="#e9f7ff" ${S(3)}/>
+    <rect x="12" y="88" width="156" height="7" fill="#bfe3f5" ${S(2)}/><rect x="12" y="168" width="156" height="7" fill="#bfe3f5" ${S(2)}/>
+    <path d="M178 8 L254 22 V228 L178 242Z" fill="#e9edf0" ${S(4)}/>
+    <circle cx="216" cy="125" r="22" fill="#4cd28a" ${S(3)}/>`),
   gamesign: () => svg('0 0 170 210', `
     <rect x="44" y="110" width="12" height="96" rx="4" fill="#a0673f" ${S(3)}/><rect x="114" y="110" width="12" height="96" rx="4" fill="#a0673f" ${S(3)}/>
     <rect x="8" y="8" width="154" height="120" rx="14" fill="#fff8e1" ${S()}/>
@@ -1365,28 +1706,29 @@ const BUILD = {
 };
 
 /* ---------- scene backgrounds ---------- */
+const TOWN_W = 6440;
 function townBG() {
   seed = 5;
   let s = `<defs><linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86cdf0"/><stop offset="1" stop-color="#dff4fb"/></linearGradient></defs>
-    <rect width="5200" height="560" fill="url(#tsky)"/>`;
+    <rect width="${TOWN_W}" height="560" fill="url(#tsky)"/>`;
   for (let i = 0; i < 17; i++) {
     const x = 120 + i * 340 + rnd() * 80, y = 60 + rnd() * 90;
     s += `<g fill="#fff"><ellipse cx="${f(x)}" cy="${f(y)}" rx="70" ry="22"/><ellipse cx="${f(x + 34)}" cy="${f(y - 16)}" rx="40" ry="22"/></g>`;
   }
-  s += `<path d="M0 420 Q200 330 420 400 Q640 320 880 400 Q1120 330 1360 400 Q1600 320 1840 396 Q2100 330 5200 400 V560 H0Z" fill="#a9dba0"/>
-    <path d="M0 470 Q300 410 600 460 Q900 410 1200 462 Q1500 414 1800 460 Q2100 414 5200 462 V560 H0Z" fill="#8fcf85"/>
-    <rect y="540" width="5200" height="86" fill="#e8e1d4"/>`;
-  for (let x = 0; x < 5200; x += 80) s += `<path d="M${x} 540 V626" stroke="#d6cdbd" stroke-width="3"/>`;
-  s += `<rect y="626" width="5200" height="12" fill="#cfc7b8"/>
-    <rect y="638" width="5200" height="122" fill="#6b7178"/>`;
-  for (let x = 30; x < 5200; x += 140) s += `<rect x="${x}" y="695" width="70" height="8" rx="4" fill="#f4f1ea"/>`;
-  s += `<rect y="760" width="5200" height="40" fill="#8dcf63"/>`;
-  [600, 1000, 1430, 1860, 2280, 3170, 3670, 4170, 4670].forEach(x => {
+  s += `<path d="M0 420 Q200 330 420 400 Q640 320 880 400 Q1120 330 1360 400 Q1600 320 1840 396 Q2100 330 ${TOWN_W} 400 V560 H0Z" fill="#a9dba0"/>
+    <path d="M0 470 Q300 410 600 460 Q900 410 1200 462 Q1500 414 1800 460 Q2100 414 ${TOWN_W} 462 V560 H0Z" fill="#8fcf85"/>
+    <rect y="540" width="${TOWN_W}" height="86" fill="#e8e1d4"/>`;
+  for (let x = 0; x < TOWN_W; x += 80) s += `<path d="M${x} 540 V626" stroke="#d6cdbd" stroke-width="3"/>`;
+  s += `<rect y="626" width="${TOWN_W}" height="12" fill="#cfc7b8"/>
+    <rect y="638" width="${TOWN_W}" height="122" fill="#6b7178"/>`;
+  for (let x = 30; x < TOWN_W; x += 140) s += `<rect x="${x}" y="695" width="70" height="8" rx="4" fill="#f4f1ea"/>`;
+  s += `<rect y="760" width="${TOWN_W}" height="40" fill="#8dcf63"/>`;
+  [600, 1000, 1430, 1860, 2280, 3170, 3670, 4170, 4670, 5350, 5830].forEach(x => {
     s += `<rect x="${x - 5}" y="420" width="10" height="126" fill="#36454c"/>
       <path d="M${x - 18} 420 H${x + 18} L${x + 10} 400 H${x - 10}Z" fill="#ffd36b" ${S(3)}/>
       <ellipse cx="${x}" cy="546" rx="16" ry="5" fill="#36454c"/>`;
   });
-  return svg('0 0 5200 800', s, 'bg');
+  return svg(`0 0 ${TOWN_W} 800`, s, 'bg');
 }
 
 function gardenBG() {
@@ -1877,6 +2219,256 @@ function bankvaultBG() {
 }
 const bankBG = () => svg('0 0 2800 800', bankhallBG() + gx(1600, bankvaultBG()) + partition(1600), 'bg');
 
+function waitingBG() {
+  let s = `<rect width="1200" height="492" fill="#e6f6f1"/>
+    <rect y="300" width="1200" height="170" fill="#bfe6da"/><rect y="294" width="1200" height="10" fill="#8fd0bd"/>
+    <rect x="60" y="110" width="260" height="170" rx="10" fill="#9fdcf5" ${S(5)}/><path d="M190 110 V280 M60 195 H320" ${S(4)}/>
+    <ellipse cx="120" cy="150" rx="34" ry="12" fill="#fff"/><circle cx="270" cy="148" r="16" fill="#ffd84d"/>
+    <rect x="440" y="130" width="200" height="100" rx="10" fill="#2f3a44" ${S(4)}/>
+    <text x="540" y="168" font-size="20" fill="#9fdcf5" ${TXT}>Next please</text><text x="540" y="214" font-size="38" fill="#ffd23f" ${TXT}>7</text>
+    <rect x="740" y="120" width="300" height="170" rx="6" fill="#d9a36e" ${S(4)}/>
+    <rect x="760" y="138" width="80" height="100" fill="#fff" ${S(2.5)}/><path d="M800 210 Q782 196 784 182 Q786 172 794 172 Q798 172 800 178 Q802 172 806 172 Q814 172 816 182 Q818 196 800 210Z" fill="#ff5d7a"/>
+    <rect x="856" y="150" width="80" height="100" fill="#fff8e1" ${S(2.5)}/><circle cx="880" cy="190" r="10" fill="#bfe8ff" stroke="#3fa9f5" stroke-width="2.5"/><circle cx="904" cy="214" r="8" fill="#bfe8ff" stroke="#3fa9f5" stroke-width="2.5"/><circle cx="910" cy="178" r="6" fill="#bfe8ff" stroke="#3fa9f5" stroke-width="2.5"/>
+    <rect x="952" y="140" width="70" height="90" fill="#fff" ${S(2.5)}/><circle cx="987" cy="190" r="16" fill="#4cd28a" ${S(2)}/><path d="M987 174 Q990 166 996 164" fill="none" ${S(2)}/>
+    <circle cx="1120" cy="100" r="40" fill="#fff" ${S(4)}/><path d="M1120 100 V74 M1120 100 L1138 110" ${S(4)}/>
+    <rect y="470" width="1200" height="22" fill="#fff" ${S(3)}/>`;
+  return s + checker('#f4f1ea', '#cfe9e1', 60);
+}
+function doctorBG() {
+  let s = `<rect width="1200" height="492" fill="#e3f0ff"/>
+    <rect y="320" width="1200" height="150" fill="#c9e0fb"/><rect y="314" width="1200" height="10" fill="#9fc3ef"/>`;
+  const cols = ['#ff5d5d', '#ff9a3d', '#ffd23f', '#4cd28a', '#3fa9f5', '#b48cff'];
+  s += `<rect x="70" y="110" width="70" height="360" rx="6" fill="#fff" ${S(3)}/>`;
+  cols.forEach((c, i) => { s += `<rect x="74" y="${114 + i * 59}" width="62" height="59" fill="${c}" opacity=".75"/><path d="M74 ${114 + i * 59} H100" ${S(2)}/><text x="118" y="${150 + i * 59}" font-size="16" fill="${OL}" ${TXT}>${6 - i}</text>`; });
+  s += `<rect x="70" y="110" width="70" height="360" rx="6" fill="none" ${S(3)}/>
+    <rect x="220" y="80" width="150" height="200" rx="6" fill="#fff" ${S(4)}/>
+    <text x="295" y="130" font-size="44" fill="${OL}" ${TXT}>E</text><text x="295" y="172" font-size="30" fill="${OL}" ${TXT}>F P</text>
+    <text x="295" y="206" font-size="22" fill="${OL}" ${TXT}>T O Z</text><text x="295" y="234" font-size="16" fill="${OL}" ${TXT}>L P E D</text><text x="295" y="256" font-size="12" fill="${OL}" ${TXT}>P E C F D</text>
+    <rect x="420" y="70" width="230" height="170" rx="10" fill="#9fdcf5" ${S(5)}/><path d="M535 70 V240 M420 155 H650" ${S(4)}/>
+    <path d="M424 236 Q470 196 530 222 Q590 192 646 230 V236Z" fill="#8fcf85"/><ellipse cx="470" cy="110" rx="26" ry="9" fill="#fff"/><circle cx="612" cy="104" r="14" fill="#ffd84d"/>
+    <path d="M1060 330 H1190" ${S(4)}/><rect x="1070" y="330" width="110" height="140" fill="#dfe4e8" ${S(4)}/>
+    <path d="M1100 330 V300 Q1100 290 1110 290 H1120" fill="none" stroke="${OL}" stroke-width="9" stroke-linecap="round"/><path d="M1100 330 V300 Q1100 290 1110 290 H1120" fill="none" stroke="#c9ced6" stroke-width="4" stroke-linecap="round"/>
+    <rect x="1080" y="230" width="90" height="50" rx="6" fill="#fff" ${S(3)}/><rect x="1092" y="242" width="66" height="26" rx="4" fill="#4cd28a" opacity=".5"/>
+    <rect y="470" width="1200" height="22" fill="#fff" ${S(3)}/>`;
+  return s + checker('#eef4fb', '#d6e5f5', 60);
+}
+function wardBG() {
+  let s = `<rect width="1200" height="492" fill="#fff6dc"/>
+    <rect y="320" width="1200" height="150" fill="#ffe7a8"/><rect y="314" width="1200" height="10" fill="#f2c84b"/>
+    <path d="M20 40 Q600 100 1180 40" fill="none" stroke="${OL}" stroke-width="3"/>`;
+  const cols = ['#ff6b8a', '#ffd23f', '#4cd28a', '#3fa9f5', '#b48cff'];
+  for (let i = 0; i < 19; i++) { const x = 40 + i * 60, y = 40 + 60 * Math.sin(Math.PI * x / 1200) * .5; s += `<path d="M${x - 14} ${f(y)} L${x + 14} ${f(y)} L${x} ${f(y + 30)}Z" fill="${cols[i % 5]}" ${S(2)}/>`; }
+  s += `<rect x="420" y="96" width="360" height="56" rx="14" fill="#fff" ${S(4)}/><text x="600" y="134" font-size="30" fill="#e8504a" ${TXT}>Get well soon!</text>`;
+  [300, 800].forEach(x => {
+    s += `<rect x="${x - 110}" y="180" width="220" height="140" rx="8" fill="#9fdcf5" ${S(5)}/><path d="M${x} 180 V320 M${x - 110} 250 H${x + 110}" ${S(4)}/>
+      <ellipse cx="${x - 40}" cy="214" rx="30" ry="10" fill="#fff"/>`;
+  });
+  [550, 1010].forEach(x => {
+    s += `<path d="M${x - 70} 170 H${x + 70}" ${S(5)}/>
+      <path d="M${x - 66} 172 Q${x - 74} 320 ${x - 60} 460 H${x - 20} Q${x - 30} 320 ${x - 26} 172Z" fill="#7fd3c4" ${S(3)}/>
+      <path d="M${x - 50} 180 Q${x - 54} 320 ${x - 44} 452" fill="none" stroke="#5fbcae" stroke-width="3"/>`;
+  });
+  s += `<rect y="470" width="1200" height="22" fill="#fff" ${S(3)}/>`;
+  return s + checker('#e6f3f4', '#cfe6e8', 60);
+}
+function babyBG() {
+  let s = `<rect width="1200" height="492" fill="#fff0f6"/>
+    <rect y="320" width="1200" height="150" fill="#ffd9e6"/><rect y="314" width="1200" height="10" fill="#ffb3c7"/>`;
+  for (let r = 0; r < 5; r++) for (let x = (r % 2) * 40 + 30; x < 1200; x += 80) s += `<path d="M${x} ${70 + r * 50} l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1Z" fill="#ffe3ef"/>`;
+  s += `<rect x="410" y="96" width="380" height="60" rx="16" fill="#fff" ${S(4)}/><text x="600" y="136" font-size="32" fill="#ff6b9a" ${TXT}>Hello, baby!</text>
+    <rect x="80" y="170" width="220" height="140" rx="10" fill="#9fdcf5" ${S(5)}/><path d="M190 170 V310 M80 240 H300" ${S(4)}/><path d="M220 210 a22 22 0 1 0 30 -24 a18 18 0 1 1 -30 24Z" fill="#ffd84d"/>
+    <path d="M900 0 V70 M840 70 H960 M840 70 V100 M900 70 V110 M960 70 V96" fill="none" ${S(3)}/>
+    <circle cx="840" cy="110" r="12" fill="#ffd23f" ${S(2.5)}/><path d="M900 112 l5 10 11 1 -8 8 2 11 -10 -5 -10 5 2 -11 -8 -8 11 -1Z" fill="#b48cff" ${S(2.5)}/><path d="M960 96 a14 14 0 1 0 14 18 a11 11 0 1 1 -14 -18Z" fill="#9fdcf5" ${S(2.5)}/>
+    <rect x="1000" y="190" width="150" height="110" rx="6" fill="#fff" ${S(4)}/>
+    <text x="1075" y="230" font-size="18" fill="${OL}" ${TXT}>New babies</text>
+    ${[0, 1, 2].map(i => `<circle cx="${1035 + i * 40}" cy="${266}" r="13" fill="${['#ffb3c7', '#9fdcf5', '#ffd36b'][i]}" ${S(2)}/>`).join('')}
+    <rect y="470" width="1200" height="22" fill="#fff" ${S(3)}/>`;
+  return s + checker('#fff5f9', '#fde1ec', 60);
+}
+function dentistBG() {
+  let s = `<rect width="1200" height="492" fill="#e9fbf3"/>
+    <rect y="320" width="1200" height="150" fill="#c7f0dd"/><rect y="314" width="1200" height="10" fill="#8fdcbb"/>
+    <rect x="560" y="96" width="440" height="60" rx="16" fill="#fff" ${S(4)}/><text x="780" y="136" font-size="30" fill="#2a9d8f" ${TXT}>Brush twice a day!</text>
+    <path d="M300 0 V60 Q300 80 340 90 L420 110" fill="none" stroke="${OL}" stroke-width="10" stroke-linecap="round"/><path d="M300 0 V60 Q300 80 340 90 L420 110" fill="none" stroke="#c9ced6" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="440" cy="120" rx="40" ry="22" fill="#fff8d6" ${S(4)}/><ellipse cx="440" cy="128" rx="26" ry="10" fill="#fff6b0"/>
+    <rect x="880" y="180" width="230" height="130" rx="10" fill="#9fdcf5" ${S(5)}/><path d="M995 180 V310 M880 245 H1110" ${S(4)}/>
+    <rect x="40" y="190" width="100" height="130" rx="6" fill="#fff" ${S(4)}/>
+    ${[0, 1, 2, 3].map(i => `<path d="M${60 + (i % 2) * 40} ${212 + Math.floor(i / 2) * 50} q-8 0 -8 10 q0 14 6 24 q4 -10 8 -10 q4 0 8 10 q6 -10 6 -24 q0 -10 -8 -10 q-6 4 -12 0Z" fill="#fff" ${S(2.5)}/>`).join('')}
+    <rect y="470" width="1200" height="22" fill="#fff" ${S(3)}/>`;
+  return s + checker('#f2fbf6', '#d8f3e6', 60);
+}
+function checkinBG() {
+  let s = `<rect width="1200" height="492" fill="#eef4fb"/>
+    <rect x="60" y="60" width="1080" height="80" rx="10" fill="#bfe8ff" ${S(4)}/>${[330, 600, 870].map(x => `<path d="M${x} 60 V140" ${S(3)}/>`).join('')}
+    <rect x="340" y="170" width="520" height="150" rx="12" fill="#2f3a44" ${S(4)}/>
+    <text x="600" y="206" font-size="24" fill="#ffd23f" ${TXT}>Departures</text>
+    <text x="400" y="250" font-size="22" fill="#fff" text-anchor="start" font-family="Fredoka, ui-rounded, system-ui, sans-serif" font-weight="600">Snowy Mountains</text>
+    <text x="400" y="292" font-size="22" fill="#fff" text-anchor="start" font-family="Fredoka, ui-rounded, system-ui, sans-serif" font-weight="600">Sunny Island</text>
+    <text x="830" y="250" font-size="20" fill="#4cd28a" text-anchor="end" font-family="Fredoka, ui-rounded, system-ui, sans-serif" font-weight="600">Boarding</text>
+    <text x="830" y="292" font-size="20" fill="#4cd28a" text-anchor="end" font-family="Fredoka, ui-rounded, system-ui, sans-serif" font-weight="600">Boarding</text>
+    <path d="M610 234 l6 6 M610 246 l6 -6 M613 232 V248 M605 240 H621" stroke="#9fdcff" stroke-width="2.5"/>
+    <circle cx="613" cy="284" r="7" fill="#ffd23f"/>
+    <rect x="960" y="190" width="190" height="60" rx="12" fill="#ffd23f" ${S(4)}/><text x="1040" y="230" font-size="24" fill="${OL}" ${TXT}>Planes</text><path d="M1110 210 L1130 220 L1110 230" fill="none" ${S(4)}/>
+    <circle cx="160" cy="240" r="44" fill="#fff" ${S(4)}/><path d="M160 240 V212 M160 240 L180 250" ${S(4)}/>
+    <rect y="470" width="1200" height="22" fill="#fff" ${S(3)}/>`;
+  return s + checker('#f4f1ea', '#dfe7ef', 60);
+}
+function runwayBG() {
+  seed = 61;
+  let s = `<defs><linearGradient id="rsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86cdf0"/><stop offset="1" stop-color="#e2f5fc"/></linearGradient></defs>
+    <rect width="1200" height="500" fill="url(#rsky)"/>
+    <g fill="#fff"><ellipse cx="400" cy="100" rx="80" ry="22"/><ellipse cx="440" cy="84" rx="44" ry="22"/><ellipse cx="900" cy="140" rx="70" ry="20"/></g>
+    <rect x="60" y="160" width="70" height="340" fill="#dfe4e8" ${S(4)}/><path d="M44 170 H146 L136 230 H54Z" fill="#9fdcf5" ${S(4)}/><rect x="40" y="150" width="110" height="22" rx="6" fill="#3d474c" ${S(3)}/>
+    <path d="M820 500 V300 Q960 220 1100 300 V500Z" fill="#c9ced6" ${S(4)}/><path d="M860 500 V340 H1060 V500" fill="#8d969e" ${S(3)}/>
+    <rect y="470" width="1200" height="90" fill="#8dcf63"/>
+    <rect y="560" width="1200" height="240" fill="#5a6270"/>
+    <path d="M0 560 H1200" stroke="#fff" stroke-width="6"/>`;
+  for (let x = 20; x < 1200; x += 120) s += `<rect x="${x}" y="694" width="70" height="10" rx="5" fill="#ffd23f"/>`;
+  s += `<path d="M300 470 V400" ${S(4)}/><path d="M300 404 L350 412 L346 428 L300 424Z" fill="#ff9a3d" ${S(3)}/><path d="M318 406 V426 M334 409 V427" stroke="#fff" stroke-width="5"/>`;
+  return s;
+}
+const airportBG = () => houseBG([checkinBG(), runwayBG()]);
+function snowyPart(kind) {
+  const id = 'ssky' + kind;
+  const ridge = kind === 'lodge' ? 'M-40 470 L160 180 L300 360 L460 120 L640 380 L820 200 L1000 400 L1200 250' : 'M0 250 L160 180 L300 360 L460 120 L640 380 L820 200 L1000 400 L1200 250';
+  let s = `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fc8ef"/><stop offset="1" stop-color="#eaf4ff"/></linearGradient></defs>
+    <rect width="1200" height="520" fill="url(#${id})"/>
+    <path d="${ridge} V520 H${kind === 'lodge' ? -40 : 0}Z" fill="#a9b8cc"/><path d="${ridge}" fill="none" ${S(3)}/>
+    <path d="M116 244 L160 180 L200 232 L180 226 L160 242 L140 230Z M418 182 L460 120 L506 186 L480 178 L460 196 L440 178Z M778 262 L820 200 L864 266 L840 256 L820 274 L800 258Z" fill="#fff"/>
+    <path d="M0 470 Q300 430 600 466 Q900 430 1200 468 V800 H0Z" fill="#f4f9ff"/>
+    <path d="M0 600 Q300 580 600 600 Q900 620 1200 596" fill="none" stroke="#dbe9f6" stroke-width="6"/>`;
+  const trees = { lodge: [80, 1120, 560], hill: [80, 1120, 300], rink: [60, 1140], cabin: [60, 1140] }[kind];
+  trees.forEach(x => {
+    const y = 470;
+    s += `<rect x="${x - 7}" y="${y - 30}" width="14" height="34" fill="#8a5a3c" ${S(3)}/>
+      <path d="M${x} ${y - 140} L${x - 50} ${y - 30} H${x + 50}Z M${x} ${y - 170} L${x - 36} ${y - 90} H${x + 36}Z" fill="#2f8a43" ${S(3)}/>
+      <path d="M${x - 24} ${y - 104} Q${x} ${y - 96} ${x + 24} ${y - 104} M${x - 34} ${y - 44} Q${x} ${y - 34} ${x + 34} ${y - 44}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`;
+  });
+  if (kind === 'lodge') s += `<rect x="150" y="300" width="300" height="180" fill="#a0673f" ${S(4)}/>
+    ${[330, 360, 390, 420, 450].map(y => `<path d="M150 ${y} H450" stroke="#8a5a3c" stroke-width="4"/>`).join('')}
+    <path d="M130 312 L300 220 L470 312Z" fill="#fff" ${S(4)}/>
+    <rect x="390" y="230" width="30" height="60" fill="#8a5a3c" ${S(3)}/><g fill="#fff" opacity=".8"><circle cx="405" cy="210" r="12"/><circle cx="420" cy="188" r="10"/><circle cx="410" cy="166" r="8"/></g>
+    <rect x="180" y="350" width="70" height="60" rx="4" fill="#ffe7a8" ${S(3)}/><rect x="330" y="350" width="70" height="60" rx="4" fill="#ffe7a8" ${S(3)}/>
+    <rect x="262" y="390" width="56" height="90" fill="#5a3a26" ${S(3)}/>
+    <rect x="190" y="260" width="220" height="40" rx="10" fill="#fff" ${S(3)}/><text x="300" y="288" font-size="22" fill="#8a5a3c" ${TXT}>Ski Lodge</text>
+    <rect x="40" y="680" width="1120" height="90" rx="20" fill="#dfe7ef"/><path d="M80 725 H1120" stroke="#fff" stroke-width="6" stroke-dasharray="60 40"/>`;
+  if (kind === 'hill') s += `<path d="M840 540 Q840 420 960 420 Q1080 420 1080 540Z" fill="#fff" ${S(4)}/>
+    <path d="M850 500 H1070 M860 460 H1060 M900 430 V540 M960 420 V540 M1020 430 V540 M930 460 V500 M990 460 V500 M1040 500 V540 M880 500 V540" stroke="#bfd8ee" stroke-width="3"/>
+    <path d="M930 540 V500 Q960 470 990 500 V540Z" fill="#3d474c" ${S(3)}/>
+    <path d="M600 470 L760 120" stroke="#5a6270" stroke-width="6"/><path d="M640 400 V430 M700 270 V300" ${S(3)}/><rect x="625" y="430" width="30" height="20" rx="4" fill="#e8504a" ${S(2)}/><rect x="685" y="300" width="30" height="20" rx="4" fill="#3fa9f5" ${S(2)}/>`;
+  if (kind === 'rink') {
+    const cols = ['#e8504a', '#ffd23f', '#4cd28a', '#3fa9f5', '#ff8fb1'];
+    s += `${[110, 600, 1090].map(x => `<path d="M${x} 520 V250" ${S(5)}/>`).join('')}
+      <path d="M110 260 Q355 320 600 260 Q845 320 1090 260" fill="none" ${S(3)}/>
+      ${Array.from({ length: 22 }, (_, i) => { const t = (i % 11 + .5) / 11, x0 = i < 11 ? 110 : 600, x = x0 + 490 * t, y = 260 + 4 * 60 * t * (1 - t); return `<circle class="bulb" style="animation-delay:${(i % 5) * .2}s" cx="${f(x)}" cy="${f(y + 8)}" r="7" fill="${cols[i % 5]}" ${S(2)}/>`; }).join('')}
+      <rect x="400" y="150" width="400" height="70" rx="18" fill="#3fa9f5" ${S(4)}/><text x="600" y="198" font-size="38" fill="#fff" ${TXT}>Ice Rink</text>
+      <rect x="90" y="500" width="1020" height="40" rx="8" fill="#3a5a8c" ${S(4)}/>
+      ${Array.from({ length: 12 }, (_, i) => `<path d="M${130 + i * 86} 500 V540" stroke="#2a4a7c" stroke-width="4"/>`).join('')}
+      <rect x="100" y="536" width="1000" height="252" rx="40" fill="#d6f0ff" ${S(4)}/>
+      <path d="M200 600 Q400 560 600 620 T1000 600 M180 700 Q420 650 640 720 T1040 690 M300 760 Q520 720 760 760" fill="none" stroke="#fff" stroke-width="4" opacity=".9"/>
+      <ellipse cx="400" cy="640" rx="60" ry="10" fill="#fff" opacity=".5"/><ellipse cx="820" cy="720" rx="80" ry="12" fill="#fff" opacity=".5"/>`;
+  }
+  if (kind === 'cabin') s += `<rect x="130" y="190" width="940" height="300" fill="#a0673f" ${S(4)}/>
+    ${[220, 250, 280, 310, 340, 370, 400, 430, 460].map(y => `<path d="M130 ${y} H1070" stroke="#8a5a3c" stroke-width="4"/>`).join('')}
+    <path d="M100 200 L600 70 L1100 200Z" fill="#fff" ${S(4)}/><path d="M100 200 Q140 222 180 200 Q220 222 260 200 Q300 222 340 200 Q380 222 420 200 Q460 222 500 200 Q540 222 580 200 Q620 222 660 200 Q700 222 740 200 Q780 222 820 200 Q860 222 900 200 Q940 222 980 200 Q1020 222 1060 200 Q1080 214 1100 200" fill="#fff" ${S(3)}/>
+    <rect x="440" y="96" width="320" height="64" rx="16" fill="#e8504a" ${S(4)}/><text x="600" y="140" font-size="32" fill="#fff" ${TXT}>Advent Cabin</text>
+    ${[200, 1000].map(x => `<rect x="${x - 50}" y="260" width="100" height="90" rx="6" fill="#ffe7a8" ${S(3)}/><path d="M${x} 260 V350 M${x - 50} 305 H${x + 50}" ${S(2.5)}/>`).join('')}
+    ${[160, 1040].map(x => `<path d="M${x} 492 V420" ${S(4)}/><rect x="${x - 14}" y="392" width="28" height="34" rx="6" fill="#ffd23f" ${S(3)}/><circle cx="${x}" cy="409" r="6" fill="#fff6b0"/>`).join('')}`;
+  return s;
+}
+const snowyBG = () => svg('0 0 4800 800', snowyPart('lodge') + gx(1200, snowyPart('hill')) + gx(2400, snowyPart('rink')) + gx(3600, snowyPart('cabin')), 'bg');
+function islandPart(hut) {
+  let s = `<defs><linearGradient id="isky${hut ? 1 : 2}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fc3f5"/><stop offset="1" stop-color="#fff1c9"/></linearGradient></defs>
+    <rect width="1200" height="520" fill="url(#isky${hut ? 1 : 2})"/>
+    <circle cx="${hut ? 980 : 260}" cy="120" r="70" fill="#ffd84d" ${S(3)}/>
+    <rect y="330" width="1200" height="160" fill="#2fc3d0"/><rect y="330" width="1200" height="20" fill="#7fe0e6"/>
+    <path d="M100 380 h40 M520 420 h50 M900 400 h36" stroke="#bff3f5" stroke-width="5" stroke-linecap="round"/>
+    <path d="M0 470 Q300 440 600 466 Q900 440 1200 470 V800 H0Z" fill="#f5dc9e"/>`;
+  if (!hut) s += `<path d="M700 330 L800 210 L840 230 L880 200 L980 330Z" fill="#8a6a5a" ${S(3)}/><path d="M800 210 L840 230 L880 200 L870 240 L840 250 L812 236Z" fill="#ff7a3d"/>
+    <g fill="#fff" opacity=".85"><circle cx="840" cy="180" r="14"/><circle cx="856" cy="156" r="10"/></g>`;
+  [[hut ? 560 : 120, 500], [hut ? 1100 : 1100, 500]].forEach(([x, y]) => {
+    s += `<path d="M${x} ${y} Q${x - 10} ${y - 130} ${x + 30} ${y - 260}" fill="none" stroke="${OL}" stroke-width="22" stroke-linecap="round"/><path d="M${x} ${y} Q${x - 10} ${y - 130} ${x + 30} ${y - 260}" fill="none" stroke="#a0673f" stroke-width="14" stroke-linecap="round"/>
+      <g fill="#3f9a4a" ${S(3)}><ellipse cx="${x - 10}" cy="${y - 260}" rx="70" ry="16" transform="rotate(20 ${x - 10} ${y - 260})"/><ellipse cx="${x + 70}" cy="${y - 262}" rx="70" ry="16" transform="rotate(-18 ${x + 70} ${y - 262})"/><ellipse cx="${x + 20}" cy="${y - 290}" rx="60" ry="15" transform="rotate(-70 ${x + 20} ${y - 290})"/><ellipse cx="${x + 50}" cy="${y - 290}" rx="60" ry="15" transform="rotate(60 ${x + 50} ${y - 290})"/></g>
+      <circle cx="${x + 26}" cy="${y - 248}" r="9" fill="#8a5a3c" ${S(2)}/><circle cx="${x + 40}" cy="${y - 244}" r="9" fill="#8a5a3c" ${S(2)}/>`;
+  });
+  if (hut) s += `<rect x="130" y="330" width="300" height="160" fill="#e1b07e" ${S(4)}/>
+    ${[160, 200, 240, 280, 320, 360, 400].map(x => `<path d="M${x} 330 V490" stroke="#c98f5e" stroke-width="3"/>`).join('')}
+    <path d="M100 340 L280 230 L460 340 Z" fill="#d9b04a" ${S(4)}/><path d="M130 330 l14 18 14 -18 14 18 14 -18 14 18 14 -18 14 18 14 -18 14 18 14 -18 14 18 14 -18 14 18 14 -18 14 18 14 -18 14 18 14 -18 14 18 14 -18 14 18" fill="none" stroke="#b58e2e" stroke-width="4"/>
+    <rect x="200" y="370" width="160" height="40" rx="10" fill="#fff" ${S(3)}/><text x="280" y="398" font-size="22" fill="#e8504a" ${TXT}>Cool drinks!</text>
+    <rect x="40" y="680" width="1120" height="90" rx="20" fill="#9fdc8f"/><path d="M80 725 H1120" stroke="#fff" stroke-width="6" stroke-dasharray="60 40"/>`;
+  else s += `<path d="M0 480 Q300 466 600 480 Q900 494 1200 480" fill="none" stroke="#fff8e6" stroke-width="10"/>
+    ${[[300, 700], [700, 760], [1000, 640]].map(([x, y]) => `<path d="M${x - 15} ${y} Q${x - 17} ${y - 18} ${x} ${y - 24} Q${x + 17} ${y - 18} ${x + 15} ${y}Z" fill="#ffc2c7" ${S(2.5)}/>`).join('')}`;
+  return s;
+}
+function junglePart() {
+  let s = `<defs><linearGradient id="jsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset="1" stop-color="#d8f5e0"/></linearGradient></defs>
+    <rect width="1200" height="560" fill="url(#jsky)"/>
+    <g fill="#2f8a43" ${S(3)}>${[[60, 330, 140], [260, 300, 150], [470, 330, 130]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+    <g fill="#3f9a4a" ${S(3)}>${[[0, 420, 120], [180, 430, 110], [380, 440, 120]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>
+    <path d="M620 560 L640 200 Q660 120 760 110 L1000 100 Q1140 110 1160 220 L1200 560Z" fill="#9a8a7a" ${S(4)}/>
+    <path d="M700 300 Q740 280 760 320 M1040 250 Q1080 230 1100 270 M720 460 Q760 440 790 470 M1080 420 Q1120 400 1140 440" fill="none" stroke="#7a6a5a" stroke-width="5"/>
+    <path d="M640 220 Q700 150 780 170 Q860 120 940 150 Q1040 110 1150 200" fill="none" stroke="#4caf5a" stroke-width="26" stroke-linecap="round"/>
+    <rect x="840" y="140" width="120" height="460" fill="#bfe8ff" ${S(3)}/>
+    ${[860, 885, 910, 935].map((x, i) => `<path class="fall" d="M${x} 140 V600" stroke="#fff" stroke-width="7" stroke-dasharray="26 22" stroke-dashoffset="${i * 12}" stroke-linecap="round"/>`).join('')}
+    <rect y="540" width="1200" height="260" fill="#8dcf63"/>
+    <ellipse cx="880" cy="700" rx="270" ry="104" fill="#3fc6d8" ${S(4)}/>
+    <ellipse cx="880" cy="690" rx="220" ry="74" fill="#5fd6e2"/>
+    <g fill="#fff" opacity=".9"><ellipse cx="900" cy="612" rx="80" ry="18"/><circle cx="840" cy="606" r="16"/><circle cx="960" cy="606" r="14"/></g>
+    <path d="M700 720 h40 M960 760 h50 M1040 680 h30" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <rect x="150" y="380" width="16" height="170" fill="#8a5a3c" ${S(3)}/><rect x="80" y="380" width="160" height="56" rx="12" fill="#ffd23f" ${S(4)}/><text x="160" y="418" font-size="28" fill="${OL}" ${TXT}>Jungle</text>
+    ${[[30, 0], [330, 0], [560, 0]].map(([x]) => `<path d="M${x} 0 Q${x + 20} 120 ${x - 10} 240" fill="none" stroke="#2f7a3a" stroke-width="6"/><ellipse cx="${x - 10}" cy="244" rx="12" ry="7" fill="#4caf5a" ${S(2)}/>`).join('')}
+    ${[[40, 600], [480, 590], [1170, 600]].map(([x, y]) => `<path d="M${x} ${y} q-40 -50 -10 -80 q20 40 10 80Z M${x} ${y} q40 -50 10 -80 q-20 40 -10 80Z" fill="#2f8a43" ${S(2.5)}/>`).join('')}
+    ${[[260, 640, '#ff5d7a'], [420, 700, '#ffd23f'], [560, 760, '#b48cff'], [120, 720, '#ff9a3d']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="10" fill="${c}" ${S(2)}/><circle cx="${x}" cy="${y}" r="3.5" fill="#fff"/>`).join('')}`;
+  return s;
+}
+function covePart() {
+  let s = `<defs><linearGradient id="csky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fc3f5"/><stop offset="1" stop-color="#fff1c9"/></linearGradient></defs>
+    <rect width="1200" height="520" fill="url(#csky)"/>
+    <g fill="#fff"><ellipse cx="300" cy="100" rx="70" ry="20"/><ellipse cx="340" cy="86" rx="40" ry="20"/></g>
+    <rect y="300" width="1200" height="240" fill="#2fc3d0"/><rect y="300" width="1200" height="20" fill="#7fe0e6"/>
+    <path d="M80 360 h40 M420 410 h50 M760 380 h36 M1000 440 h40" stroke="#bff3f5" stroke-width="5" stroke-linecap="round"/>
+    <path d="M820 470 Q830 330 930 320 Q1030 330 1040 470 H980 Q980 400 930 396 Q880 400 880 470Z" fill="#8a7a6a" ${S(4)}/>
+    <path d="M40 300 Q120 240 200 300Z" fill="#c9b27a" ${S(3)}/><path d="M118 296 Q114 260 128 236" fill="none" stroke="#8a5a3c" stroke-width="6"/><path d="M128 236 q-30 -6 -40 10 M128 236 q30 -6 40 10 M128 236 q-6 -26 -20 -30 M128 236 q10 -24 26 -26" fill="none" stroke="#3f9a4a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M0 520 Q300 490 600 516 Q900 490 1200 520 V800 H0Z" fill="#f5dc9e"/>
+    <path d="M0 530 Q300 506 600 528 Q900 506 1200 530" fill="none" stroke="#fff8e6" stroke-width="10"/>
+    <rect x="460" y="140" width="280" height="70" rx="12" fill="#a0673f" ${S(4)}/><path d="M480 160 H720 M480 190 H720" stroke="#8a5a3c" stroke-width="3"/><text x="600" y="188" font-size="34" fill="#fff8e1" ${TXT}>Pirate Cove</text>
+    <path d="M520 210 V300 M680 210 V300" ${S(6)}/>
+    ${[[140, 700], [1080, 760], [700, 780]].map(([x, y]) => `<path d="M${x - 15} ${y} Q${x - 17} ${y - 18} ${x} ${y - 24} Q${x + 17} ${y - 18} ${x + 15} ${y}Z" fill="#ffc2c7" ${S(2.5)}/>`).join('')}
+    <path d="M300 720 l18 18 M318 720 l-18 18" stroke="#e8504a" stroke-width="7" stroke-linecap="round"/>`;
+  return s;
+}
+function marketPart() {
+  let s = `<defs><linearGradient id="msky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fc3f5"/><stop offset="1" stop-color="#fff1c9"/></linearGradient></defs>
+    <rect width="1200" height="520" fill="url(#msky)"/>
+    <rect y="330" width="1200" height="120" fill="#2fc3d0"/><rect y="330" width="1200" height="16" fill="#7fe0e6"/>
+    <path d="M0 450 Q300 430 600 448 Q900 430 1200 450 V800 H0Z" fill="#f5dc9e"/>
+    <rect x="420" y="84" width="360" height="66" rx="16" fill="#ff9a3d" ${S(4)}/><text x="600" y="130" font-size="34" fill="#fff" ${TXT}>Fruit Market</text>`;
+  [[140, '#ff5d7a'], [600, '#4cd28a'], [1060, '#3fa9f5']].forEach(([x, c]) => {
+    s += `<path d="M${x - 140} 470 V230 M${x + 140} 470 V230" ${S(6)}/>
+      <path d="M${x - 160} 230 H${x + 160} L${x + 140} 160 H${x - 140}Z" fill="#fff" ${S(4)}/>
+      ${[0, 1, 2, 3].map(i => `<path d="M${x - 140 + i * 70 + 10} 160 h35 l4 70 h-43Z" fill="${c}"/>`).join('')}
+      <path d="M${x - 160} 230 H${x + 160} L${x + 140} 160 H${x - 140}Z" fill="none" ${S(4)}/>
+      <path d="M${x - 160} 230 ${Array.from({ length: 8 }, (_, i) => `Q${x - 160 + i * 40 + 20} 256 ${x - 160 + (i + 1) * 40} 230`).join(' ')}" fill="${c}" ${S(3)}/>`;
+  });
+  s += `<path d="M0 30 Q300 70 600 30 Q900 70 1200 30" fill="none" ${S(3)}/>`;
+  for (let i = 0; i < 19; i++) { const x = 30 + i * 62, y = 30 + 20 * Math.sin(Math.PI * (x % 600) / 600); s += `<path d="M${x - 14} ${f(y)} L${x + 14} ${f(y)} L${x} ${f(y + 30)}Z" fill="${['#ff5d7a', '#ffd23f', '#4cd28a', '#3fa9f5', '#ff9a3d'][i % 5]}" ${S(2)}/>`; }
+  return s;
+}
+function volcanoPart() {
+  let s = `<defs><linearGradient id="vsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc8f0"/><stop offset="1" stop-color="#ffe3c0"/></linearGradient></defs>
+    <rect width="1200" height="540" fill="url(#vsky)"/>
+    <path d="M0 470 Q200 400 400 450 Q700 380 1000 440 Q1100 420 1200 450 V540 H0Z" fill="#6fbf6a"/>
+    <rect y="520" width="1200" height="280" fill="#8dcf63"/>
+    ${Array.from({ length: 14 }, (_, i) => `<rect x="${20 + i * 86}" y="560" width="12" height="60" fill="#a0673f" ${S(2)}/>`).join('')}
+    <path d="M20 572 H1150 M20 596 H1150" fill="none" stroke="#a0673f" stroke-width="7"/>
+    <rect x="70" y="140" width="300" height="64" rx="14" fill="#e8504a" ${S(4)}/><text x="220" y="184" font-size="30" fill="#fff" ${TXT}>Volcano Lookout</text>
+    <path d="M140 204 V300 M300 204 V300" ${S(6)}/>
+    ${[[160, 680, '#ff5d7a'], [420, 760, '#ffd23f'], [880, 700, '#b48cff'], [1100, 760, '#ff9a3d']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="10" fill="${c}" ${S(2)}/><circle cx="${x}" cy="${y}" r="3.5" fill="#fff"/>`).join('')}`;
+  return s;
+}
+const islandBG = () => svg('0 0 7200 800', islandPart(true) + gx(1200, islandPart(false)) + gx(2400, junglePart()) + gx(3600, covePart()) + gx(4800, marketPart()) + gx(6000, volcanoPart()), 'bg');
+const hospitalBG = () => houseBG([waitingBG(), doctorBG(), wardBG(), babyBG(), dentistBG()]);
+
 function homeBG() {
   const g = (x, inner) => `<g transform="translate(${x} 0)">${inner}</g>`;
   let s = g(0, roomBG()) + g(1200, kitchenBG()) + g(2400, bedroomBG()) + g(3600, bathroomBG()) + g(4800, playroomBG());
@@ -1910,7 +2502,7 @@ function beachBG() {
 
 /* ---------- places ---------- */
 const SCENES = {
-  town:  { name: 'Town', w: 5200, draw: townBG, minY: 570 },
+  town:  { name: 'Town', w: TOWN_W, draw: townBG, minY: 570 },
   park:  { name: 'Park', w: 2400, draw: parkBG, entry: { x: 600, y: 770 }, door: 'p-park', rooms: [['Garden', 0], ['Playground', 1200]] },
   home:  { name: 'Home', w: 6000, draw: homeBG, entry: { x: 600, y: 750 }, door: 'p-home', rooms: [['Living room', 0], ['Kitchen', 1200], ['Bedroom', 2400], ['Bathroom', 3600], ['Playroom', 4800]] },
   beach: { name: 'Beach', w: 2400, draw: beachAll, entry: { x: 480, y: 770 }, door: 'p-beach', rooms: [['Sand', 0], ['Pier', 1200]] },
@@ -1921,7 +2513,11 @@ const SCENES = {
   house3: { name: 'Green House', w: 3600, draw: house3BG, entry: { x: 600, y: 760 }, door: 'p-house3', rooms: [['Living room', 0], ['Kitchen', 1200], ['Bedroom', 2400]] },
   school: { name: 'School', w: 3600, draw: schoolBG, entry: { x: 500, y: 775 }, door: 'p-school', rooms: [['Classroom', 0], ['Art room', 1200], ['Gym', 2400]] },
   rest: { name: 'Restaurant', w: 2800, draw: restaurantBG, entry: { x: 520, y: 775 }, door: 'p-rest', rooms: [['Dining room', 0], ['Kitchen', 1600]] },
-  bank: { name: 'Lee’s Bank', w: 2800, draw: bankBG, entry: { x: 560, y: 775 }, door: 'p-bank', rooms: [['Main hall', 0], ['Vault', 1600]] }
+  bank: { name: 'Town Bank', w: 2800, draw: bankBG, entry: { x: 560, y: 775 }, door: 'p-bank', rooms: [['Main hall', 0], ['Vault', 1600]] },
+  airport: { name: 'Airport', w: 2400, draw: airportBG, entry: { x: 560, y: 775 }, door: 'p-airport', rooms: [['Check-in', 0], ['Runway', 1200]] },
+  snowy: { name: 'Snowy Mountains', w: 4800, draw: snowyBG, entry: { x: 420, y: 780 }, door: 'p-airport', rooms: [['Ski lodge', 0], ['Sledging hill', 1200], ['Ice rink', 2400], ['Advent cabin', 3600]] },
+  island: { name: 'Sunny Island', w: 7200, draw: islandBG, entry: { x: 420, y: 780 }, door: 'p-airport', rooms: [['Beach hut', 0], ['Lagoon', 1200], ['Jungle', 2400], ['Pirate cove', 3600], ['Fruit market', 4800], ['Volcano lookout', 6000]] },
+  hospital: { name: 'Hospital', w: 6000, draw: hospitalBG, entry: { x: 560, y: 775 }, door: 'p-hosp', rooms: [['Waiting room', 0], ['Doctor’s room', 1200], ['Ward', 2400], ['Baby room', 3600], ['Dentist', 4800]] }
 };
 const SPOTS = [
   { id: 'p-home',  scene: 'town', art: BUILD.bighome(), w: 460, h: 420, x: 320,  y: 548, go: 'home' },
@@ -1934,7 +2530,23 @@ const SPOTS = [
   { id: 'p-school', scene: 'town', art: BUILD.school(), w: 440, h: 420, x: 3420, y: 550, go: 'school' },
   { id: 'p-rest', scene: 'town', art: BUILD.rest(), w: 440, h: 400, x: 3920, y: 550, go: 'rest' },
   { id: 'p-bank', scene: 'town', art: BUILD.bank(), w: 420, h: 400, x: 4420, y: 550, go: 'bank' },
-  { id: 'p-beach', scene: 'town', art: BUILD.beach(), w: 400, h: 340, x: 4940, y: 552, go: 'beach' },
+  { id: 'p-hosp', scene: 'town', art: BUILD.hospital(), w: 600, h: 460, x: 5020, y: 550, go: 'hospital' },
+  { id: 'p-beach', scene: 'town', art: BUILD.beach(), w: 400, h: 340, x: 5600, y: 552, go: 'beach' },
+  { id: 'hs-amb', scene: 'town', art: BUILD.ambulance(), w: 300, h: 160, x: 5020, y: 774, action: 'siren' },
+  { id: 'p-airport', scene: 'town', art: BUILD.airport(), w: 520, h: 420, x: 6130, y: 550, go: 'airport' },
+  { id: 'pl-airport', scene: 'airport', art: BUILD.plane(), w: 600, h: 230, x: 1850, y: 772, plane: true, action: 'plane' },
+  { id: 'pl-snowy', scene: 'snowy', art: BUILD.plane(), w: 600, h: 230, x: 780, y: 772, plane: true, action: 'plane' },
+  { id: 'pl-island', scene: 'island', art: BUILD.plane(), w: 600, h: 230, x: 780, y: 772, plane: true, action: 'plane' },
+  { id: 'ap-desk', scene: 'airport', art: recolor(BUILD.counter2(), { '#3fa9f5': '#3a5a8c', '#62b8f7': '#5a7ab0' }), w: 360, h: 200, x: 760, y: 690, surface: true, top: 14, band: 50 },
+  { id: 'is-volcano', scene: 'island', art: '', w: 560, h: 440, x: 6760, y: 560, z: 100, action: 'volcano' },
+  { id: 'is-chest', scene: 'island', art: '', w: 160, h: 130, x: 3800, y: 770, action: 'chest' },
+  { id: 'sn-advent', scene: 'snowy', art: '', w: 520, h: 300, x: 4200, y: 480, z: 100, action: 'advent' },
+  { id: 'sn-hill', scene: 'snowy', art: BUILD.snowhill(), w: 380, h: 330, x: 1480, y: 775, z: 400, slide: true },
+  { id: 'dt-tooth', scene: 'hospital', art: BUILD.tooth(), w: 170, h: 190, x: 4980, y: 400, z: 100, action: 'tooth' },
+  { id: 'hs-desk', scene: 'hospital', art: recolor(BUILD.counter2(), { '#3fa9f5': '#4fb3a5', '#62b8f7': '#7fd3c4' }), w: 360, h: 200, x: 900, y: 680, surface: true, top: 14, band: 50 },
+  { id: 'hs-ticket', scene: 'hospital', art: BUILD.ticket(), w: 100, h: 170, x: 620, y: 700, action: 'ticket' },
+  { id: 'hs-xray', scene: 'hospital', art: BUILD.xray(false), w: 260, h: 220, x: 2050, y: 380, z: 100, action: 'xray' },
+  { id: 'hs-cab', scene: 'hospital', art: BUILD.medcab(), w: 260, h: 250, x: 3470, y: 440, action: 'box' },
   { id: 'g-keepy', scene: 'beach', art: BUILD.gamesign(), w: 170, h: 210, x: 120, y: 560, game: true },
   { id: 'g-bubbles', scene: 'park', art: BUILD.bubblesign(), w: 170, h: 230, x: 960, y: 470, game: 'bubbles' },
   { id: 't-0', scene: 'tramp', art: BUILD.trampoline(), w: 320, h: 120, x: 330, y: 700, z: 614, tramp: true },
@@ -2022,7 +2634,7 @@ const START = [
   // more people
   { id: 'rosa', name: 'Rosa', scene: 'home', art: person({ type: 'adult', skin: '#8d5a3b', hair: '#1f1512', style: 'long', top: '#e8504a', bottomType: 'dress', shoes: '#2f2a3a', earrings: '#ffd23f' }), ...ADULT, x: 840, y: 775, kid: true },
   { id: 'theo', name: 'Theo', scene: 'home', art: person({ type: 'adult', skin: '#f1c6a1', hair: '#6b4226', style: 'short', beard: '#6b4226', top: '#5a86c9', collar: '#fff', bottom: '#3d474c', bottomType: 'trousers', shoes: '#7a4e2c' }), ...ADULT, x: 1450, y: 775, kid: true },
-  { id: 'bea', name: 'Baby Bea', scene: 'home', art: person({ type: 'baby', skin: '#f5d0b0', hair: '#c8642e', style: 'tuft', top: '#ffb3c7', bottomType: 'onesie', shoes: '#fff' }), ...BABY, x: 3280, y: 652, kid: true },
+  { id: 'bea', name: 'Baby Bea', scene: 'home', art: person({ type: 'baby', skin: '#f5d0b0', hair: '#c8642e', style: 'tuft', top: '#ffb3c7', bottomType: 'onesie', shoes: '#fff' }), ...BABY, x: 3280, y: 652, kid: true, sits: ['cot', 0] },
   { id: 'ollie', name: 'Ollie', scene: 'home', art: person({ skin: '#fbd9bd', hair: '#f2c84b', style: 'spiky', top: '#e8504a', badge: '#fff', bottom: '#3a5a8c', bottomType: 'shorts', socks: '#fff', shoes: '#3d474c' }), ...KID, x: 2760, y: 640, kid: true },
   { id: 'june', name: 'Nana June', scene: 'town', art: person({ type: 'adult', skin: '#f3cfb3', hair: '#d8d8de', style: 'bun', top: '#9b7fd6', buttons: '#ffd23f', bottom: '#5a4a7a', bottomType: 'skirt', shoes: '#7a4e2c', glasses: '#7a4e2c' }), ...ADULT, x: 960, y: 600, kid: true },
   { id: 'ike', name: 'Grandpa Ike', scene: 'town', art: person({ type: 'adult', skin: '#c58c64', hair: '#e6e6ea', style: 'bald', mustache: '#e6e6ea', top: '#7a8f4a', buttons: '#fff', bottom: '#6b5a48', bottomType: 'trousers', shoes: '#3d474c', glasses: '#3d474c' }), ...ADULT, x: 1150, y: 705, kid: true },
@@ -2066,7 +2678,7 @@ const START = [
   // home: playroom
   { id: 'rockhorse', scene: 'home', art: OBJ.rockhorse(), w: 190, h: 160, x: 5150, y: 740, surface: true },
   { id: 'drum', scene: 'home', art: OBJ.drum(), w: 100, h: 96, x: 5450, y: 770, sound: 'drum' },
-  { id: 'train', scene: 'home', art: OBJ.train(), w: 220, h: 84, x: 5650, y: 780 },
+  { id: 'train', scene: 'home', art: OBJ.train(), w: 220, h: 84, x: 5650, y: 780, roll: true },
   { id: 'blockA', scene: 'home', art: OBJ.block('#ff5d5d', 'A'), w: 56, h: 56, x: 5860, y: 760, surface: true },
   { id: 'blockB', scene: 'home', art: OBJ.block('#3fa9f5', 'B'), w: 56, h: 56, x: 5918, y: 760, surface: true },
   { id: 'blockC', scene: 'home', art: OBJ.block('#4cd28a', 'C'), w: 56, h: 56, x: 5889, y: 706, surface: true },
@@ -2102,7 +2714,7 @@ const START = [
   { id: 's-bread', scene: 'shop', art: OBJ.bread(), w: 90, h: 48, x: 680, y: 390 },
   { id: 's-robot', scene: 'shop', art: OBJ.robot(), w: 70, h: 100, x: 1500, y: 770, sound: 'beep' },
   { id: 's-kite', scene: 'shop', art: OBJ.kite(), w: 100, h: 140, x: 1700, y: 760, hold: true, grip: .97 },
-  { id: 's-car', scene: 'shop', art: OBJ.toycar(), w: 110, h: 60, x: 1900, y: 780 },
+  { id: 's-car', scene: 'shop', art: OBJ.toycar(), w: 110, h: 60, x: 1900, y: 780, roll: true },
   { id: 's-teddy', scene: 'shop', art: OBJ.teddy(), w: 90, h: 110, x: 2100, y: 770 },
   { id: 's-ball', scene: 'shop', art: OBJ.beachball(), w: 80, h: 80, x: 2260, y: 780 },
   { id: 'pat', name: 'Pat', scene: 'shop', art: person({ type: 'adult', skin: '#d9a37a', hair: '#9b7fd6', style: 'long', top: '#4cd28a', apron: '#3fa9f5', bottom: '#3d474c', bottomType: 'trousers', shoes: '#2f2a3a', glasses: '#3d474c' }), ...ADULT, x: 940, y: 590, kid: true },
@@ -2220,18 +2832,520 @@ const START = [
   { id: 'lola', name: 'Lola', scene: 'bank', art: person({ skin: '#fbd9bd', hair: '#6b4226', style: 'long', top: '#ff8fb1', bottom: '#8f7bd6', bottomType: 'skirt', socks: '#fff', shoes: '#2f2a3a' }), ...KID, x: 600, y: 780, kid: true, holds: { 1: 'bk-coin1' } },
   { id: 'jade', name: 'Jade', scene: 'shop', art: person({ type: 'adult', skin: '#e9b98f', hair: '#b48cff', style: 'bun', top: '#2a9d8f', bottomType: 'dress', shoes: '#2f2a3a', earrings: '#ffd23f', specs: 'heart' }), ...ADULT, x: 2650, y: 780, kid: true },
   { id: 'cleo', name: 'Cleo', scene: 'shop', art: person({ skin: '#8d5a3b', hair: '#1f1512', style: 'afro', top: '#ffd23f', bottom: '#b48cff', bottomType: 'skirt', socks: '#fff', shoes: '#ff6b8a', hat: 'crown', cape: '#e8504a' }), ...KID, x: 2950, y: 785, kid: true },
+  // Hospital: waiting room
+  { id: 'hs-chair1', scene: 'hospital', art: OBJ.chair('#7fd3c4'), w: 90, h: 160, x: 130, y: 700 },
+  { id: 'hs-chair2', scene: 'hospital', art: OBJ.chair('#ffd36b'), w: 90, h: 160, x: 230, y: 700 },
+  { id: 'hs-chair3', scene: 'hospital', art: OBJ.chair('#ff8fb1'), w: 90, h: 160, x: 330, y: 700 },
+  { id: 'hs-plant', scene: 'hospital', art: OBJ.plant(), w: 110, h: 184, x: 470, y: 610 },
+  { id: 'hs-bell', scene: 'hospital', art: OBJ.bell(), w: 60, h: 76, x: 820, y: 500, sound: 'bell' },
+  { id: 'hs-books', scene: 'hospital', art: OBJ.books(), w: 80, h: 56, x: 960, y: 500 },
+  { id: 'hs-teddy', scene: 'hospital', art: OBJ.teddy(), w: 90, h: 110, x: 300, y: 780 },
+  { id: 'kemi', name: 'Kemi', scene: 'hospital', art: person({ type: 'adult', skin: '#6e4529', hair: '#1f1512', style: 'afro', top: '#ff8fb1', collar: '#fff', bottom: '#3d474c', bottomType: 'trousers', shoes: '#2f2a3a', earrings: '#ffd23f' }), ...ADULT, x: 900, y: 590, kid: true },
+  { id: 'hugo', name: 'Hugo', scene: 'hospital', art: person({ skin: '#c58c64', hair: '#2b1d16', style: 'spiky', top: '#ffd23f', bottom: '#3a5a8c', bottomType: 'shorts', socks: '#fff', shoes: '#e8504a' }), ...KID, x: 380, y: 790, kid: true, holds: { 0: 'hs-teddy' }, sits: ['hs-chair2', 0] },
+  // Hospital: doctor's room
+  { id: 'hs-couch', scene: 'hospital', art: OBJ.couch(), w: 280, h: 150, x: 1520, y: 730, surface: true },
+  { id: 'hs-desk2', scene: 'hospital', art: OBJ.desk(), w: 220, h: 130, x: 2180, y: 700, surface: true },
+  { id: 'hs-stetho', scene: 'hospital', art: OBJ.stetho(), w: 70, h: 70, x: 1860, y: 700 },
+  { id: 'hs-thermo', scene: 'hospital', art: OBJ.thermo(), w: 26, h: 74, x: 2120, y: 584 },
+  { id: 'hs-med1', scene: 'hospital', art: OBJ.medicine(), w: 44, h: 72, heal: 'medicine', x: 2180, y: 584 },
+  { id: 'hs-plaster3', scene: 'hospital', art: OBJ.plaster('#ffb3c7', '#ff7fa3'), w: 76, h: 34, heal: 'plaster', x: 2250, y: 584 },
+  { id: 'asha', name: 'Dr Asha', scene: 'hospital', art: person({ type: 'adult', skin: '#8d5a3b', hair: '#1f1512', style: 'bun', top: '#ffffff', buttons: '#3fa9f5', bottom: '#3fa9f5', bottomType: 'trousers', shoes: '#2f2a3a', glasses: '#3d474c' }), ...ADULT, x: 1820, y: 780, kid: true, holds: { 1: 'hs-stetho' } },
+  // Hospital: ward
+  { id: 'hs-bed1', scene: 'hospital', art: OBJ.hbed(), w: 320, h: 190, x: 2720, y: 720, surface: true },
+  { id: 'hs-bed2', scene: 'hospital', art: OBJ.hbed('#ffb3c7'), w: 320, h: 190, x: 3200, y: 720, surface: true },
+  { id: 'hs-side', scene: 'hospital', art: OBJ.smalldesk(), w: 150, h: 110, x: 2955, y: 760, surface: true },
+  { id: 'hs-vase', scene: 'hospital', art: OBJ.vase(), w: 44, h: 70, x: 2930, y: 664 },
+  { id: 'hs-card', scene: 'hospital', art: OBJ.card(), w: 50, h: 58, x: 2985, y: 664 },
+  { id: 'hs-drip', scene: 'hospital', art: OBJ.drip(), w: 80, h: 250, x: 2500, y: 700 },
+  { id: 'hs-wheel', scene: 'hospital', art: OBJ.wheelchair(), w: 150, h: 160, x: 3460, y: 785, surface: true },
+  { id: 'hs-balloon', scene: 'hospital', art: recolor(OBJ.balloon(), { '#ff5d7a': '#ffd23f' }), w: 70, h: 200, x: 3010, y: 790, hold: true, grip: .96 },
+  { id: 'hs-plaster1', scene: 'hospital', art: OBJ.plaster(), w: 76, h: 34, heal: 'plaster', x: 3390, y: 278 },
+  { id: 'hs-plaster2', scene: 'hospital', art: OBJ.plaster('#9fdcff', '#3fa9f5'), w: 76, h: 34, heal: 'plaster', x: 3470, y: 278 },
+  { id: 'hs-med2', scene: 'hospital', art: OBJ.medicine(), w: 44, h: 72, heal: 'medicine', x: 3390, y: 358 },
+  { id: 'hs-med3', scene: 'hospital', art: OBJ.medicine('#b48cff'), w: 44, h: 72, heal: 'medicine', x: 3450, y: 358 },
+  { id: 'hs-bandage', scene: 'hospital', art: OBJ.bandage(), w: 60, h: 48, x: 3400, y: 426 },
+  { id: 'hs-thermo2', scene: 'hospital', art: OBJ.thermo(), w: 26, h: 74, x: 3478, y: 426 },
+  { id: 'alfie', name: 'Alfie', scene: 'hospital', art: person({ skin: '#fbd9bd', hair: '#c8642e', style: 'short', top: '#7fc4f0', buttons: '#fff', bottom: '#7fc4f0', bottomType: 'trousers', shoes: '#ff8fb1' }), ...KID, x: 2760, y: 634, kid: true, want: 'hs-plaster1', sits: ['hs-bed1', 0] },
+  { id: 'flo', name: 'Granny Flo', scene: 'hospital', art: person({ type: 'adult', skin: '#f3cfb3', hair: '#e6e6ea', style: 'long', top: '#ffd36b', bottomType: 'dress', shoes: '#ff8fb1', glasses: '#9b7fd6' }), ...ADULT, x: 3240, y: 634, kid: true, want: 'hs-med2', sits: ['hs-bed2', 0] },
+  { id: 'tomn', name: 'Nurse Tom', scene: 'hospital', art: person({ type: 'adult', skin: '#f1c6a1', hair: '#6b4226', style: 'short', top: '#2a9d8f', collar: '#fff', badge: '#fff', bottom: '#2a9d8f', bottomType: 'trousers', shoes: '#fff' }), ...ADULT, x: 2470, y: 785, kid: true },
+  // Hospital: baby room
+  { id: 'hb-cot1', scene: 'hospital', art: OBJ.cot(), w: 200, h: 190, x: 3760, y: 700, surface: true },
+  { id: 'hb-cot2', scene: 'hospital', art: recolor(OBJ.cot(), { '#ffb3c7': '#9fdcf5', '#fff0f5': '#eef9ff' }), w: 200, h: 190, x: 4000, y: 700, surface: true },
+  { id: 'hb-table', scene: 'hospital', art: recolor(OBJ.smalldesk(), { '#e1b07e': '#ffd9e6', '#7fc4f0': '#ff8fb1' }), w: 150, h: 110, x: 4220, y: 770, surface: true },
+  { id: 'hb-bottle1', scene: 'hospital', art: OBJ.babybottle(), w: 30, h: 66, heal: 'bottle', x: 4190, y: 674 },
+  { id: 'hb-bottle2', scene: 'hospital', art: OBJ.babybottle(), w: 30, h: 66, heal: 'bottle', x: 4240, y: 674 },
+  { id: 'hb-pram', scene: 'hospital', art: OBJ.pram(), w: 190, h: 170, x: 4450, y: 785, surface: true, roll: true },
+  { id: 'hb-chair', scene: 'hospital', art: OBJ.chair('#ffb3c7'), w: 90, h: 160, x: 4690, y: 720 },
+  { id: 'hb-duck', scene: 'hospital', art: OBJ.duck(), w: 76, h: 60, x: 4330, y: 790, squeak: true },
+  { id: 'ruby', name: 'Baby Ruby', scene: 'hospital', art: person({ type: 'baby', skin: '#8d5a3b', hair: '#1f1512', style: 'tuft', top: '#ffd36b', bottomType: 'onesie', shoes: '#fff' }), ...BABY, x: 3760, y: 650, kid: true, want: 'hb-bottle1', sits: ['hb-cot1', 0] },
+  { id: 'sid', name: 'Baby Sid', scene: 'hospital', art: person({ type: 'baby', skin: '#fbd9bd', hair: '#d9a066', style: 'tuft', top: '#9fdcf5', bottomType: 'onesie', shoes: '#fff' }), ...BABY, x: 4000, y: 650, kid: true, sits: ['hb-cot2', 0] },
+  { id: 'ama', name: 'Nurse Ama', scene: 'hospital', art: person({ type: 'adult', skin: '#6e4529', hair: '#1f1512', style: 'bun', top: '#ff8fb1', collar: '#fff', badge: '#fff', bottom: '#ff8fb1', bottomType: 'trousers', shoes: '#fff' }), ...ADULT, x: 4580, y: 790, kid: true },
+  // Hospital: dentist
+  { id: 'dt-chair', scene: 'hospital', art: OBJ.dchair(), w: 240, h: 200, x: 5250, y: 760 },
+  { id: 'dt-table', scene: 'hospital', art: recolor(OBJ.table(), { '#c98f5e': '#dfe4e8', '#b57d4e': '#c9ced6', '#a0673f': '#9aa3ab' }), w: 260, h: 150, x: 5760, y: 730, surface: true },
+  { id: 'dt-brush1', scene: 'hospital', art: OBJ.toothbrush(), w: 28, h: 86, heal: 'brush', x: 5680, y: 594 },
+  { id: 'dt-brush2', scene: 'hospital', art: OBJ.toothbrush('#ff8fb1'), w: 28, h: 86, heal: 'brush', x: 5720, y: 594 },
+  { id: 'dt-paste', scene: 'hospital', art: OBJ.toothpaste(), w: 80, h: 34, x: 5800, y: 594 },
+  { id: 'dt-mirror', scene: 'hospital', art: OBJ.mug('#bff5c9'), w: 68, h: 58, x: 5870, y: 594 },
+  { id: 'dt-chair2', scene: 'hospital', art: OBJ.chair('#7fd3c4'), w: 90, h: 160, x: 4920, y: 720 },
+  { id: 'nia', name: 'Nia', scene: 'hospital', art: person({ skin: '#c58c64', hair: '#1f1512', style: 'afro', top: '#b48cff', bottom: '#3a5a8c', bottomType: 'skirt', socks: '#fff', shoes: '#ffd23f' }), ...KID, x: 5250, y: 700, kid: true, want: 'dt-brush1', sits: ['dt-chair', 0] },
+  { id: 'sol', name: 'Dr Sol', scene: 'hospital', art: person({ type: 'adult', skin: '#f1c6a1', hair: '#2b1d16', style: 'short', beard: '#2b1d16', top: '#ffffff', buttons: '#4cd28a', bottom: '#2a9d8f', bottomType: 'trousers', shoes: '#2f2a3a', glasses: '#3d474c' }), ...ADULT, x: 5480, y: 790, kid: true },
+  // Airport
+  { id: 'ap-seat1', scene: 'airport', art: OBJ.chair('#3fa9f5'), w: 90, h: 160, x: 160, y: 740 },
+  { id: 'ap-seat2', scene: 'airport', art: OBJ.chair('#3fa9f5'), w: 90, h: 160, x: 260, y: 740 },
+  { id: 'ap-seat3', scene: 'airport', art: OBJ.chair('#3fa9f5'), w: 90, h: 160, x: 360, y: 740 },
+  { id: 'ap-case1', scene: 'airport', art: OBJ.suitcase(), w: 90, h: 84, x: 520, y: 785 },
+  { id: 'ap-case2', scene: 'airport', art: OBJ.suitcase('#4cd28a'), w: 90, h: 84, x: 1000, y: 785 },
+  { id: 'ap-case3', scene: 'airport', art: OBJ.suitcase('#b48cff'), w: 90, h: 84, x: 1100, y: 780 },
+  { id: 'jo', name: 'Jo', scene: 'airport', art: person({ type: 'adult', skin: '#d9a37a', hair: '#6b4226', style: 'bun', top: '#3a5a8c', collar: '#ffd23f', bottom: '#3a5a8c', bottomType: 'skirt', tights: '#3d474c', shoes: '#2f2a3a', earrings: '#ffd23f' }), ...ADULT, x: 760, y: 600, kid: true },
+  { id: 'kay', name: 'Captain Kay', scene: 'airport', art: person({ type: 'adult', skin: '#8d5a3b', hair: '#1f1512', style: 'short', top: '#2b3a67', buttons: '#ffd23f', collar: '#fff', bottom: '#2b3a67', bottomType: 'trousers', shoes: '#2b2f34', hat: 'cap', hatColor: '#2b3a67' }), ...ADULT, x: 1420, y: 785, kid: true },
+  { id: 'rosie', name: 'Rosie', scene: 'airport', art: person({ skin: '#f5c9a3', hair: '#e8504a', style: 'long', top: '#ffd23f', bottom: '#3fa9f5', bottomType: 'shorts', socks: '#fff', shoes: '#e8504a' }), ...KID, x: 600, y: 790, kid: true, holds: { 1: 'ap-case1' } },
+  // Snowy Mountains
+  { id: 'sn-table', scene: 'snowy', art: OBJ.cafetable(), w: 160, h: 150, x: 300, y: 740, surface: true },
+  { id: 'sn-cocoa1', scene: 'snowy', art: OBJ.mug('#e8504a'), w: 68, h: 58, x: 270, y: 618 },
+  { id: 'sn-cocoa2', scene: 'snowy', art: OBJ.mug('#3fa9f5'), w: 68, h: 58, x: 335, y: 618 },
+  { id: 'sn-snowman', scene: 'snowy', art: '', w: 110, h: 147, x: 1820, y: 770, say: 'Brrr!' },
+  { id: 'sn-peng1', scene: 'snowy', art: OBJ.penguin(), w: 70, h: 92, x: 2000, y: 780, say: 'Squawk!' },
+  { id: 'sn-peng2', scene: 'snowy', art: OBJ.penguin(), w: 60, h: 79, x: 2090, y: 790, say: 'Squawk!' },
+  { id: 'sn-peng3', scene: 'snowy', art: OBJ.penguin(), w: 70, h: 92, x: 2240, y: 770, say: 'Squawk!' },
+  { id: 'sven', name: 'Sven', scene: 'snowy', art: person({ type: 'adult', skin: '#f3cfb3', hair: '#f2c84b', style: 'short', beard: '#f2c84b', top: '#e8504a', collar: '#fff', bottom: '#3a5a8c', bottomType: 'trousers', shoes: '#2b2f34', hat: 'beanie', hatColor: '#3fa9f5' }), ...ADULT, x: 160, y: 790, kid: true },
+  // Sunny Island
+  { id: 'is-table', scene: 'island', art: recolor(OBJ.cafetable(), { '#fff': '#ffe7a8' }), w: 160, h: 150, x: 300, y: 740, surface: true },
+  { id: 'is-coco1', scene: 'island', art: OBJ.coconut(), w: 56, h: 64, x: 265, y: 618 },
+  { id: 'is-coco2', scene: 'island', art: OBJ.coconut(), w: 56, h: 64, x: 330, y: 618 },
+  { id: 'is-lolly1', scene: 'island', art: OBJ.lolly(), w: 28, h: 58, x: 140, y: 780 },
+  { id: 'is-hammock', scene: 'island', art: OBJ.hammock(), w: 280, h: 210, x: 1500, y: 760 },
+  { id: 'is-deck1', scene: 'island', art: OBJ.deckchair(), w: 120, h: 130, x: 1820, y: 780 },
+  { id: 'is-deck2', scene: 'island', art: OBJ.deckchair('#ff8fb1'), w: 120, h: 130, x: 1960, y: 785 },
+  { id: 'is-parrot', scene: 'island', art: OBJ.parrot(), w: 70, h: 100, x: 2150, y: 640, say: 'Hello! Squawk!' },
+  { id: 'is-turtle', scene: 'island', art: OBJ.turtle(), w: 120, h: 66, x: 2260, y: 790, say: 'Hello!' },
+  { id: 'is-ball', scene: 'island', art: OBJ.beachball(), w: 80, h: 80, x: 1720, y: 790 },
+  // Snowy Mountains: ice rink
+  { id: 'mila', name: 'Mila', scene: 'snowy', art: person({ skin: '#e9b98f', hair: '#1f1512', style: 'long', top: '#b48cff', bottom: '#3a5a8c', bottomType: 'skirt', tights: '#ff8fb1', shoes: '#fff', hat: 'beanie', hatColor: '#ff8fb1' }), ...KID, x: 2800, y: 680, kid: true },
+  { id: 'arlo', name: 'Arlo', scene: 'snowy', art: person({ skin: '#8d5a3b', hair: '#1f1512', style: 'short', top: '#4cd28a', bottom: '#3d474c', bottomType: 'trousers', shoes: '#fff', hat: 'beanie', hatColor: '#e8504a' }), ...KID, x: 3200, y: 750, kid: true },
+  { id: 'sn-peng4', scene: 'snowy', art: OBJ.penguin(), w: 70, h: 92, x: 3000, y: 620, say: 'Squawk!', skates: true },
+  // Sunny Island: jungle
+  { id: 'is-monkey', scene: 'island', art: '', w: 96, h: 104, x: 2560, y: 760, say: 'Ooh ooh aah aah!' },
+  { id: 'is-toucan', scene: 'island', art: '', w: 80, h: 96, x: 2720, y: 770, say: 'Squawk!' },
+  { id: 'is-bananas', scene: 'island', art: OBJ.bananas(), w: 72, h: 46, x: 2840, y: 785 },
+  { id: 'is-ring', scene: 'island', art: '', w: 100, h: 52, x: 2930, y: 790 },
+  { id: 'lani', name: 'Lani', scene: 'island', art: person({ skin: '#8d5a3b', hair: '#1f1512', style: 'bun', top: '#ff8fb1', bottom: '#ff8fb1', bottomType: 'shorts', shoes: '#ffd23f' }), ...KID, x: 3200, y: 700, kid: true },
+  // Sunny Island: pirate cove
+  { id: 'is-ship', scene: 'island', art: '', w: 440, h: 320, x: 4300, y: 760, seatKind: 'ship' },
+  { id: 'is-map', scene: 'island', art: '', w: 84, h: 62, x: 3960, y: 790 },
+  { id: 'is-crab', scene: 'island', art: OBJ.crab(), w: 80, h: 54, x: 4620, y: 790 },
+  { id: 'coral', name: 'Captain Coral', scene: 'island', art: person({ type: 'adult', skin: '#c58c64', hair: '#c8642e', style: 'long', top: '#e8504a', buttons: '#ffd23f', bottom: '#2b2f34', bottomType: 'trousers', shoes: '#2b2f34', hat: 'pirate' }), ...ADULT, x: 3700, y: 790, kid: true },
+  // Sunny Island: fruit market
+  { id: 'is-stall1', scene: 'island', art: recolor(OBJ.table(), { '#c98f5e': '#e1b07e' }), w: 260, h: 150, x: 4960, y: 740, surface: true },
+  { id: 'is-stall2', scene: 'island', art: recolor(OBJ.table(), { '#c98f5e': '#e1b07e' }), w: 260, h: 150, x: 5420, y: 740, surface: true },
+  { id: 'is-pine', scene: 'island', art: '', w: 50, h: 84, x: 4880, y: 604 },
+  { id: 'is-mango', scene: 'island', art: '', w: 52, h: 42, x: 4960, y: 604 },
+  { id: 'is-melon', scene: 'island', art: OBJ.melon(), w: 64, h: 42, x: 5040, y: 604 },
+  { id: 'is-smoothie1', scene: 'island', art: recolor(OBJ.juice(), { '#ffa43a': '#ff8fb1', '#ffd08a': '#ffc2d6' }), w: 44, h: 74, x: 5360, y: 604 },
+  { id: 'is-smoothie2', scene: 'island', art: recolor(OBJ.juice(), { '#ffa43a': '#4cd28a', '#ffd08a': '#bff5c9' }), w: 44, h: 74, x: 5420, y: 604 },
+  { id: 'is-coco3', scene: 'island', art: OBJ.coconut(), w: 56, h: 64, x: 5490, y: 604 },
+  { id: 'is-steeldrum', scene: 'island', art: '', w: 100, h: 90, x: 5780, y: 785, music: true },
+  { id: 'tia', name: 'Tia', scene: 'island', art: person({ type: 'adult', skin: '#6e4529', hair: '#1f1512', style: 'afro', top: '#ffd23f', apron: '#4cd28a', bottom: '#3a5a8c', bottomType: 'skirt', shoes: '#ff8fb1', earrings: '#ff5d7a' }), ...ADULT, x: 5190, y: 790, kid: true },
+  // Sunny Island: volcano lookout
+  { id: 'is-dino', scene: 'island', art: '', w: 170, h: 150, x: 6250, y: 785, say: 'ROAR! (a friendly one)' },
+  { id: 'is-scope', scene: 'island', art: '', w: 70, h: 110, x: 7080, y: 780, say: 'I can see the plane!' },
+  { id: 'is-parrot2', scene: 'island', art: OBJ.parrot(), w: 70, h: 100, x: 6420, y: 600, say: 'Pretty bird!' },
+  { id: 'kalani', name: 'Kalani', scene: 'island', art: person({ type: 'adult', skin: '#a8714a', hair: '#1f1512', style: 'long', top: '#4cd28a', bottomType: 'dress', shoes: '#ffd23f', hat: 'flowers' }), ...ADULT, x: 160, y: 790, kid: true },
   { id: 'gus', name: 'Gus', scene: 'bank', art: person({ type: 'adult', skin: '#c58c64', hair: '#2b1d16', style: 'short', beard: '#2b1d16', top: '#3a5a8c', badge: '#ffd23f', bottom: '#2b2f34', bottomType: 'trousers', shoes: '#2b2f34' }), ...ADULT, x: 1760, y: 780, kid: true }
 ];
+
+/* ---------- celebrations ---------- */
+function easterDate(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f2 = Math.floor((b + 8) / 25), g = Math.floor((b - f2 + 1) / 3);
+  const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  const mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1;
+  return new Date(y, mo - 1, da);
+}
+function seasonFor(dt) {
+  const m = dt.getMonth() + 1, d = dt.getDate();
+  if ((m === 12 && d === 31) || (m === 1 && d <= 2)) return 'newyear';
+  if (m === 12) return 'christmas';
+  if (m === 10 && d >= 24) return 'halloween';
+  if (m === 11 && d <= 6) return 'bonfire';
+  if (m === 2 && d >= 10 && d <= 14) return 'valentine';
+  const diff = (new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()) - easterDate(dt.getFullYear())) / 864e5;
+  if (diff >= -7 && diff <= 1) return 'easter';
+  return null;
+}
+const SEASONS = {
+  birthday: { name: 'Emilia’s birthday', icon: '🎂', hello: 'Happy Birthday Emilia!', hat: 'party', hatColor: '#ff8fb1', fx: 'confetti' },
+  christmas: { name: 'Christmas', icon: '🎄', hello: 'It’s Christmas in Playground World!', hat: 'santa', fx: 'snow' },
+  newyear: { name: 'New Year', icon: '🎆', hello: 'Happy New Year!', hat: 'party', hatColor: '#ffd23f', fx: 'fireworks', dusk: true },
+  halloween: { name: 'Halloween', icon: '🎃', hello: 'Happy Halloween!', hat: 'witch', hatColor: '#3d2a5a', fx: 'bats', dusk: true },
+  bonfire: { name: 'Bonfire Night', icon: '🔥', hello: 'It’s Bonfire Night!', hat: 'beanie', hatColor: '#e8504a', fx: 'fireworks', dusk: true },
+  valentine: { name: 'Valentine’s Day', icon: '💖', hello: 'Happy Valentine’s Day!', specs: 'heart', fx: 'hearts' },
+  easter: { name: 'Easter', icon: '🐣', hello: 'Happy Easter! Can you find all the eggs?', hat: 'bunny', hatColor: '#ff8fb1', fx: 'petals' }
+};
+const SEASON_CHOICES = ['auto', 'birthday', 'christmas', 'newyear', 'halloween', 'bonfire', 'valentine', 'easter', 'off'];
+const SEASON_KEY = 'playground-world-season';
+let seasonChoice = 'auto';
+try { seasonChoice = localStorage.getItem(SEASON_KEY) || 'auto'; } catch (e) {}
+if (!SEASON_CHOICES.includes(seasonChoice)) seasonChoice = 'auto';
+const SEASON_ID = seasonChoice === 'auto' ? seasonFor(new Date()) : seasonChoice === 'off' ? null : seasonChoice;
+const SEASON = SEASON_ID ? SEASONS[SEASON_ID] : null;
+
+const XOBJ = {
+  tree: () => svg('0 0 200 330', `
+    <path d="M64 296 H136 L128 326 H72Z" fill="#e8504a" ${S(4)}/>
+    <rect x="88" y="268" width="24" height="30" fill="#8a5a3c" ${S(3)}/>
+    <path d="M100 140 L8 278 H192Z" fill="#2f8a43" ${S(4)}/>
+    <path d="M100 86 L22 206 H178Z" fill="#3f9a4a" ${S(4)}/>
+    <path d="M100 32 L36 140 H164Z" fill="#4caf5a" ${S(4)}/>
+    <path d="M54 124 Q100 144 146 118 M40 192 Q100 214 162 186 M26 262 Q100 284 176 256" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>
+    ${[[78, 108, '#e8504a'], [124, 96, '#3fa9f5'], [100, 160, '#ffd23f'], [58, 176, '#b48cff'], [142, 172, '#ff8fb1'], [86, 228, '#3fa9f5'], [130, 240, '#e8504a'], [48, 250, '#ffd23f'], [160, 248, '#4cd28a'], [108, 70, '#ff9a3d']]
+      .map(([x, y, c], i) => `<circle class="bulb" style="animation-delay:${(i * .17).toFixed(2)}s" cx="${x}" cy="${y}" r="9" fill="${c}" ${S(2.5)}/>`).join('')}
+    <path d="M100 2 l8 16 18 2 -13 12 4 18 -17 -9 -17 9 4 -18 -13 -12 18 -2Z" fill="#ffd23f" ${S(3)}/>`),
+  present: (c, r) => svg('0 0 80 80', `
+    <rect x="8" y="30" width="64" height="46" rx="4" fill="${c}" ${S(4)}/>
+    <rect x="34" y="30" width="12" height="46" fill="${r}"/>
+    <rect x="4" y="20" width="72" height="16" rx="4" fill="${c}" ${S(4)}/><rect x="34" y="20" width="12" height="16" fill="${r}"/>
+    <rect x="8" y="30" width="64" height="46" rx="4" fill="none" ${S(4)}/>
+    <path d="M40 20 Q24 0 16 10 Q12 22 40 20 Q56 0 64 10 Q68 22 40 20Z" fill="${r}" ${S(3)}/>`),
+  snowman: () => svg('0 0 120 160', `
+    <path d="M24 94 L4 74 M96 94 L116 72 M8 78 L2 70 M112 76 L118 66" fill="none" stroke="#8a5a3c" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="60" cy="116" r="40" fill="#fff" ${S(4)}/>
+    <circle cx="60" cy="58" r="30" fill="#fff" ${S(4)}/>
+    <path d="M32 82 Q60 96 88 82 L88 92 Q60 106 32 92Z" fill="#e8504a" ${S(3)}/><path d="M74 94 L80 120 L90 118 L84 92Z" fill="#e8504a" ${S(3)}/>
+    <rect x="38" y="8" width="44" height="26" rx="3" fill="#2b2f34" ${S(3)}/><rect x="28" y="30" width="64" height="9" rx="4" fill="#2b2f34" ${S(3)}/>
+    <circle cx="50" cy="54" r="4" fill="#2a1d1d"/><circle cx="70" cy="54" r="4" fill="#2a1d1d"/>
+    <path d="M60 60 L84 66 L60 70Z" fill="#ff8a3d" ${S(2)}/>
+    <path d="M48 74 Q60 80 72 74" fill="none" ${S(3)}/>
+    <circle cx="60" cy="108" r="4" fill="#2a1d1d"/><circle cx="60" cy="126" r="4" fill="#2a1d1d"/>`),
+  sack: () => svg('0 0 80 96', `
+    <rect x="22" y="8" width="18" height="18" rx="3" fill="#3fa9f5" ${S(2.5)}/><circle cx="52" cy="14" r="10" fill="#e8504a" ${S(2.5)}/>
+    <path d="M18 30 Q4 70 12 88 Q40 98 68 88 Q76 70 62 30Z" fill="#b5652f" ${S(4)}/>
+    <ellipse cx="40" cy="28" rx="25" ry="8" fill="#8a4a2c" ${S(3)}/>
+    <path d="M26 40 Q40 46 54 40" fill="none" stroke="#ffd23f" stroke-width="4" stroke-linecap="round"/>`),
+  jacko: () => svg('0 0 90 80', `
+    <path d="M45 16 Q44 6 52 2" fill="none" stroke="#3f7a3a" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="28" cy="46" rx="22" ry="28" fill="#f28a2e" ${S()}/><ellipse cx="62" cy="46" rx="22" ry="28" fill="#f28a2e" ${S()}/>
+    <ellipse cx="45" cy="46" rx="20" ry="30" fill="#ff9d3f" ${S()}/>
+    <path d="M24 38 L32 28 L38 40Z M66 38 L58 28 L52 40Z" fill="#ffd23f" ${S(2)}/>
+    <path d="M24 54 Q45 70 66 54 L60 56 L56 62 L50 57 L45 63 L40 57 L34 62 L30 56Z" fill="#ffd23f" ${S(2)}/>`),
+  ghost: () => svg('0 0 90 110', `
+    <path d="M10 100 V44 Q10 6 45 6 Q80 6 80 44 V100 L68 90 L56 102 L45 90 L34 102 L22 90Z" fill="#fff" ${S(4)}/>
+    <ellipse cx="34" cy="44" rx="6" ry="9" fill="#2a1d1d"/><ellipse cx="56" cy="44" rx="6" ry="9" fill="#2a1d1d"/>
+    <ellipse cx="45" cy="66" rx="7" ry="9" fill="#2a1d1d"/>
+    <circle cx="26" cy="56" r="5" fill="#ffb3c7" opacity=".6"/><circle cx="64" cy="56" r="5" fill="#ffb3c7" opacity=".6"/>`),
+  egg: (a, b) => svg('0 0 44 54', `
+    <ellipse cx="22" cy="30" rx="18" ry="22" fill="${a}" ${S(3)}/>
+    <path d="M5 28 L11 22 L17 28 L23 22 L29 28 L35 22 L40 28" fill="none" stroke="${b}" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="16" cy="40" r="3" fill="${b}"/><circle cx="28" cy="42" r="3" fill="${b}"/><circle cx="22" cy="14" r="2.5" fill="${b}"/>`),
+  bonfire: () => svg('0 0 160 150', `
+    <path d="M30 140 L130 110 M30 110 L130 140" stroke="${OL}" stroke-width="20" stroke-linecap="round"/><path d="M30 140 L130 110 M30 110 L130 140" stroke="#8a5a3c" stroke-width="13" stroke-linecap="round"/>
+    <path class="flame" d="M80 4 Q112 50 112 86 Q112 118 80 120 Q48 118 48 86 Q48 60 66 40 Q66 62 76 66 Q70 34 80 4Z" fill="#ff7a3d" ${S(3)}/>
+    <path class="flame" d="M80 54 Q98 80 96 98 Q94 114 80 114 Q66 114 64 98 Q64 80 80 54Z" fill="#ffd23f"/>`)
+};
+// someone to celebrate with, and things that only appear for each celebration
+function reindeer() {
+  return dog().replace(/(<svg[^>]*>)/, `$1<path d="M50 36 L40 8 M45 20 L32 14 M90 36 L100 8 M95 20 L108 14" fill="none" stroke="${OL}" stroke-width="10" stroke-linecap="round"/><path d="M50 36 L40 8 M45 20 L32 14 M90 36 L100 8 M95 20 L108 14" fill="none" stroke="#a0673f" stroke-width="5" stroke-linecap="round"/>`)
+    .replace('</svg>', `<circle cx="70" cy="76" r="10" fill="#ff3b3b" ${S(2.5)}/><circle cx="67" cy="73" r="3" fill="#fff" opacity=".7"/></svg>`);
+}
+START.find(x => x.id === 'sn-snowman').art = XOBJ.snowman();
+function chestArt(open) {
+  return open ? svg('0 0 160 130', `
+    <path d="M22 50 L30 6 H130 L138 50Z" fill="#a0673f" ${S(4)}/><path d="M30 10 H130" stroke="#ffd23f" stroke-width="6"/>
+    <g fill="#ffd23f" ${S(2)}>${[[48, 52], [70, 46], [92, 50], [114, 48], [58, 40], [82, 36], [104, 40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join('')}</g>
+    <path d="M78 26 l6 -10 6 10 -6 6Z" fill="#3fa9f5" ${S(2)}/><circle cx="102" cy="28" r="6" fill="#ff5d7a" ${S(2)}/>
+    <rect x="14" y="56" width="132" height="70" rx="8" fill="#a0673f" ${S(4)}/><path d="M14 74 H146 M14 108 H146" stroke="#ffd23f" stroke-width="6"/><rect x="70" y="64" width="20" height="24" rx="4" fill="#ffd23f" ${S(2.5)}/>`)
+    : svg('0 0 160 130', `
+    <path d="M14 60 Q14 20 80 20 Q146 20 146 60Z" fill="#b5784a" ${S(4)}/><path d="M40 24 V60 M120 24 V60" stroke="#ffd23f" stroke-width="6"/>
+    <rect x="14" y="56" width="132" height="70" rx="8" fill="#a0673f" ${S(4)}/><path d="M14 74 H146 M14 108 H146" stroke="#ffd23f" stroke-width="6"/>
+    <rect x="68" y="50" width="24" height="30" rx="4" fill="#ffd23f" ${S(2.5)}/><circle cx="80" cy="64" r="4" fill="${OL}"/>`);
+}
+const ISLART = {
+  monkey: () => svg('0 0 96 104', `
+    <path d="M70 84 Q96 80 90 56 Q86 46 78 52" fill="none" stroke="${OL}" stroke-width="11" stroke-linecap="round"/><path d="M70 84 Q96 80 90 56 Q86 46 78 52" fill="none" stroke="#8a5a3c" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="48" cy="76" rx="26" ry="24" fill="#8a5a3c" ${S(3)}/><ellipse cx="48" cy="80" rx="15" ry="15" fill="#e3b88e"/>
+    <ellipse cx="32" cy="100" rx="11" ry="6" fill="#8a5a3c" ${S(3)}/><ellipse cx="64" cy="100" rx="11" ry="6" fill="#8a5a3c" ${S(3)}/>
+    <circle cx="20" cy="34" r="11" fill="#e3b88e" ${S(3)}/><circle cx="76" cy="34" r="11" fill="#e3b88e" ${S(3)}/>
+    <circle cx="48" cy="34" r="26" fill="#8a5a3c" ${S(3)}/><ellipse cx="48" cy="42" rx="18" ry="15" fill="#e3b88e"/>
+    <circle cx="40" cy="30" r="3.5" fill="#2a1d1d"/><circle cx="56" cy="30" r="3.5" fill="#2a1d1d"/>
+    <path d="M40 46 Q48 54 56 46" fill="none" ${S(3)}/>`),
+  toucan: () => svg('0 0 80 96', `
+    <path d="M28 76 L24 94 M40 76 L44 94" fill="none" stroke="#3fa9f5" stroke-width="5" stroke-linecap="round"/>
+    <path d="M14 70 L4 92 L24 82Z" fill="#2b2f34" ${S(2.5)}/>
+    <ellipse cx="32" cy="54" rx="20" ry="26" fill="#2b2f34" ${S(3)}/><ellipse cx="36" cy="46" rx="11" ry="12" fill="#fff8e1"/>
+    <circle cx="34" cy="24" r="15" fill="#2b2f34" ${S(3)}/>
+    <path d="M44 18 Q78 16 78 30 Q74 40 46 34Z" fill="#ff9a3d" ${S(3)}/><path d="M66 18 Q78 18 78 30 Q76 34 70 34Z" fill="#e8504a"/>
+    <circle cx="36" cy="22" r="5" fill="#bff5c9"/><circle cx="37" cy="22" r="2.3" fill="#2a1d1d"/>`),
+  ring: () => svg('0 0 100 52', `<ellipse cx="50" cy="28" rx="46" ry="20" fill="#ff5d7a" ${S(4)}/><ellipse cx="50" cy="26" rx="22" ry="8" fill="#5fd6e2" ${S(3)}/>
+    <path d="M14 22 Q20 34 28 40 M86 22 Q80 34 72 40" stroke="#fff" stroke-width="7"/>`),
+  ship: () => svg('0 0 440 320', `
+    <path d="M220 230 V20" fill="none" ${S(8)}/>
+    <path d="M220 22 L320 32 L300 66 L320 100 L220 110Z" fill="#2b2f34" ${S(3)}/><circle cx="262" cy="60" r="12" fill="#fff"/><path d="M250 74 L274 82 M274 74 L250 82" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="M226 118 Q330 150 316 236 H226Z" fill="#fff8e1" ${S(4)}/><path d="M214 128 Q110 160 122 236 H214Z" fill="#fff8e1" ${S(4)}/>
+    <path d="M18 196 H422 L392 300 Q220 320 48 300Z" fill="#a0673f" ${S(4)}/>
+    <path d="M30 230 H410 M40 262 H400" stroke="#8a5a3c" stroke-width="5"/>
+    ${[100, 170, 270, 340].map(x => `<circle cx="${x}" cy="246" r="12" fill="#3d474c" ${S(3)}/>`).join('')}
+    <rect x="10" y="186" width="420" height="16" rx="6" fill="#ffd23f" ${S(3)}/>
+    <path d="M18 196 Q0 160 30 150" fill="none" ${S(5)}/>`),
+  map: () => svg('0 0 84 62', `<path d="M6 8 Q42 2 78 8 V56 Q42 50 6 56Z" fill="#f4e3c0" ${S(3)}/>
+    <path d="M18 40 Q30 20 44 34 Q52 42 60 22" fill="none" stroke="#8a5a3c" stroke-width="3" stroke-dasharray="5 5"/>
+    <path d="M56 16 L66 26 M66 16 L56 26" stroke="#e8504a" stroke-width="4" stroke-linecap="round"/>`)
+};
+START.find(x => x.id === 'is-monkey').art = ISLART.monkey();
+START.find(x => x.id === 'is-toucan').art = ISLART.toucan();
+START.find(x => x.id === 'is-ring').art = ISLART.ring();
+START.find(x => x.id === 'is-ship').art = ISLART.ship();
+START.find(x => x.id === 'is-map').art = ISLART.map();
+SPOTS.find(x => x.id === 'is-chest').art = chestArt(false);
+function volcanoArt(on) {
+  return svg('0 0 560 440', `
+    ${on ? `<path d="M240 80 Q200 0 260 -40 Q280 10 300 -50 Q340 0 320 80Z" fill="#ff7a3d" ${S(3)}/><path d="M256 80 Q240 20 270 -6 Q284 30 300 0 Q314 40 304 80Z" fill="#ffd23f"/>
+      ${[[230, -60, '#ff7a3d'], [330, -80, '#ffd23f'], [190, -20, '#ff5d5d'], [360, -30, '#ff9a3d']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="9" fill="${c}" ${S(2)}/>`).join('')}` : `<g fill="#fff" opacity=".85"><circle cx="270" cy="56" r="18"/><circle cx="292" cy="30" r="14"/><circle cx="280" cy="8" r="10"/></g>`}
+    <path d="M10 440 L220 80 H340 L550 440Z" fill="#8a6a5a" ${S(5)}/>
+    <path d="M220 80 L250 120 L280 96 L310 124 L340 80Z" fill="${on ? '#ff7a3d' : '#5a4a3a'}" ${S(3)}/>
+    ${on ? `<path d="M262 110 Q250 200 220 280 Q214 300 232 296 Q262 210 280 112Z M300 116 Q320 220 360 300 Q372 314 380 300 Q340 220 318 110Z" fill="#ff7a3d" ${S(2.5)}/>` : ''}
+    <path d="M120 300 Q170 280 200 320 M380 260 Q420 250 440 290 M200 400 Q260 380 300 410" fill="none" stroke="#6e5244" stroke-width="6"/>
+    <path d="M10 440 Q80 380 150 420 Q220 370 290 420 Q360 380 430 420 Q500 380 550 440Z" fill="#4caf5a" ${S(3)}/>`);
+}
+SPOTS.find(x => x.id === 'is-volcano').art = volcanoArt(false);
+Object.assign(ISLART, {
+  pineapple: () => svg('0 0 50 84', `<path d="M25 30 L14 4 L24 14 L26 0 L30 14 L40 4 Z" fill="#4caf5a" ${S(2.5)}/><ellipse cx="25" cy="56" rx="20" ry="27" fill="#ffc93c" ${S(3)}/>
+    <path d="M10 44 L40 70 M10 60 L34 82 M16 32 L40 54 M40 44 L10 70 M40 60 L16 82 M34 32 L10 54" stroke="#d99a1a" stroke-width="2.5"/>`),
+  mango: () => svg('0 0 54 44', `<path d="M8 26 Q6 6 30 6 Q50 8 48 26 Q44 42 24 40 Q10 38 8 26Z" fill="#ffb347" ${S(3)}/><path d="M12 22 Q16 10 30 10" fill="none" stroke="#ff7a3d" stroke-width="5" stroke-linecap="round"/><path d="M30 6 Q36 -2 44 2 Q38 8 30 6Z" fill="#4caf5a" ${S(2)}/>`),
+  steeldrum: () => svg('0 0 100 90', `<path d="M14 40 V78 Q50 92 86 78 V40" fill="#c9ced6" ${S(4)}/><ellipse cx="50" cy="40" rx="36" ry="12" fill="#e3e8ea" ${S(4)}/>
+    <ellipse cx="38" cy="38" rx="10" ry="5" fill="#c9ced6" ${S(2)}/><ellipse cx="62" cy="38" rx="10" ry="5" fill="#c9ced6" ${S(2)}/><ellipse cx="50" cy="45" rx="8" ry="4" fill="#c9ced6" ${S(2)}/>
+    <path d="M14 58 Q50 70 86 58" fill="none" stroke="#ff5d7a" stroke-width="6"/><path d="M76 6 L58 30 M92 12 L70 34" stroke="${OL}" stroke-width="4" stroke-linecap="round"/><circle cx="58" cy="30" r="4" fill="#ffd23f"/><circle cx="70" cy="34" r="4" fill="#ffd23f"/>`),
+  dino: () => svg('0 0 170 150', `
+    <path d="M40 100 Q0 110 6 70 Q20 96 46 88Z" fill="#6fcf6a" ${S(3)}/>
+    <ellipse cx="80" cy="98" rx="50" ry="36" fill="#6fcf6a" ${S(4)}/>
+    ${[[60, 64], [80, 60], [100, 64]].map(([x, y]) => `<path d="M${x - 10} ${y + 6} L${x} ${y - 10} L${x + 10} ${y + 6}Z" fill="#ff9a3d" ${S(2.5)}/>`).join('')}
+    <rect x="52" y="120" width="20" height="26" rx="8" fill="#6fcf6a" ${S(3)}/><rect x="92" y="120" width="20" height="26" rx="8" fill="#6fcf6a" ${S(3)}/>
+    <path d="M114 86 Q120 40 134 30" fill="none" stroke="${OL}" stroke-width="30" stroke-linecap="round"/><path d="M114 86 Q120 40 134 30" fill="none" stroke="#6fcf6a" stroke-width="22" stroke-linecap="round"/>
+    <ellipse cx="142" cy="30" rx="26" ry="20" fill="#6fcf6a" ${S(4)}/>
+    <circle cx="146" cy="24" r="4.5" fill="#2a1d1d"/><circle cx="147.5" cy="22.5" r="1.6" fill="#fff"/>
+    <path d="M150 38 Q158 42 164 36" fill="none" ${S(2.5)}/><circle cx="134" cy="36" r="5" fill="#ff7f7f" opacity=".5"/>
+    <ellipse cx="80" cy="104" rx="26" ry="18" fill="#bff5c9"/>`),
+  scope: () => svg('0 0 70 110', `<path d="M35 60 L14 106 M35 60 L56 106 M35 60 V106" fill="none" ${S(4)}/>
+    <rect x="6" y="20" width="58" height="22" rx="8" transform="rotate(-20 35 31)" fill="#ffd23f" ${S(3)}/><circle cx="62" cy="20" r="9" fill="#9fdcf5" ${S(3)}/><circle cx="35" cy="56" r="6" fill="#3d474c"/>`)
+});
+START.find(x => x.id === 'is-pine').art = ISLART.pineapple();
+START.find(x => x.id === 'is-mango').art = ISLART.mango();
+START.find(x => x.id === 'is-steeldrum').art = ISLART.steeldrum();
+START.find(x => x.id === 'is-dino').art = ISLART.dino();
+START.find(x => x.id === 'is-scope').art = ISLART.scope();
+const ADVART = {
+  sledge: () => svg('0 0 140 70', `<path d="M10 54 H120 Q138 54 134 36" fill="none" stroke="${OL}" stroke-width="9" stroke-linecap="round"/><path d="M10 54 H120 Q138 54 134 36" fill="none" stroke="#c9ced6" stroke-width="4" stroke-linecap="round"/>
+    <path d="M30 54 V40 M100 54 V40" ${S(5)}/><rect x="14" y="24" width="106" height="18" rx="6" fill="#e8504a" ${S(4)}/><path d="M44 24 V42 M74 24 V42" stroke="#c43a3a" stroke-width="3"/><path d="M120 30 Q140 10 130 4" fill="none" ${S(3)}/>`),
+  snowballs: () => svg('0 0 90 54', `<circle cx="26" cy="36" r="16" fill="#fff" ${S(3)}/><circle cx="62" cy="36" r="16" fill="#fff" ${S(3)}/><circle cx="44" cy="18" r="15" fill="#fff" ${S(3)}/>`),
+  gingerbread: () => svg('0 0 64 84', `<path d="M32 4 Q46 4 46 18 Q46 26 40 30 H58 Q64 30 62 38 Q60 44 52 42 L44 42 L50 74 Q50 80 44 80 L32 62 L20 80 Q14 80 14 74 L20 42 L12 42 Q4 44 2 38 Q0 30 6 30 H24 Q18 26 18 18 Q18 4 32 4Z" fill="#c98a4a" ${S(3)}/>
+    <circle cx="27" cy="16" r="2.5" fill="#2a1d1d"/><circle cx="37" cy="16" r="2.5" fill="#2a1d1d"/><path d="M27 23 Q32 27 37 23" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="32" cy="40" r="3" fill="#e8504a"/><circle cx="32" cy="50" r="3" fill="#4cd28a"/><path d="M8 34 h6 M50 34 h6 M18 72 l4 -3 M46 72 l-4 -3" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`),
+  mittens: () => svg('0 0 90 64', `${[[6, '#e8504a'], [46, '#3fa9f5']].map(([x, c]) => `<path d="M${x + 8} 50 V20 Q${x + 8} 6 ${x + 20} 6 Q${x + 32} 6 ${x + 32} 20 V30 Q${x + 40} 26 ${x + 40} 34 Q${x + 40} 40 ${x + 32} 42 V50Z" fill="${c}" ${S(3)}/><rect x="${x + 4}" y="46" width="32" height="14" rx="5" fill="#fff" ${S(3)}/>`).join('')}`),
+  candycane: () => svg('0 0 44 84', `<path d="M14 80 V24 Q14 6 26 6 Q38 6 38 20" fill="none" stroke="${OL}" stroke-width="15" stroke-linecap="round"/><path d="M14 80 V24 Q14 6 26 6 Q38 6 38 20" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M14 80 V24 Q14 6 26 6 Q38 6 38 20" fill="none" stroke="#e8504a" stroke-width="9" stroke-dasharray="7 7"/>`),
+  santateddy: () => OBJ.teddy().replace('</svg>', `<path d="M28 22 L62 -8 L74 22Z" fill="#e8504a" ${S(3)}/><rect x="22" y="16" width="56" height="10" rx="5" fill="#fff" ${S(2.5)}/><circle cx="62" cy="-8" r="6" fill="#fff" ${S(2)}/></svg>`),
+  soldier: () => svg('0 0 50 112', `<rect x="14" y="2" width="22" height="26" rx="4" fill="#2b2f34" ${S(3)}/><circle cx="25" cy="34" r="10" fill="#f3cfb3" ${S(3)}/><circle cx="25" cy="36" r="3" fill="#ff7f7f" opacity=".6"/>
+    <rect x="12" y="44" width="26" height="30" rx="4" fill="#e8504a" ${S(3)}/><path d="M12 52 H38 M25 44 V74" stroke="#ffd23f" stroke-width="3"/><rect x="14" y="74" width="10" height="30" fill="#3a5a8c" ${S(3)}/><rect x="26" y="74" width="10" height="30" fill="#3a5a8c" ${S(3)}/><path d="M12 108 H38" ${S(6)}/>`),
+  mincepie: () => svg('0 0 76 44', `<path d="M6 22 H70 L64 40 H12Z" fill="#c98f5e" ${S(3)}/><ellipse cx="38" cy="22" rx="32" ry="9" fill="#f2b04a" ${S(3)}/><path d="M38 12 l3 6 6 1 -5 4 1 6 -5 -3 -5 3 1 -6 -5 -4 6 -1Z" fill="#fff8e1" ${S(1.5)}/>`),
+  robin: () => svg('0 0 76 64', `<path d="M30 52 L26 62 M40 52 L44 62" ${S(3)}/><path d="M8 30 L0 20 L12 22Z" fill="#8a5a3c" ${S(2)}/><ellipse cx="34" cy="34" rx="26" ry="20" fill="#a0673f" ${S(3)}/><ellipse cx="44" cy="38" rx="14" ry="13" fill="#e8504a"/><circle cx="50" cy="20" r="14" fill="#a0673f" ${S(3)}/><circle cx="54" cy="18" r="3" fill="#2a1d1d"/><path d="M62 20 L72 23 L62 26Z" fill="#ffd23f" ${S(2)}/>`),
+  bauble: () => svg('0 0 54 64', `<rect x="20" y="4" width="14" height="10" rx="2" fill="#ffd23f" ${S(2.5)}/><circle cx="27" cy="38" r="23" fill="#b48cff" ${S(3)}/><path d="M6 34 Q27 46 48 34" fill="none" stroke="#fff" stroke-width="4"/><ellipse cx="19" cy="28" rx="5" ry="8" fill="#fff" opacity=".6"/>`),
+  polarbear: () => svg('0 0 120 96', `<circle cx="40" cy="20" r="10" fill="#fff" ${S(3)}/><circle cx="80" cy="20" r="10" fill="#fff" ${S(3)}/><ellipse cx="60" cy="68" rx="40" ry="26" fill="#fff" ${S(3)}/><ellipse cx="36" cy="90" rx="12" ry="6" fill="#fff" ${S(3)}/><ellipse cx="84" cy="90" rx="12" ry="6" fill="#fff" ${S(3)}/>
+    <circle cx="60" cy="38" r="26" fill="#fff" ${S(3)}/><ellipse cx="60" cy="48" rx="11" ry="8" fill="#f4f1ea"/><ellipse cx="60" cy="44" rx="5" ry="4" fill="#2a1d1d"/><circle cx="50" cy="34" r="3" fill="#2a1d1d"/><circle cx="70" cy="34" r="3" fill="#2a1d1d"/>`),
+  pudding: () => svg('0 0 84 74', `<ellipse cx="42" cy="66" rx="38" ry="7" fill="#fff" ${S(3)}/><path d="M10 62 Q8 22 42 20 Q76 22 74 62Z" fill="#6b3a22" ${S(3)}/><path d="M16 36 Q24 28 30 38 Q36 28 42 36 Q48 28 54 38 Q60 28 68 36 Q60 20 42 20 Q24 20 16 36Z" fill="#fff8e1" ${S(2.5)}/>
+    <path d="M42 18 Q32 8 28 16 Q36 18 42 18 Q52 8 56 16 Q48 18 42 18Z" fill="#2f8a43" ${S(2)}/><circle cx="38" cy="16" r="4" fill="#e8504a"/><circle cx="46" cy="16" r="4" fill="#e8504a"/><circle cx="26" cy="50" r="2.5" fill="#3a2010"/><circle cx="52" cy="54" r="2.5" fill="#3a2010"/><circle cx="62" cy="46" r="2.5" fill="#3a2010"/>`),
+  snowglobe: () => svg('0 0 74 86', `<path d="M10 70 H64 L58 84 H16Z" fill="#a0673f" ${S(3)}/><circle cx="37" cy="40" r="32" fill="#d6f0ff" ${S(3)}/><path d="M37 22 L24 52 H50Z" fill="#2f8a43" ${S(2.5)}/><path d="M10 58 Q37 50 64 58" fill="#fff"/>
+    ${[[22, 26], [50, 22], [30, 38], [52, 44], [18, 46]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#fff"/>`).join('')}<ellipse cx="25" cy="22" rx="6" ry="10" fill="#fff" opacity=".5"/>`),
+  stocking: () => svg('0 0 64 90', `<path d="M40 10 L52 -2 Q54 8 46 12" fill="none" stroke="#e8504a" stroke-width="5" stroke-linecap="round"/><path d="M16 20 H48 V58 Q48 66 40 70 L22 82 Q6 88 4 76 Q2 68 12 62 L16 58Z" fill="#e8504a" ${S(3)}/><rect x="12" y="10" width="40" height="16" rx="5" fill="#fff" ${S(3)}/><circle cx="30" cy="48" r="5" fill="#ffd23f" ${S(2)}/>`),
+  star: () => svg('0 0 80 78', `<path d="M40 4 l10 22 24 3 -18 16 5 24 -21 -12 -21 12 5 -24 -18 -16 24 -3Z" fill="#ffd23f" ${S(4)}/><path d="M32 32 l4 -8" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`),
+  ginghouse: () => svg('0 0 120 112', `<rect x="18" y="50" width="84" height="58" fill="#c98a4a" ${S(4)}/><path d="M8 54 L60 10 L112 54Z" fill="#a8693a" ${S(4)}/><path d="M8 54 Q20 64 30 54 Q40 64 50 54 Q60 64 70 54 Q80 64 90 54 Q100 64 112 54" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <path d="M48 108 V82 Q60 70 72 82 V108Z" fill="#ff8fb1" ${S(3)}/><rect x="26" y="66" width="18" height="16" rx="3" fill="#ffd23f" ${S(2.5)}/><rect x="78" y="66" width="18" height="16" rx="3" fill="#ffd23f" ${S(2.5)}/>
+    ${[[34, 36, '#e8504a'], [60, 26, '#4cd28a'], [86, 38, '#3fa9f5']].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="5" fill="${c}" ${S(2)}/>`).join('')}`),
+  skates: () => svg('0 0 90 70', `${[0, 40].map(dx => `<path d="M${dx + 8} 10 H${dx + 26} V36 L${dx + 42} 42 Q${dx + 46} 50 ${dx + 40} 52 H${dx + 8}Z" fill="#fff" ${S(3)}/><path d="M${dx + 12} 18 H${dx + 24} M${dx + 12} 26 H${dx + 26}" stroke="#ff8fb1" stroke-width="3"/><path d="M${dx + 4} 62 H${dx + 46}" ${S(4)}/><path d="M${dx + 14} 52 V62 M${dx + 36} 52 V62" ${S(3)}/>`).join('')}`),
+  sleigh: () => svg('0 0 320 180', `<path d="M20 160 H270 Q312 160 306 120" fill="none" stroke="${OL}" stroke-width="12" stroke-linecap="round"/><path d="M20 160 H270 Q312 160 306 120" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>
+    <path d="M70 160 V136 M230 160 V136" ${S(6)}/>
+    <path d="M30 136 Q10 70 40 40 Q60 24 70 50 L74 90 H250 Q290 90 290 120 Q290 140 260 140 H44Z" fill="#e8504a" ${S(4)}/>
+    <path d="M60 110 Q160 126 270 110" fill="none" stroke="#ffd23f" stroke-width="6" stroke-linecap="round"/>
+    <path d="M40 60 Q50 46 58 58" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round"/>`)
+};
+const ADVENT = [
+  ['a sledge', ADVART.sledge(), 130, 65, { seatKind: 'sledge' }], ['a pile of snowballs', ADVART.snowballs(), 86, 52], ['a gingerbread man', ADVART.gingerbread(), 60, 79, { food: 1 }],
+  ['a hot chocolate', OBJ.mug('#fff'), 68, 58, { drink: 1 }], ['cosy mittens', ADVART.mittens(), 86, 61], ['a candy cane', ADVART.candycane(), 40, 76, { food: 1 }],
+  ['a Santa teddy', ADVART.santateddy(), 90, 120], ['a toy soldier', ADVART.soldier(), 46, 103], ['a mince pie', ADVART.mincepie(), 72, 42, { food: 1 }],
+  ['a robin', ADVART.robin(), 70, 59, { say: 'Tweet tweet!' }], ['a bauble', ADVART.bauble(), 50, 59], ['a polar bear cub', ADVART.polarbear(), 110, 88, { say: 'Grrr!' }],
+  ['a Christmas pudding', ADVART.pudding(), 80, 70, { food: 1 }], ['a snow globe', ADVART.snowglobe(), 70, 81, { say: 'Shake shake!' }], ['sleigh bells', OBJ.bell(), 60, 76, { sound: 'bell' }],
+  ['a stocking', ADVART.stocking(), 60, 84], ['an elf', null, 0, 0, { elf: 1 }], ['a present', XOBJ.present('#e8504a', '#ffd23f'), 70, 70, { gift: true }],
+  ['a star', ADVART.star(), 76, 74], ['a gingerbread house', ADVART.ginghouse(), 114, 106], ['ice skates', ADVART.skates(), 86, 67],
+  ['a baby penguin', OBJ.penguin(), 50, 66, { say: 'Peep peep!', skates: true }], ['Blitzen the reindeer', null, 0, 0, { blitzen: 1 }], ['Santa’s sleigh', ADVART.sleigh(), 300, 169, { seatKind: 'sleigh' }]
+];
+ADVENT.forEach(([name, art, w, h, ex = {}], i) => {
+  const n = i + 1, x = n === 24 ? 4560 : 3700 + ((n - 1) % 8) * 112, y = n === 24 ? 790 : 640 + Math.floor((n - 1) / 8) * 62;
+  let st = { id: 'adv-' + n, scene: 'snowy', art, w, h, x, y, advent: n, advName: name };
+  if (ex.elf) st = { ...st, name: 'Elf Jingle', art: person({ skin: '#f5c9a3', hair: '#c8642e', style: 'short', top: '#4caf5a', collar: '#e8504a', bottom: '#e8504a', bottomType: 'shorts', socks: '#fff', shoes: '#4caf5a', hat: 'party', hatColor: '#2f8a43' }), ...KID, kid: true };
+  if (ex.blitzen) st = { ...st, name: 'Blitzen', art: reindeer(), w: 130, h: 149, kid: true };
+  if (ex.say) st.say = ex.say;
+  if (ex.sound) st.sound = ex.sound;
+  if (ex.gift) st.gift = true;
+  if (ex.skates) st.skates = true;
+  if (ex.seatKind) st.seatKind = ex.seatKind;
+  if (ex.food) st.advFood = true;
+  if (ex.drink) st.advDrink = true;
+  START.push(st);
+});
+const EGG_COLS = [['#ff8fb1', '#fff'], ['#9fdcff', '#ffd23f'], ['#ffd36b', '#ff5d7a'], ['#bff5c9', '#b48cff'], ['#d6c4ff', '#4cd28a']];
+const EGG_SPOTS = [['town', 1290, 600], ['town', 3050, 612], ['park', 210, 700], ['park', 1700, 770], ['home', 330, 770], ['home', 2100, 720], ['home', 4420, 770], ['beach', 1010, 705], ['school', 1640, 770], ['shop', 2160, 785]];
+if (SEASON_ID === 'christmas') {
+  SPOTS.push(
+    { id: 'xm-tree', scene: 'town', art: XOBJ.tree(), w: 200, h: 330, x: 1430, y: 600, action: 'xmtree' },
+    { id: 'xm-tree2', scene: 'home', art: XOBJ.tree(), w: 200, h: 330, x: 925, y: 600, action: 'xmtree' });
+  const gifts = [['#e8504a', '#ffd23f'], ['#3fa9f5', '#fff'], ['#4cd28a', '#e8504a'], ['#b48cff', '#ffd23f'], ['#ffd23f', '#e8504a']];
+  [['town', 1360, 618], ['town', 1500, 622], ['home', 850, 640], ['home', 1000, 650], ['hospital', 300, 700]].forEach(([scene, x, y], i) =>
+    START.push({ id: 'xm-gift' + i, scene, art: XOBJ.present(...gifts[i]), w: 70, h: 70, x, y, gift: true }));
+  START.push(
+    { id: 'xm-snowman', scene: 'town', art: XOBJ.snowman(), w: 110, h: 147, x: 700, y: 630, say: 'Brrr!' },
+    { id: 'xm-sack', scene: 'town', art: XOBJ.sack(), w: 80, h: 96, x: 1660, y: 650 },
+    { id: 'santa', name: 'Santa', scene: 'town', art: person({ type: 'adult', skin: '#f3cfb3', hair: '#fff', style: 'short', beard: '#fff', mustache: '#fff', top: '#e8504a', buttons: '#2b2f34', bottom: '#e8504a', bottomType: 'trousers', shoes: '#2b2f34', hat: 'santa' }), ...ADULT, x: 1600, y: 655, kid: true, holds: { 1: 'xm-sack' } },
+    { id: 'rudolph', name: 'Rudolph', scene: 'town', art: reindeer(), w: 130, h: 149, x: 1790, y: 640, kid: true });
+} else if (SEASON_ID === 'halloween') {
+  [['town', 870, 612], ['town', 2300, 615], ['town', 3700, 612], ['park', 1120, 770], ['home', 300, 770]].forEach(([scene, x, y], i) =>
+    START.push({ id: 'hw-jack' + i, scene, art: XOBJ.jacko(), w: 90, h: 80, x, y, glow: true }));
+  START.push({ id: 'hw-ghost', scene: 'town', art: XOBJ.ghost(), w: 90, h: 110, x: 1500, y: 640, say: 'Boo!' },
+    { id: 'hw-ghost2', scene: 'home', art: XOBJ.ghost(), w: 90, h: 110, x: 2950, y: 760, say: 'Boo!' });
+} else if (SEASON_ID === 'bonfire' || SEASON_ID === 'newyear') {
+  if (SEASON_ID === 'bonfire') START.push({ id: 'bf-fire', scene: 'park', art: XOBJ.bonfire(), w: 160, h: 150, x: 1000, y: 780, say: 'Crackle!' });
+  else [['#ffd23f', 1290], ['#b48cff', 3050]].forEach(([c, x], i) => START.push({ id: 'ny-balloon' + i, scene: 'town', art: recolor(OBJ.balloon(), { '#ff5d7a': c }), w: 70, h: 200, x, y: 640, hold: true, grip: .96 }));
+} else if (SEASON_ID === 'valentine') {
+  [['#ff5d7a', 1290], ['#ff8fb1', 3050], ['#e8504a', 4700]].forEach(([c, x], i) => START.push({ id: 'vd-balloon' + i, scene: 'town', art: recolor(OBJ.balloon(), { '#ff5d7a': c }), w: 70, h: 200, x, y: 640, hold: true, grip: .96 }));
+} else if (SEASON_ID === 'birthday') {
+  const gifts = [['#ff8fb1', '#ffd23f'], ['#3fa9f5', '#fff'], ['#b48cff', '#ffd23f'], ['#4cd28a', '#ff5d7a'], ['#ffd23f', '#ff5d7a']];
+  [['town', 1360, 618], ['town', 1500, 622], ['home', 1650, 770], ['home', 1950, 775], ['park', 900, 760]].forEach(([scene, x, y], i) =>
+    START.push({ id: 'bd-gift' + i, scene, art: XOBJ.present(...gifts[i]), w: 70, h: 70, x, y, gift: true }));
+  START.push({ id: 'bd-table', scene: 'town', art: recolor(OBJ.cafetable(), { '#fff': '#ffd9e6' }), w: 160, h: 150, x: 1590, y: 625, surface: true },
+    { id: 'bd-cake', scene: 'town', art: OBJ.cake(), w: 100, h: 100, x: 1590, y: 503, wish: true });
+  [['#ff8fb1', 1290], ['#ffd23f', 1760], ['#3fa9f5', 2300], ['#b48cff', 3050], ['#4cd28a', 4700]].forEach(([c, x], i) =>
+    START.push({ id: 'bd-balloon' + i, scene: 'town', art: recolor(OBJ.balloon(), { '#ff5d7a': c }), w: 70, h: 200, x, y: 640, hold: true, grip: .96 }));
+  const hc = START.find(x => x.id === 'cake'); if (hc) hc.wish = true;
+} else if (SEASON_ID === 'easter') {
+  EGG_SPOTS.forEach(([scene, x, y], i) => START.push({ id: 'eg-egg' + i, scene, art: XOBJ.egg(...EGG_COLS[i % 5]), w: 40, h: 50, x, y, egg: true }));
+  START.push({ id: 'eg-basket', scene: 'town', art: recolor(OBJ.basket(), { '#3fa9f5': '#ffd36b', '#2a86cf': '#e8b84a' }), w: 92, h: 74, x: 900, y: 640 });
+}
 
 /* ---------- hands: where each character can hold something ---------- */
 const BODY = { kid: [160, 216], adult: [186, 264], baby: [148, 180] };
 function handsFor(st) {
   if (st.id === 'clover') return [{ dx: 0, dy: (88 - 140) * st.w / 120 }];
   if (st.id === 'biscuit') return [{ dx: 0, dy: (82 - 150) * st.w / 140 }];
-  if (st.id === 'pepper') return [{ dx: 0, dy: (92 - 160) * st.w / 140 }];
+  if (st.id === 'pepper' || st.id === 'rudolph' || st.id === 'adv-23') return [{ dx: 0, dy: (92 - 160) * st.w / 140 }];
   const t = st.h === ADULT.h ? 'adult' : st.h === BABY.h ? 'baby' : 'kid';
   const [tb, HH] = BODY[t], k = st.w / 136;
   return [{ dx: -35 * k, dy: (tb - HH) * k }, { dx: 31 * k, dy: (tb - HH) * k }];
+}
+/* ---------- sitting and lying down ---------- */
+const LIE_S = .9;
+const SEAT_KINDS = {
+  chair: { pose: 'sit', top: 80 / 160, xs: [0] },
+  sofa: { pose: 'sit', top: 112 / 210, xs: [-.22, 0, .22] },
+  bench: { pose: 'sit', top: 62 / 120, xs: [-.22, .22] },
+  beanbag: { pose: 'sit', top: 60 / 170, xs: [0] },
+  cushion: { pose: 'sit', top: 30 / 80, xs: [0] },
+  wheel: { pose: 'sit', top: 82 / 160, xs: [.04] },
+  bed: { pose: 'lie', top: 96 / 210, xs: [0], left: 44 / 360 },
+  cot: { pose: 'lie', top: 134 / 190, xs: [0], left: 28 / 200 },
+  hbed: { pose: 'lie', top: 90 / 190, xs: [0], left: 44 / 320 },
+  couch: { pose: 'lie', top: 50 / 150, xs: [0], left: 16 / 280 },
+  towel: { pose: 'lie', top: .5, xs: [0], flat: true },
+  mat: { pose: 'lie', top: .5, xs: [0], flat: true },
+  hammock: { pose: 'lie', top: 128 / 210, xs: [0] },
+  deck: { pose: 'sit', top: 84 / 130, xs: [.05] },
+  sledge: { pose: 'sit', top: 24 / 70, xs: [0] },
+  ship: { pose: 'sit', top: 150 / 320, xs: [-.2, 0, .2] },
+  sleigh: { pose: 'sit', top: 90 / 180, xs: [-.12, .2] },
+  pram: { pose: 'lie', top: 64 / 170, xs: [-.03] },
+  dchair: { pose: 'sit', top: 112 / 200, xs: [.06] }
+};
+const SEAT_OF = { chair1: 'chair', chair2: 'chair', cchair1: 'chair', cchair2: 'chair', cchair3: 'chair', cchair4: 'chair',
+  'h2-chair1': 'chair', 'h2-chair2': 'chair', 'h3-chair1': 'chair', 'h3-chair2': 'chair', 'rs-chair1': 'chair', 'rs-chair2': 'chair', 'rs-chair3': 'chair',
+  'hs-chair1': 'chair', 'hs-chair2': 'chair', 'hs-chair3': 'chair', sofa: 'sofa', 'h2-sofa': 'sofa', 'h3-sofa': 'sofa', bench: 'bench',
+  beanbag: 'beanbag', cushion: 'cushion', 'hs-wheel': 'wheel', bed: 'bed', 'h2-bed': 'bed', 'h3-bed': 'bed', cot: 'cot',
+  'hs-bed1': 'hbed', 'hs-bed2': 'hbed', 'hs-couch': 'couch', towel: 'towel', 'sc-mat': 'mat',
+  'hb-cot1': 'cot', 'hb-cot2': 'cot', 'hb-cot3': 'cot', 'hb-pram': 'pram', 'hb-chair': 'chair', 'dt-chair': 'dchair', 'dt-chair2': 'chair', 'dt-chair3': 'chair',
+  'ap-seat1': 'chair', 'ap-seat2': 'chair', 'ap-seat3': 'chair', 'is-hammock': 'hammock', 'is-deck1': 'deck', 'is-deck2': 'deck' };
+const bodyType = it => it.h === ADULT.h ? 'adult' : it.h === BABY.h ? 'baby' : 'kid';
+const isLying = c => !!c.pose && c.el.classList.contains('lying');
+// where a point on someone's body ends up when they are lying down
+function posePt(c, x, y) {
+  if (!isLying(c)) return { x, y };
+  const cx = c.x, cy = c.y - c.h / 2, vx = x - cx, vy = y - cy;
+  return { x: cx + vy * LIE_S, y: cy - vx * LIE_S };
+}
+function poseHeld(hh, c) {
+  const a = hh.el.querySelector('.art');
+  if (!isLying(c)) { a.style.transform = ''; a.style.transformOrigin = ''; a.style.transition = ''; return; }
+  a.style.transition = 'none';
+  a.style.transformOrigin = `${f(c.x - (hh.x - hh.w / 2))}px ${f(c.y - c.h / 2 - (hh.y - hh.h))}px`;
+  a.style.transform = `rotate(-90deg) scale(${LIE_S})`;
+}
+function posePlace(it) {
+  const o = byId[it.pose.on], kd = o.seat;
+  const top = o.y - o.h + kd.top * o.h;
+  it.x = o.x + kd.xs[it.pose.slot] * o.w;
+  if (kd.pose === 'sit') {
+    const [tb, HH] = BODY[bodyType(it)];
+    it.y = top + (HH - tb) * it.w / 136;
+  } else {
+    const ext = it.w * LIE_S;
+    it.y = (kd.flat ? top : top + 30 - ext / 2) + it.h / 2;
+    if (kd.left !== undefined) it.x = Math.min(o.x + o.w * .4 - it.h * LIE_S / 2, o.x - o.w / 2 + kd.left * o.w + it.h * LIE_S / 2);
+  }
+  place(it);
+  heldOf(it).forEach(hh => { posHeld(hh); poseHeld(hh, it); });
+}
+function applyPose(it) {
+  const kd = byId[it.pose.on].seat, a = it.el.querySelector('.art');
+  it.el.classList.remove('hop', 'wiggle', 'land');
+  it.el.classList.add('posed');
+  it.el.classList.toggle('lying', kd.pose === 'lie');
+  if (kd.pose === 'sit') {
+    a.innerHTML = renderLook({ ...it.look, pose: 'sit' });
+    a.style.transform = ''; a.style.transformOrigin = ''; a.style.transition = '';
+  } else {
+    a.innerHTML = it.art;
+    a.style.transition = 'none'; a.style.transformOrigin = '50% 50%';
+    a.style.transform = `rotate(-90deg) scale(${LIE_S})`;
+  }
+  posePlace(it);
+}
+function clearPose(it) {
+  if (!it.pose) return;
+  it.pose = null;
+  const a = it.el.querySelector('.art');
+  a.innerHTML = it.art; a.style.transform = ''; a.style.transformOrigin = ''; a.style.transition = '';
+  it.el.classList.remove('posed', 'lying');
+  heldOf(it).forEach(hh => poseHeld(hh, it));
+}
+function seatUnder(it) {
+  if (!it.look) return null;
+  let best = null, bd = Infinity;
+  for (const o of items) {
+    if (!o.seat || o === it || o.scene !== it.scene || o.heldBy || o.locked) continue;
+    if (it.y < o.y - o.h - 60 || it.y > o.y + 30 || Math.abs(it.x - o.x) > o.w / 2 + 20) continue;
+    o.seat.xs.forEach((dx, slot) => {
+      if (items.some(q => q !== it && q.pose && q.pose.on === o.id && q.pose.slot === slot)) return;
+      const d = Math.abs(it.x - (o.x + dx * o.w));
+      if (d < bd) { bd = d; best = { o, slot }; }
+    });
+  }
+  return best;
+}
+function sitDown(it, st, quiet) {
+  it.pose = { on: st.o.id, slot: st.slot };
+  applyPose(it);
+  if (quiet) return;
+  if (st.o.seat.pose === 'lie') { popText(it.scene, it.x, it.y - it.h / 2 - 110, 'Ahh…'); [520, 390, 300].forEach((fq, i) => tone(fq, i * .12, .14, 'sine', .1)); }
+  else { [300, 420].forEach((fq, i) => tone(fq, i * .07, .1, 'triangle', .1)); }
+}
+function standUpFrom(o) {
+  items.forEach(q => {
+    if (!q.pose || q.pose.on !== o.id) return;
+    clearPose(q);
+    q.y = Math.min(H - 4, o.y + 14); place(q); heldOf(q).forEach(posHeld);
+  });
 }
 const holdable = it => !it.kid && (it.hold || (it.w <= 150 && it.h <= 150));
 
@@ -2260,6 +3374,301 @@ const spots = SPOTS.map(sp => {
   sp.el = el;
   return sp;
 });
+
+/* ---------- traffic on the town road ---------- */
+function sirenSound() { for (let i = 0; i < 3; i++) { tone(960, i * .6, .28, 'triangle', .1); tone(720, i * .6 + .3, .28, 'triangle', .1); } }
+const honk = () => { tone(440, 0, .12, 'square', .06); tone(440, .16, .16, 'square', .06); };
+const wheelG = (x, y, r) => `<g class="wheel"><circle cx="${x}" cy="${y}" r="${r}" fill="#3d474c" ${S(4)}/><circle cx="${x}" cy="${y}" r="${f(r * .38)}" fill="#c9ced6"/><path d="M${x} ${f(y - r + 4)} V${f(y - r * .45)}" stroke="#c9ced6" stroke-width="4" stroke-linecap="round"/></g>`;
+function carArt(kind, c, dir = 1) {
+  const tx = (x, t) => dir < 0 ? `<g transform="translate(${2 * x} 0) scale(-1 1)">${t}</g>` : t;
+  if (kind === 'van') return { w: 200, h: 112, art: svg('0 0 200 112', `
+    <path d="M10 84 V22 Q10 12 20 12 H140 Q150 12 156 20 L176 52 Q194 56 194 70 V84 Q194 92 186 92 H18 Q10 92 10 84Z" fill="${c}" ${S(4)}/>
+    <path d="M148 22 L168 52 H148Z" fill="#9fdcf5" ${S(3)}/>
+    <rect x="24" y="26" width="104" height="36" rx="8" fill="#fff" opacity=".45"/>
+    <path d="M140 22 V90" ${S(2)}/>
+    <circle cx="186" cy="68" r="5" fill="#ffd23f" ${S(2)}/><rect x="10" y="62" width="6" height="12" fill="#e8504a"/>
+    ${wheelG(48, 94, 15)}${wheelG(158, 94, 15)}`) };
+  if (kind === 'bus') return { w: 320, h: 152, art: svg('0 0 320 152', `
+    <rect x="8" y="10" width="304" height="120" rx="16" fill="${c}" ${S(4)}/>
+    ${Array.from({ length: 5 }, (_, i) => `<rect x="${24 + i * 42}" y="26" width="32" height="38" rx="5" fill="#9fdcf5" ${S(3)}/>`).join('')}
+    <rect x="240" y="26" width="34" height="100" rx="4" fill="#9fdcf5" ${S(3)}/><path d="M257 26 V126" ${S(2)}/>
+    <rect x="282" y="26" width="22" height="56" rx="4" fill="#9fdcf5" ${S(3)}/>
+    <rect x="8" y="74" width="226" height="10" fill="#fff" opacity=".6"/>
+    ${tx(120, `<text x="120" y="114" font-size="24" fill="#fff" ${TXT}>Town bus</text>`)}
+    <circle cx="304" cy="106" r="6" fill="#ffd23f" ${S(2)}/>
+    ${wheelG(66, 132, 18)}${wheelG(214, 132, 18)}`) };
+  const taxi = kind === 'taxi';
+  return { w: 170, h: 104, seat: true,
+    back: svg('0 -14 170 104', `
+      <path d="M40 40 V16 Q40 8 50 8 Q60 8 60 16 V40Z" fill="#3d474c" ${S(3)}/>
+      <path d="M110 40 L118 24" ${S(4)}/><ellipse cx="119" cy="22" rx="4" ry="9" fill="#3d474c" ${S(2)}/>`),
+    art: svg('0 -14 170 104', `
+      <path d="M126 38 L136 8 L146 11 L138 38Z" fill="#bfe8ff" opacity=".85" ${S(3)}/>
+      <path d="M12 62 V46 Q12 36 24 36 H150 Q166 38 166 50 V62 Q166 72 156 72 H20 Q12 72 12 62Z" fill="${c}" ${S(4)}/>
+      <path d="M99 38 V68" ${S(2)}/><rect x="104" y="46" width="12" height="4" rx="2" fill="${OL}"/>
+      ${taxi ? `<path d="M22 58 H160" stroke="${OL}" stroke-width="5" stroke-dasharray="6 6"/>${tx(60, `<text x="60" y="54" font-size="13" fill="${OL}" ${TXT}>TAXI</text>`)}` : ''}
+      <circle cx="160" cy="50" r="5" fill="#ffd23f" ${S(2)}/><rect x="12" y="46" width="6" height="10" fill="#e8504a"/>
+      ${wheelG(46, 72, 14)}${wheelG(132, 72, 14)}`) };
+}
+const LANES = { L: { y: 690, dir: -1 }, R: { y: 750, dir: 1 } };
+const cars = [
+  ['car', '#e8504a', 'L', 500, 150], ['taxi', '#ffd23f', 'L', 1500, 165], ['van', '#3fa9f5', 'L', 2600, 140], ['car', '#4cd28a', 'L', 3700, 160], ['bus', '#e8504a', 'L', 4900, 120],
+  ['car', '#b48cff', 'R', 200, 170], ['van', '#f4f6f7', 'R', 1300, 150], ['car', '#ff9a3d', 'R', 2400, 165], ['bus', '#3fa9f5', 'R', 3500, 125], ['car', '#ff8fb1', 'R', 4600, 160]
+].map(([kind, col, lane, x, speed]) => {
+  const ln = LANES[lane], a = carArt(kind, col, ln.dir);
+  const el = document.createElement('div');
+  el.className = 'car';
+  el.style.cssText = `width:${a.w}px;height:${a.h}px;top:${ln.y - a.h}px;z-index:${ln.y * 10}`;
+  el.innerHTML = `<div class="car-bob"><div class="car-flip" style="transform:scaleX(${ln.dir})">${a.back ? `<div class="car-layer">${a.back}</div><div class="driver"></div>` : ''}<div class="car-layer">${a.art}</div></div></div>`;
+  const car = { el, w: a.w, h: a.h, lane, x, speed, dir: ln.dir, y: ln.y, honked: false, seat: !!a.seat, driver: null, drv: el.querySelector('.driver') };
+  if (car.drv) {
+    car.drv.style.cssText = 'left:38px;top:-70px;width:109px;height:120px';
+    car.drv.addEventListener('pointerdown', e => { const it = car.driver; if (!it) return; e.stopPropagation(); exitCar(it); startDrag(e, it); });
+  }
+  el.addEventListener('click', () => {
+    if (drag) return;
+    honk();
+    const b = el.firstChild; b.classList.remove('hop'); void b.offsetWidth; b.classList.add('hop');
+    popText('town', car.x, ln.y - a.h - 40, kind === 'bus' ? 'Ding ding!' : car.driver ? 'Vroom vroom!' : 'Beep beep!');
+  });
+  el.firstChild.addEventListener('animationend', () => el.firstChild.classList.remove('hop'));
+  sceneEls.town.appendChild(el);
+  return car;
+});
+function blockedBy(car) {
+  // nearest thing ahead in the same lane: another car, or a person standing in the road
+  let gap = Infinity, person = false;
+  for (const o of cars) {
+    if (o === car || o.lane !== car.lane) continue;
+    const d = (o.x - car.x) * car.dir - (o.w + car.w) / 2;
+    if (d > -20 && d < gap) gap = d;
+  }
+  for (const it of items) {
+    if (it.scene !== 'town' || !it.kid || it.heldBy || it.inCar || it.inAmb || Math.abs(it.y - car.y) > 42) continue;
+    const d = (it.x - car.x) * car.dir - car.w / 2 - it.w * .3;
+    if (d > -it.w * .4 && d < gap) { gap = d; person = true; }
+  }
+  return { gap, person };
+}
+function trafficTick(dt) {
+  const TW = SCENES.town.w;
+  for (const car of cars) {
+    const { gap, person } = blockedBy(car);
+    const step = Math.max(0, Math.min(car.speed * dt, gap - 36));
+    car.x += step * car.dir;
+    const moving = step > .5;
+    car.el.classList.toggle('moving', moving);
+    if (!moving && person && gap < 60 && !car.honked) { car.honked = true; honk(); }
+    if (moving) car.honked = false;
+    if (car.dir > 0 && car.x - car.w / 2 > TW + 60) car.x = -car.w / 2 - 60;
+    if (car.dir < 0 && car.x + car.w / 2 < -60) car.x = TW + car.w / 2 + 60;
+    car.el.style.left = f(car.x - car.w / 2) + 'px';
+  }
+  const amb = spots.find(p => p.id === 'hs-amb');
+  const dv = amb.drive;
+  if (dv) {
+    if (dv.wait > 0) dv.wait -= dt;
+    else {
+      amb.el.classList.add('driving');
+      dv.t += dt;
+      if (dv.t > 1.3) { dv.t = 0; if (cur === 'town') sirenSound(); }
+      amb.x += 430 * dt;
+      if (dv.out && amb.x - amb.w / 2 > TW + 60) { dv.out = false; amb.x = -amb.w / 2 - 60; }
+      if (!dv.out && amb.x >= dv.home) {
+        amb.x = dv.home; amb.drive = null;
+        amb.el.classList.remove('flash', 'driving');
+        if (dv.patient) deliverPatient(dv.patient);
+        if (cur === 'town') { popText('town', amb.x, amb.y - amb.h - 30, 'Back again!'); [523, 659, 784].forEach((fq, i) => tone(fq, i * .1, .12)); }
+      }
+      amb.el.style.left = f(amb.x - amb.w / 2) + 'px';
+    }
+  }
+}
+function setHidden(it, on) {
+  it.el.classList.toggle('incar', on);
+  heldOf(it).forEach(hh => hh.el.classList.toggle('incar', on));
+}
+function enterCar(it, car, quiet) {
+  clearPose(it); stopBounce(it); stopRide(it);
+  it.inCar = car; car.driver = it;
+  car.drv.innerHTML = it.art.replace('<svg', '<svg style="top:24px"');
+  car.drv.classList.add('on');
+  setHidden(it, true);
+  if (!quiet) { honk(); popText('town', car.x, car.y - car.h - 40, 'Vroom!'); toast(`${it.name || 'They'} ${it.name ? 'is' : 'are'} driving · grab their head to get out`); }
+}
+function exitCar(it) {
+  const car = it.inCar;
+  if (!car) return;
+  car.driver = null; it.inCar = null;
+  car.drv.classList.remove('on'); car.drv.innerHTML = '';
+  it.x = Math.max(60, Math.min(SCENES.town.w - 60, car.x)); it.y = Math.min(H - 4, car.y + 8);
+  setHidden(it, false);
+  place(it); heldOf(it).forEach(posHeld);
+}
+function carUnder(it) {
+  if (it.scene !== 'town' || !it.kid) return null;
+  return cars.find(c => c.seat && !c.driver && Math.abs(it.x - c.x) < c.w / 2 + 10 && it.y > c.y - c.h - 30 && it.y < c.y + 40) || null;
+}
+function ambUnder(it) {
+  if (it.scene !== 'town' || !it.kid) return null;
+  const a = spots.find(sp => sp.id === 'hs-amb');
+  return !a.drive && Math.abs(it.x - a.x) < a.w / 2 && it.y > a.y - a.h - 30 && it.y < a.y + 30 ? a : null;
+}
+function rideAmbulance(it, a) {
+  clearPose(it); it.inAmb = true; setHidden(it, true);
+  ACTIONS.siren(a);
+  a.drive.patient = it;
+  toast(`${it.name || 'They'} ${it.name ? 'is' : 'are'} off to the hospital`);
+}
+function deliverPatient(it) {
+  it.inAmb = false; setHidden(it, false);
+  moveTo(it, 'hospital');
+  const bed = ['hs-bed1', 'hs-bed2', 'hs-couch'].map(id => byId[id]).find(o => o && o.scene === 'hospital' && !items.some(q => q.pose && q.pose.on === o.id));
+  if (bed) { sitDown(it, { o: bed, slot: 0 }, true); toast(`${it.name || 'They'} ${it.name ? 'is' : 'are'} lying down in the hospital · swipe to find them`); }
+  depth(); save();
+}
+let tLast = performance.now();
+function trafficLoop(now) {
+  const dt = Math.min(.05, (now - tLast) / 1000); tLast = now;
+  if (cur === 'town' && !document.body.classList.contains('gaming')) trafficTick(dt);
+  requestAnimationFrame(trafficLoop);
+}
+requestAnimationFrame(trafficLoop);
+function rollToy(it) {
+  if (it.rolling || it.heldBy) return;
+  const sc = SCENES[it.scene];
+  let dir = it.rollDir || 1;
+  if ((dir > 0 && it.x + 280 > sc.w - 40) || (dir < 0 && it.x - 280 < 40)) dir = -dir;
+  it.rollDir = dir; it.rolling = true;
+  it.el.querySelector('.art').style.transform = dir < 0 ? 'scaleX(-1)' : '';
+  const x0 = it.x, t0 = performance.now();
+  [600, 700, 800].forEach((fq, i) => tone(fq, i * .06, .06, 'triangle', .06));
+  const step = now => {
+    const t = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - t, 3);
+    it.x = x0 + dir * 280 * e; place(it); heldOf(it).forEach(posHeld);
+    if (it.seat) items.forEach(q => q.pose && q.pose.on === it.id && posePlace(q));
+    if (t < 1 && !it.heldBy && !(drag && drag.it === it)) requestAnimationFrame(step);
+    else { it.rolling = false; depth(); save(); }
+  };
+  requestAnimationFrame(step);
+}
+
+/* ---------- the plane ---------- */
+const PLACES = { airport: 'the airport', snowy: 'the Snowy Mountains', island: 'Sunny Island' };
+const PLANE_KEY = 'playground-world-plane';
+const PLANE = { at: 'airport', riders: [] };
+try { Object.assign(PLANE, JSON.parse(localStorage.getItem(PLANE_KEY) || '{}')); } catch (e) {}
+if (!PLACES[PLANE.at]) PLANE.at = 'airport';
+if (!Array.isArray(PLANE.riders)) PLANE.riders = [];
+const planeSpots = SPOTS.filter(sp => sp.plane);
+planeSpots.forEach(sp => {
+  for (let i = 0; i < 6; i++) sp.el.insertAdjacentHTML('beforeend', `<div class="pl-seat" style="left:${165 + i * 48}px;top:87px"></div>`);
+});
+const planeHere = () => planeSpots.find(sp => sp.scene === PLANE.at);
+function savePlane() { try { localStorage.setItem(PLANE_KEY, JSON.stringify(PLANE)); } catch (e) {} }
+function updatePlanes() {
+  planeSpots.forEach(sp => {
+    sp.el.style.display = sp.scene === PLANE.at ? '' : 'none';
+    sp.el.querySelectorAll('.pl-seat').forEach((seat, i) => {
+      const r = byId[PLANE.riders[i]];
+      seat.innerHTML = sp.scene === PLANE.at && r ? r.art : '';
+    });
+  });
+}
+function riderTo(it, scene) {
+  it.scene = scene; sceneEls[scene].appendChild(it.el);
+  heldOf(it).forEach(hh => { hh.scene = scene; sceneEls[scene].appendChild(hh.el); });
+}
+function planeUnder(it) {
+  if (!it.kid) return null;
+  const sp = planeHere();
+  if (!sp || sp.scene !== it.scene) return null;
+  return Math.abs(it.x - sp.x) < sp.w / 2 && it.y > sp.y - sp.h - 40 && it.y < sp.y + 40 ? sp : null;
+}
+function boardPlane(it, sp) {
+  if (PLANE.riders.length >= 6) { toast('The plane is full!'); return false; }
+  clearPose(it); stopBounce(it); stopRide(it);
+  it.inPlane = true; setHidden(it, true);
+  PLANE.riders.push(it.id);
+  updatePlanes(); savePlane(); save();
+  popText(sp.scene, sp.x, sp.y - sp.h - 20, 'All aboard!');
+  [523, 659, 784].forEach((fq, i) => tone(fq, i * .08, .1, 'triangle', .1));
+  if (PLANE.riders.length === 1) toast('Tap the plane when you’re ready to fly');
+  return true;
+}
+function everyoneOff() {
+  const sp = planeHere();
+  PLANE.riders.forEach((id, i) => {
+    const it = byId[id];
+    if (!it) return;
+    it.inPlane = false;
+    if (it.scene !== sp.scene) riderTo(it, sp.scene);
+    setHidden(it, false);
+    it.x = Math.max(80, sp.x + sp.w / 2 - 40 - i * 70); it.y = Math.min(H - 4, sp.y + 14 + (i % 2) * 10);
+    place(it); heldOf(it).forEach(posHeld);
+    it.el.classList.remove('land'); void it.el.offsetWidth; it.el.classList.add('land');
+  });
+  PLANE.riders = [];
+  updatePlanes(); savePlane(); depth(); save();
+}
+function planeArrive(id) {
+  // a plane is always waiting wherever you go; anyone on board comes too
+  if (!planeSpots.some(sp => sp.scene === id) || PLANE.at === id) return;
+  PLANE.at = id;
+  PLANE.riders.forEach(r => byId[r] && riderTo(byId[r], id));
+  updatePlanes(); savePlane();
+}
+const flyAsk = document.getElementById('flyask'), flyBtns = document.getElementById('flybtns');
+function closeFlyAsk() { flyAsk.classList.add('hidden'); }
+function askFly() {
+  const n = PLANE.riders.length;
+  document.getElementById('flyp').textContent = n ? `${n} on board` : 'Nobody is on board yet. Drop people onto the plane first, or fly anyway!';
+  flyBtns.innerHTML = '';
+  const add = (label, fn, alt) => { const b = document.createElement('button'); b.textContent = label; if (alt) b.className = 'alt'; b.onclick = fn; flyBtns.appendChild(b); };
+  if (PLANE.at !== 'snowy') add('❄️ Snowy Mountains', () => { closeFlyAsk(); fly('snowy'); });
+  if (PLANE.at !== 'island') add('☀️ Sunny Island', () => { closeFlyAsk(); fly('island'); });
+  if (PLANE.at !== 'airport') add('🏠 Back to the airport', () => { closeFlyAsk(); fly('airport'); });
+  if (n) add('Everyone off', () => { closeFlyAsk(); everyoneOff(); }, true);
+  add('Not yet', closeFlyAsk, true);
+  flyAsk.classList.remove('hidden');
+}
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !flyAsk.classList.contains('hidden')) closeFlyAsk(); });
+const flightEl = document.getElementById('flight');
+function fly(dest) {
+  flightEl.className = dest === 'snowy' ? 'cold' : dest === 'island' ? 'hot' : '';
+  flightEl.innerHTML = Array.from({ length: 6 }, (_, i) => `<div class="fl-cloud" style="top:${8 + i * 15}%;animation-delay:${-i * .23}s;animation-duration:${1.2 + (i % 3) * .3}s"></div>`).join('')
+    + `<div class="fl-plane">${BUILD.plane(false)}</div><div class="fl-msg">Off to ${PLACES[dest]}!</div>`;
+  const pl = flightEl.querySelector('.fl-plane'), names = PLANE.riders.map(id => byId[id]).filter(Boolean);
+  pl.insertAdjacentHTML('beforeend', names.slice(0, 6).map((r, i) => `<div class="pl-seat" style="left:${(165 + i * 48) / 6}%;top:${87 / 2.3}%;width:${30 / 6}%;height:auto;aspect-ratio:1">${r.art}</div>`).join(''));
+  pl.querySelectorAll('.pl-seat svg').forEach(sv => { sv.style.cssText = 'left:-27%;top:-40%;width:173%'; });
+  document.body.classList.add('gaming');
+  for (let i = 0; i < 10; i++) tone(90 + i * 6, i * .3, .32, 'sawtooth', .025);
+  setTimeout(() => {
+    flightEl.classList.add('hidden'); flightEl.innerHTML = '';
+    document.body.classList.remove('gaming');
+    PLANE.at = dest;
+    PLANE.riders.forEach(r => byId[r] && riderTo(byId[r], dest));
+    updatePlanes();
+    setScene(dest);
+    const sp = planeHere();
+    vp.scrollLeft = Math.max(0, sp.x * s - vp.clientWidth / 2);
+    everyoneOff();
+    [523, 659, 784, 1047].forEach((fq, i) => tone(fq, i * .1, .14));
+    toast(dest === 'snowy' ? 'Brrr! Welcome to the Snowy Mountains' : dest === 'island' ? 'Welcome to Sunny Island! It’s hot!' : 'Welcome home!');
+  }, 3400);
+}
+// snow falling in the mountains
+const wxEl = document.getElementById('wx');
+for (let i = 0; i < 46; i++) {
+  const d = document.createElement('div');
+  d.className = 'fx-p fx-snow';
+  d.style.left = Math.random() * 100 + '%';
+  d.style.setProperty('--s', (5 + Math.random() * 7) + 'px');
+  d.style.setProperty('--d', (7 + Math.random() * 7) + 's');
+  d.style.setProperty('--x', (Math.random() * 120 - 60) + 'px');
+  d.style.animationDelay = -Math.random() * 14 + 's';
+  wxEl.appendChild(d);
+}
 
 const KEY = 'playground-world-v2';
 let saved = {};
@@ -2291,6 +3700,7 @@ const BOXES = {
   'h2-fridge': { scene: 'house2', x0: 1240, x1: 1390, y0: 124, y1: 472, z: 484, art: ['fridge', 'fridgeOpen'], open: false },
   'h3-fridge': { scene: 'house3', x0: 1240, x1: 1390, y0: 124, y1: 472, z: 484, art: ['fridge', 'fridgeOpen'], open: false },
   'rs-fridge': { scene: 'rest', x0: 1648, x1: 1800, y0: 124, y1: 472, z: 484, art: ['rfridge', 'rfridgeOpen'], open: false },
+  'hs-cab': { scene: 'hospital', x0: 3348, x1: 3512, y0: 200, y1: 432, z: 442, art: ['medcab', 'medcabOpen'], open: false },
   'bk-vault': { scene: 'bank', x0: 2040, x1: 2360, y0: 330, y1: 660, z: 724, art: ['vault', 'vaultOpen'], open: false }
 };
 const boxOf = it => {
@@ -2302,6 +3712,7 @@ function depth() {
   const surf = items.filter(o => o.surface).concat(spots.filter(p => p.surface));
   for (const it of items) {
     let z = it.y;
+    if (it.pose) { const o = byId[it.pose.on]; z = Math.max(z, (o.z ?? o.y) + 1.5); }
     for (const o of surf) {
       if (o === it || o.scene !== it.scene || o.w < it.w * .6) continue;
       const top = o.y - o.h + (o.top || 0), bottom = o.band ? top + o.band : o.y - 8;
@@ -2319,8 +3730,8 @@ function depth() {
   }
 }
 const byId = Object.fromEntries(items.map(i => [i.id, i]));
-const FOODS = ['f-icecream', 'f-lolly', 'f-cheese', 'f-melon', 'f-broccoli', 'f-carrots', 'cake', 'c-cupcake1', 'c-cupcake2', 'c-croissant', 'c-donut', 'c-cookies', 'bk-pie', 'bk-bread', 'ic-cone1', 'ic-cone2', 'ic-cone3', 's-apples', 's-bananas', 's-bread', 'h2-pizza', 'h2-icecream', 'h2-melon', 'h2-carrots', 'h3-pancakes', 'h3-lolly', 'h3-cheese', 'h3-broccoli', 'rf-icecream', 'rf-lolly', 'rf-tomato'];
-const DRINKS = ['f-milk', 'f-bottle', 'c-mug1', 'c-mug2', 'c-juice', 's-milk', 'h2-milk', 'h3-bottle', 'rf-milk'];
+const FOODS = ['is-bananas', 'is-pine', 'is-mango', 'is-melon', 'is-lolly1', 'f-icecream', 'f-lolly', 'f-cheese', 'f-melon', 'f-broccoli', 'f-carrots', 'cake', 'c-cupcake1', 'c-cupcake2', 'c-croissant', 'c-donut', 'c-cookies', 'bk-pie', 'bk-bread', 'ic-cone1', 'ic-cone2', 'ic-cone3', 's-apples', 's-bananas', 's-bread', 'h2-pizza', 'h2-icecream', 'h2-melon', 'h2-carrots', 'h3-pancakes', 'h3-lolly', 'h3-cheese', 'h3-broccoli', 'rf-icecream', 'rf-lolly', 'rf-tomato'];
+const DRINKS = ['is-smoothie1', 'is-smoothie2', 'is-coco3', 'sn-cocoa1', 'sn-cocoa2', 'is-coco1', 'is-coco2', 'hb-bottle1', 'hb-bottle2', 'hb-bottle3', 'hs-med1', 'hs-med2', 'hs-med3', 'f-milk', 'f-bottle', 'c-mug1', 'c-mug2', 'c-juice', 's-milk', 'h2-milk', 'h3-bottle', 'rf-milk'];
 const BALLS = ['volley', 'beachball', 'tball', 'bp-ball', 's-ball', 'sc-bball1', 'sc-bball2'];
 function bitten(art, n, id) {
   if (!n) return art;
@@ -2335,8 +3746,9 @@ function bitten(art, n, id) {
   const bx = x - 20, by = y - 20, bw = w + 40, bh = hh + 40;
   return svg(m[1], `<defs><mask id="bm-${id}" maskUnits="userSpaceOnUse" x="${bx}" y="${by}" width="${bw}" height="${bh}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#fff"/>${holes}</mask></defs><g mask="url(#bm-${id})">${m[2]}</g>`);
 }
+items.forEach(it => { const k = SEAT_OF[it.id] || it.seatKind; if (k) it.seat = SEAT_KINDS[k]; });
 items.forEach(it => {
-  it.food = FOODS.includes(it.id); it.drink = DRINKS.includes(it.id); it.ball = BALLS.includes(it.id);
+  it.food = FOODS.includes(it.id) || !!it.advFood; it.drink = DRINKS.includes(it.id) || !!it.advDrink; it.ball = BALLS.includes(it.id);
   it.coin = it.id.startsWith('bk-coin');
   const lk = LOOKS.get(it.art);
   it.look = lk ? JSON.parse(JSON.stringify(lk)) : null;
@@ -2349,6 +3761,18 @@ items.forEach(it => {
   if (it.bites >= 3) it.el.classList.add('eaten');
   else if (it.bites) it.el.querySelector('.art').innerHTML = bitten(it.art, it.bites, it.id);
 });
+const EGG_KEY = 'playground-world-eggs-' + new Date().getFullYear();
+let eggsFound = [];
+try { eggsFound = JSON.parse(localStorage.getItem(EGG_KEY) || '[]') || []; } catch (e) {}
+function seasonArt() {
+  items.forEach(it => {
+    if (!it.look || it.id === 'santa') return;
+    it.art = renderLook(it.look);
+    if (!it.pose) it.el.querySelector('.art').innerHTML = it.art;
+  });
+  items.forEach(it => { if (it.egg) it.el.classList.toggle('eaten', eggsFound.includes(it.id)); });
+}
+seasonArt();
 const heldOf = c => (c.hold || []).filter(Boolean).map(id => byId[id]);
 function posHeld(it) {
   const c = byId[it.heldBy.id], hd = c.hands[it.heldBy.slot];
@@ -2368,19 +3792,26 @@ function attach(it, c, i, quiet) {
   if (it.scene !== c.scene) { it.scene = c.scene; sceneEls[c.scene].appendChild(it.el); }
   c.hold[i] = it.id; it.heldBy = { id: c.id, slot: i };
   posHeld(it);
+  if (c.pose) poseHeld(it, c);
   if (!quiet) { tone(700, 0, .07, 'triangle', .12); tone(950, .06, .09, 'triangle', .12); }
-  if (!quiet && c.want && !c.wantDone && it.cooked && (it.id === c.want || it.cookArt === byId[c.want].cookArt)) served(c);
+  if (!quiet && c.want && !c.wantDone && wantMatch(c, it)) served(c);
+}
+function wantMatch(c, it) {
+  const w = byId[c.want];
+  if (w.cookArt) return it.cooked && (it.id === c.want || it.cookArt === w.cookArt);
+  return it.id === c.want || (!!w.heal && it.heal === w.heal);
 }
 function findHolder(it) {
   if (!holdable(it)) return null;
   const gy = it.y - it.h * (1 - (it.grip ?? .5));
   let best = null, bd = Infinity;
   for (const c of items) {
-    if (!c.hands || c.scene !== it.scene) continue;
+    if (!c.hands || c.scene !== it.scene || c.inCar || c.inAmb || c.inPlane || c.locked) continue;
     const inBox = Math.abs(it.x - c.x) < c.w / 2 && gy < c.y && gy > c.y - c.h;
     c.hands.forEach((hd, i) => {
       if (c.hold[i]) return;
-      const d = Math.hypot(c.x + hd.dx - it.x, c.y + hd.dy - gy);
+      const hp = posePt(c, c.x + hd.dx, c.y + hd.dy);
+      const d = Math.hypot(hp.x - it.x, hp.y - gy);
       if ((d < 90 || inBox) && d < bd) { bd = d; best = { c, i }; }
     });
   }
@@ -2390,10 +3821,10 @@ function pickUpNear(c) {
   if (!c.hands) return;
   c.hands.forEach((hd, i) => {
     if (c.hold[i]) return;
-    const hx = c.x + hd.dx, hy = c.y + hd.dy;
+    const { x: hx, y: hy } = posePt(c, c.x + hd.dx, c.y + hd.dy);
     let best = null, bd = 55;
     for (const it of items) {
-      if (it.scene !== c.scene || it.heldBy || !holdable(it) || it.el.classList.contains('stored') || it.el.classList.contains('eaten') || it.banked) continue;
+      if (it.scene !== c.scene || it.heldBy || it.locked || !holdable(it) || it.el.classList.contains('stored') || it.el.classList.contains('eaten') || it.banked) continue;
       const d = Math.hypot(it.x - hx, it.y - it.h * (1 - (it.grip ?? .5)) - hy);
       if (d < bd) { bd = d; best = it; }
     }
@@ -2412,12 +3843,22 @@ for (const it of items) {
 items.forEach(c => { if (c.holds && !saved[c.id]) Object.entries(c.holds).forEach(([s, id]) => { const t = byId[id]; if (t && !t.heldBy && !c.hold[+s]) attach(t, c, +s, true); }); });
 items.forEach(place);
 items.forEach(i => i.heldBy && posHeld(i));
+function restorePose(it, ps) {
+  const o = ps && byId[ps[0]];
+  if (o?.seat && o.scene === it.scene && it.look && !it.heldBy && o.seat.xs[ps[1] || 0] !== undefined) sitDown(it, { o, slot: ps[1] || 0 }, true);
+}
+items.forEach(it => restorePose(it, saved[it.id] ? saved[it.id].ps : it.sits));
+PLANE.riders = PLANE.riders.filter(id => byId[id] && byId[id].kid);
+PLANE.riders.forEach(id => { const r = byId[id]; clearPose(r); r.inPlane = true; if (r.scene !== PLANE.at) riderTo(r, PLANE.at); setHidden(r, true); });
+updatePlanes();
+items.forEach(it => { const ci = saved[it.id]?.car; const c = ci != null && cars[ci]; if (c && c.seat && !c.driver && it.scene === 'town' && !it.heldBy) enterCar(it, c, true); });
 depth();
 
 function save() {
   const out = {};
-  items.forEach(it => { out[it.id] = { scene: it.scene, x: Math.round(it.x), y: Math.round(it.y) }; if (it.heldBy) out[it.id].held = [it.heldBy.id, it.heldBy.slot]; if (it.bites) out[it.id].b = it.bites; if (it.cooked) out[it.id].ck = 1; if (it.wantDone) out[it.id].wd = 1; if (it.banked) out[it.id].bk = it.banked; if (it.dressed) out[it.id].lk = it.look; });
+  items.forEach(it => { out[it.id] = { scene: it.scene, x: Math.round(it.x), y: Math.round(it.y) }; if (it.heldBy) out[it.id].held = [it.heldBy.id, it.heldBy.slot]; if (it.bites) out[it.id].b = it.bites; if (it.cooked) out[it.id].ck = 1; if (it.wantDone) out[it.id].wd = 1; if (it.banked) out[it.id].bk = it.banked; if (it.dressed) out[it.id].lk = it.look; if (it.pose) out[it.id].ps = [it.pose.on, it.pose.slot]; if (it.inCar) out[it.id].car = cars.indexOf(it.inCar); });
   try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) {}
+  savePlane();
 }
 
 /* ---------- toast ---------- */
@@ -2433,9 +3874,9 @@ let cur = 'town', s = 1;
 const townScroll = { frac: 0 };
 const seenHint = {};
 const HINTS = {
-  town: 'Tap a building to go in · drop someone on it to send them',
+  town: 'Tap a building to go in · drop someone into a car to drive',
   park: 'Tap the Bubble pop sign · swipe across to the playground',
-  home: 'Swipe through the rooms · tap the fridge to open it',
+  home: 'Drop someone on a sofa or bed to sit or lie down',
   beach: 'Tap the sandcastle to build it · tap the sign to play',
   cafe: 'Give someone food, then tap them to eat it',
   tramp: 'Drop someone on a trampoline · tap them to do a flip',
@@ -2444,7 +3885,11 @@ const HINTS = {
   house3: 'Tap the piano to play a tune',
   school: 'Tap the board to draw · tap Memory match to play',
   rest: 'Cook food on the stove · bring people what they want',
-  bank: 'Pop coins in the piggy bank · tap the cash machine'
+  bank: 'Pop coins in the piggy bank · tap the cash machine',
+  airport: 'Drop people onto the plane · tap the plane to fly',
+  snowy: 'Swipe along for the sledging hill, the ice rink and the advent calendar',
+  island: 'Swipe along: jungle pool, Pirate Cove, fruit market and the volcano',
+  hospital: 'Swipe through five rooms · give the patients what they need'
 };
 
 function layout() {
@@ -2457,6 +3902,7 @@ function layout() {
   spacer.style.marginLeft = Math.max(0, (vp.clientWidth - wpx) / 2) + 'px';
 }
 function setScene(id) {
+  planeArrive(id);
   if (cur === 'town') townScroll.frac = vp.scrollLeft / Math.max(1, spacer.offsetWidth);
   const from = cur;
   cur = id;
@@ -2473,6 +3919,8 @@ function setScene(id) {
     roomLabel();
   }
   if (!seenHint[id]) { seenHint[id] = true; setTimeout(() => toast(HINTS[id]), 350); }
+  if (typeof seasonFx === 'function') seasonFx();
+  wxEl.style.display = id === 'snowy' ? 'block' : 'none';
 }
 window.addEventListener('resize', () => {
   const frac = vp.scrollLeft / Math.max(1, spacer.offsetWidth);
@@ -2480,7 +3928,11 @@ window.addEventListener('resize', () => {
 });
 townBtn.onclick = () => setScene('town');
 document.getElementById('reset').onclick = () => {
-  items.forEach(it => { stopBounce(it); stopRide(it); });
+  PLANE.riders.forEach(id => { const r = byId[id]; if (r) { r.inPlane = false; setHidden(r, false); } });
+  PLANE.riders = []; PLANE.at = 'airport'; updatePlanes();
+  items.forEach(it => { if (it.inCar) exitCar(it); if (it.inAmb) { it.inAmb = false; setHidden(it, false); } });
+  { const a = spots.find(sp => sp.id === 'hs-amb'); if (a.drive) a.drive.patient = null; }
+  items.forEach(it => { stopBounce(it); stopRide(it); stopSkate(it); stopSwim(it); clearPose(it); });
   items.forEach(it => { it.heldBy = null; if (it.hold) it.hold = it.hands.map(() => null); });
   items.forEach(it => { cancelCook(it); if (it.cooked) { it.cooked = false; it.food = false; it.art = START.find(s => s.id === it.id).art; it.el.querySelector('.art').innerHTML = it.art; } if (it.dressed) { it.dressed = false; it.art = START.find(s => s.id === it.id).art; it.look = JSON.parse(JSON.stringify(LOOKS.get(it.art))); it.el.querySelector('.art').innerHTML = it.art; } if (it.want) it.wantDone = false; it.banked = START.find(s => s.id === it.id).banked || null; it.el.classList.toggle('banked', !!it.banked); });
   items.forEach(it => { if (it.bites) { it.bites = 0; it.el.classList.remove('eaten'); it.el.querySelector('.art').innerHTML = it.art; } });
@@ -2490,9 +3942,13 @@ document.getElementById('reset').onclick = () => {
     if (it.scene !== st.scene) { it.scene = st.scene; sceneEls[st.scene].appendChild(it.el); }
     place(it); it.el.classList.add('land');
   });
+  items.forEach(it => { if (it.gift && it.opened) { it.opened = false; it.art = START.find(x => x.id === it.id).art; it.el.querySelector('.art').innerHTML = it.art; } it.el.classList.remove('lit'); });
+  eggsFound = []; try { localStorage.removeItem(EGG_KEY); } catch (e) {}
+  seasonArt();
   initialHolds();
+  items.forEach(it => it.sits && restorePose(it, it.sits));
   items.forEach(it => it.want && setWant(it));
-  depth(); autoBounce(); autoRide(); save(); toast('Everything is back in its place');
+  depth(); autoBounce(); autoRide(); autoSkate(); autoSwim(); save(); toast('Everything is back in its place');
 };
 
 function useSpot(sp) {
@@ -2505,7 +3961,9 @@ function useSpot(sp) {
 }
 
 function moveTo(it, target, nearDoor) {
-  stopBounce(it); stopRide(it);
+  stopSkate(it); stopSwim(it);
+  stopBounce(it); stopRide(it); clearPose(it);
+  if (it.seat) standUpFrom(it);
   it.scene = target;
   if (target === 'town' && nearDoor) {
     it.x = nearDoor.x + (Math.random() - .5) * 120;
@@ -2554,13 +4012,17 @@ function moveDrag() {
   const { it } = drag, sc = SCENES[it.scene];
   if (it.bounce) stopBounce(it);
   if (it.ride) stopRide(it);
+  if (it.skate) stopSkate(it);
+  if (it.swim) stopSwim(it);
   if (it.cookT) cancelCook(it);
   if (it.heldBy) { detach(it); tone(500, 0, .06, 'triangle', .08); }
+  if (it.pose) clearPose(it);
   const p = toWorld(drag.cx, drag.cy);
   it.x = Math.max(it.w * .25, Math.min(sc.w - it.w * .25, p.x - drag.dx));
   it.y = Math.max(sc.minY || it.h * .5 + 20, Math.min(H - 4, p.y - drag.dy));
   place(it);
   heldOf(it).forEach(posHeld);
+  if (it.seat) items.forEach(q => q.pose && q.pose.on === it.id && posePlace(q));
   const t = spotUnder(drag.cx, drag.cy);
   if (t !== drag.target) { drag.target?.el.classList.remove('target'); t?.el.classList.add('target'); drag.target = t; }
   const b = overTownBtn(drag.cx, drag.cy);
@@ -2584,6 +4046,12 @@ function endDrag(e) {
   if (target?.go) { moveTo(it, target.go); return; }
   if (target?.soon) toast(target.soon);
   if (btn) { const from = it.scene; moveTo(it, 'town', spots.find(p => p.id === SCENES[from].door)); return; }
+  const car = carUnder(it);
+  if (car) { enterCar(it, car); save(); return; }
+  const pl = planeUnder(it);
+  if (pl) { boardPlane(it, pl); return; }
+  const amb = ambUnder(it);
+  if (amb) { rideAmbulance(it, amb); return; }
   if (it.ball && hoopShot(it)) return;
   if (it.coin && piggyDrop(it)) return;
   if (it.look) { const ch = changeUnder(it); if (ch) { it.x = ch.x; it.y = ch.y + 12; place(it); heldOf(it).forEach(posHeld); depth(); save(); openDress(it); return; } }
@@ -2595,6 +4063,10 @@ function endDrag(e) {
     if ((it.food || it.drink) && nearHead(holder.c, fx, fy)) eat(holder.c, it);
     depth(); save(); return;
   }
+  const seat = seatUnder(it);
+  if (seat) { sitDown(it, seat); depth(); save(); return; }
+  if (onIce(it)) { startSkate(it); depth(); save(); return; }
+  if (inPool(it)) { startSwim(it); popText(it.scene, it.x, it.y - it.h * .6, 'Splash!'); [300, 220, 160].forEach((fq, i) => tone(fq, i * .05, .1, 'sine', .1)); depth(); save(); return; }
   const tr = trampUnder(it);
   if (tr) { startBounce(it, tr); save(); return; }
   const rd = rideUnder(it);
@@ -2643,14 +4115,59 @@ function notes(it) {
     setTimeout(() => n.remove(), 2400);
   }
 }
+const TOYS = [['teddy', 'A teddy!'], ['robot', 'A robot!'], ['toycar', 'A toy car!'], ['beachball', 'A ball!'], ['duck', 'A duck!'], ['kite', 'A kite!'], ['drum', 'A drum!']];
+function happyBirthday() {
+  const n = [[392, 1], [392, 1], [440, 2], [392, 2], [523, 2], [494, 4], [392, 1], [392, 1], [440, 2], [392, 2], [587, 2], [523, 4], [392, 1], [392, 1], [784, 2], [659, 2], [523, 2], [494, 2], [440, 4], [698, 1], [698, 1], [659, 2], [523, 2], [587, 2], [523, 4]];
+  let t = 0; n.forEach(([fq, len]) => { tone(fq, t, len * .14, 'triangle', .1); t += len * .15; });
+}
+function jingleBells() { [659, 659, 659, 0, 659, 659, 659, 0, 659, 784, 523, 587, 659].forEach((fq, i) => fq && tone(fq, i * .18, .2, 'triangle', .1)); }
 function tap(it) {
   void it.el.offsetWidth;
+  if (it.egg) {
+    if (!eggsFound.includes(it.id)) eggsFound.push(it.id);
+    try { localStorage.setItem(EGG_KEY, JSON.stringify(eggsFound)); } catch (e) {}
+    it.el.classList.add('eaten');
+    const n = eggsFound.length, all = items.filter(x => x.egg).length;
+    popText(it.scene, it.x, it.y - it.h - 40, n >= all ? 'All the eggs!' : `Egg ${n} of ${all}!`);
+    if (n >= all) { jingle(); toast('You found every Easter egg!'); } else [784, 988, 1175].forEach((fq, i) => tone(fq, i * .07, .1, 'triangle', .1));
+    return;
+  }
+  if (it.wish && !it.heldBy) {
+    it.blown = !it.blown;
+    it.art = it.blown ? recolor(OBJ.cake(), { 'fill="#ff9a3d"': 'fill="none"' }) : OBJ.cake();
+    it.el.querySelector('.art').innerHTML = it.art;
+    if (it.blown) { popText(it.scene, it.x, it.y - it.h - 40, 'Make a wish!'); for (let i = 0; i < 6; i++) tone(500 - i * 40, i * .05, .06, 'sine', .05); setTimeout(happyBirthday, 500); }
+    else popText(it.scene, it.x, it.y - it.h - 40, 'Candles on!');
+    it.el.classList.add('wiggle');
+    return;
+  }
+  if (it.gift && !it.opened) {
+    const [k, say] = TOYS[Math.floor(Math.random() * TOYS.length)];
+    it.opened = true; it.art = OBJ[k](); it.el.querySelector('.art').innerHTML = it.art;
+    popText(it.scene, it.x, it.y - it.h - 40, say);
+    [523, 659, 784, 1047, 1319].forEach((fq, i) => tone(fq, i * .08, .12));
+    it.el.classList.add('hop');
+    return;
+  }
+  if (it.say) popText(it.scene, it.x, it.y - it.h - 30, it.say);
+  if (it.say === 'Boo!') { tone(220, 0, .5, 'sine', .12); tone(165, .2, .6, 'sine', .1); }
+  if (it.say === 'Brrr!') for (let i = 0; i < 6; i++) tone(180 + (i % 2) * 40, i * .05, .05, 'square', .04);
+  if (it.say === 'Crackle!') for (let i = 0; i < 8; i++) tone(200 + Math.random() * 600, i * .06, .03, 'sawtooth', .04);
+  if (it.glow) { it.el.classList.toggle('lit'); popText(it.scene, it.x, it.y - it.h - 30, it.el.classList.contains('lit') ? 'Boo!' : 'Shh…'); tone(it.el.classList.contains('lit') ? 330 : 200, 0, .3, 'sine', .1); }
   if (it.bounce) { trick(it); return; }
+  if (it.swim) { it.swim.splash = .6; popText(it.scene, it.x, it.y - it.h * .7, 'Splash!'); [500, 350, 250].forEach((fq, i) => tone(fq, i * .05, .08, 'sine', .1)); return; }
+  if (it.skate) { it.skate.spin = 1; popText(it.scene, it.x, it.y - it.h - 30, 'Twirl!'); [880, 1047, 1319].forEach((fq, i) => tone(fq, i * .08, .1, 'triangle', .08)); return; }
   if (it.ride && it.ride.sp.swing) { sw(it.ride.sp).boost = 3; popText(it.scene, it.x, it.y - it.h - 40, 'Wheee!'); [300, 420, 560].forEach((fq, i) => tone(fq, i * .07, .1, 'sine', .08)); return; }
   if (it.heldBy && (it.food || it.drink)) { eat(byId[it.heldBy.id], it); return; }
   if (it.kid) {
     const snack = heldOf(it).find(hh => hh.food || hh.drink);
     if (snack) { eat(it, snack); return; }
+    if (isLying(it)) {
+      const hd = headOf(it), hp = posePt(it, hd.x, hd.y);
+      popText(it.scene, hp.x, hp.y - 90, 'Zzz…');
+      [330, 294, 262].forEach((fq, i) => tone(fq, i * .25, .3, 'sine', .07));
+      return;
+    }
     it.el.classList.add('hop'); heldOf(it).forEach(hh => { hh.el.classList.remove('hop'); void hh.el.offsetWidth; hh.el.classList.add('hop'); });
   }
   else it.el.classList.add('wiggle');
@@ -2658,6 +4175,7 @@ function tap(it) {
   if (it.music) { jingle(); notes(it); }
   if (it.game && it.scene === 'beach') setTimeout(startGame, 300);
   if (it.build) setTimeout(openBuilder, 250);
+  if (it.roll) rollToy(it);
   if (it.squeak) { tone(1100, 0, .07, 'square', .05); tone(1400, .06, .08, 'square', .05); }
 }
 
@@ -3013,17 +4531,66 @@ const ACTIONS = {
   till(sp) {
     tone(1320, 0, .25, 'sine', .18); tone(1760, .12, .45, 'sine', .14);
     toast('Ka-ching!');
+  },
+  siren(sp) {
+    sirenSound();
+    popText(sp.scene, sp.x, sp.y - sp.h - 30, 'Nee-naw!');
+    if (sp.drive) return;
+    sp.drive = { home: sp.x, out: true, t: 0, wait: .8 };
+    sp.el.classList.add('flash');
+  },
+  ticket(sp) {
+    sp.n = (sp.n || 7) + 1;
+    tone(1180, 0, .08, 'square', .05); tone(1480, .08, .14, 'triangle', .1);
+    popText(sp.scene, sp.x, sp.y - sp.h - 30, `Number ${sp.n}!`);
+  },
+  xmtree(sp) {
+    jingleBells();
+    popText(sp.scene, sp.x, sp.y - sp.h - 10, 'Merry Christmas!');
+    sp.el.querySelectorAll('.bulb').forEach(b => { b.style.animationDuration = '.25s'; });
+    setTimeout(() => sp.el.querySelectorAll('.bulb').forEach(b => { b.style.animationDuration = ''; }), 2400);
+  },
+  plane() { askFly(); },
+  advent() { openAdvent(); },
+  volcano(sp) {
+    if (sp.erupting) return;
+    sp.erupting = true;
+    sp.el.querySelector('.art').innerHTML = volcanoArt(true);
+    popText(sp.scene, sp.x, sp.y - sp.h - 10, 'RUMBLE!');
+    for (let i = 0; i < 10; i++) tone(50 + Math.random() * 40, i * .12, .2, 'sawtooth', .06);
+    for (let i = 0; i < 6; i++) setTimeout(() => puffs({ scene: sp.scene, x: sp.x + (Math.random() - .5) * 60, y: sp.y - sp.h + 70, h: 0 }), i * 300);
+    setTimeout(() => { sp.erupting = false; sp.el.querySelector('.art').innerHTML = volcanoArt(false); }, 3200);
+  },
+  chest(sp) {
+    sp.open = !sp.open;
+    sp.el.querySelector('.art').innerHTML = chestArt(sp.open);
+    if (sp.open) { popText(sp.scene, sp.x, sp.y - sp.h - 30, 'Treasure!'); [784, 988, 1175, 1568].forEach((fq, i) => tone(fq, i * .08, .12, 'triangle', .1)); for (let i = 0; i < 4; i++) setTimeout(clink, 150 + i * 120); }
+    else tone(140, 0, .15, 'sine', .15);
+  },
+  tooth(sp) {
+    [1320, 1568, 1760, 2093].forEach((fq, i) => tone(fq, i * .07, .1, 'triangle', .07));
+    popText(sp.scene, sp.x, sp.y - sp.h - 20, ['Sparkly!', 'Shiny!', 'Brush brush!'][Math.floor(Math.random() * 3)]);
+  },
+  xray(sp) {
+    sp.on = !sp.on;
+    sp.el.querySelector('.art').innerHTML = BUILD.xray(sp.on);
+    tone(sp.on ? 520 : 300, 0, .12, 'sine', .12);
+    if (sp.on) {
+      tone(1040, .1, .3, 'sine', .08);
+      const who = items.some(i => i.kid && i.scene === sp.scene && Math.abs(i.x - sp.x) < sp.w / 2 + 40 && i.y > sp.y);
+      popText(sp.scene, sp.x, sp.y - sp.h - 20, who ? 'Strong bones!' : 'Beep!');
+    }
   }
 };
 /* ---------- eating ---------- */
 function headOf(c) {
   if (c.id === 'clover') return { x: c.x, y: c.y - (140 - 72) * c.w / 120, r: 32 * c.w / 120 };
   if (c.id === 'biscuit') return { x: c.x, y: c.y - (150 - 62) * c.w / 140, r: 40 * c.w / 140 };
-  if (c.id === 'pepper') return { x: c.x, y: c.y - (160 - 62) * c.w / 140, r: 40 * c.w / 140 };
+  if (c.id === 'pepper' || c.id === 'rudolph' || c.id === 'adv-23') return { x: c.x, y: c.y - (160 - 62) * c.w / 140, r: 40 * c.w / 140 };
   const t = c.h === ADULT.h ? 'adult' : c.h === BABY.h ? 'baby' : 'kid', k = c.w / 136;
   return { x: c.x - 2 * k, y: c.y - (BODY[t][1] - 70) * k, r: 38 * k };
 }
-const nearHead = (c, x, y) => { const hd = headOf(c); return Math.hypot(x - hd.x, y - hd.y) < hd.r * 1.5; };
+const nearHead = (c, x, y) => { const hd = headOf(c), p = posePt(c, hd.x, hd.y); return Math.hypot(x - p.x, y - p.y) < hd.r * 1.5; };
 function popText(scene, x, y, txt) {
   const n = document.createElement('div');
   n.className = 'pop-text'; n.textContent = txt;
@@ -3048,6 +4615,7 @@ function eat(c, food) {
   if (!c) return;
   const px = food.x, py = food.y - food.h * .5;
   const hop = () => {
+    if (isLying(c)) return;
     c.el.classList.remove('hop'); void c.el.offsetWidth; c.el.classList.add('hop');
     heldOf(c).forEach(hh => { hh.el.classList.remove('hop'); void hh.el.offsetWidth; hh.el.classList.add('hop'); });
   };
@@ -3307,8 +4875,79 @@ function bTick(now) {
     }
   }
   if (rideTick(dt)) any = true;
+  if (skateTick(dt)) any = true;
+  if (swimTick(dt)) any = true;
   bLoop = any ? requestAnimationFrame(bTick) : 0;
 }
+/* ---------- swimming ---------- */
+const POOL = { scene: 'island', x0: 3060, x1: 3500, y0: 630, y1: 792 };
+const inPool = it => it.scene === POOL.scene && it.kid && it.x > POOL.x0 && it.x < POOL.x1 && it.y > POOL.y0 && it.y < POOL.y1;
+function startSwim(it) {
+  stopSwim(it);
+  it.swim = { dir: Math.random() < .5 ? -1 : 1, v: 25 + Math.random() * 25, t: Math.random() * 6, splash: 0 };
+  it.el.classList.add('swimming');
+  const a = it.el.querySelector('.art'); a.style.transition = 'none'; a.style.clipPath = 'inset(0 0 46% 0)';
+  ensureBounceLoop();
+}
+function stopSwim(it) {
+  if (!it.swim) return;
+  it.swim = null; it.el.classList.remove('swimming');
+  const a = it.el.querySelector('.art'); a.style.transform = ''; a.style.transition = ''; a.style.clipPath = '';
+}
+function autoSwim() { items.forEach(it => { if (!it.heldBy && !it.swim && !it.pose && !it.locked && inPool(it)) startSwim(it); }); }
+function swimTick(dt) {
+  let any = false;
+  for (const it of items) {
+    const w = it.swim;
+    if (!w) continue;
+    any = true;
+    w.t += dt;
+    it.x += w.dir * w.v * dt;
+    if (it.x < POOL.x0 + 40) { it.x = POOL.x0 + 40; w.dir = 1; }
+    if (it.x > POOL.x1 - 40) { it.x = POOL.x1 - 40; w.dir = -1; }
+    place(it); heldOf(it).forEach(posHeld);
+    w.splash = Math.max(0, w.splash - dt);
+    const jump = w.splash > 0 ? -Math.sin((1 - w.splash / .6) * Math.PI) * it.h * .35 : 0;
+    it.el.querySelector('.art').style.transform = `translateY(${f(it.h * .4 + Math.sin(w.t * 2.6) * 4 + jump)}px) rotate(${f(Math.sin(w.t * 1.3) * 4)}deg)`;
+  }
+  return any;
+}
+
+/* ---------- ice skating ---------- */
+const RINK = { scene: 'snowy', x0: 2530, x1: 3470, y0: 560, y1: 790 };
+const onIce = it => it.scene === RINK.scene && it.x > RINK.x0 && it.x < RINK.x1 && it.y > RINK.y0 && it.y < RINK.y1 && (it.kid || it.skates);
+function startSkate(it) {
+  stopSkate(it);
+  it.skate = { dir: Math.random() < .5 ? -1 : 1, v: 110 + Math.random() * 70, t: Math.random() * 6, spin: 0 };
+  const a = it.el.querySelector('.art'); a.style.transition = 'none'; a.style.transformOrigin = '50% 100%';
+  ensureBounceLoop();
+}
+function stopSkate(it) {
+  if (!it.skate) return;
+  it.skate = null;
+  const a = it.el.querySelector('.art'); a.style.transform = ''; a.style.transition = ''; a.style.transformOrigin = '';
+}
+function autoSkate() { items.forEach(it => { if (!it.heldBy && !it.skate && !it.locked && !it.pose && onIce(it)) startSkate(it); }); }
+function skateTick(dt) {
+  let any = false;
+  for (const it of items) {
+    const k = it.skate;
+    if (!k) continue;
+    any = true;
+    k.t += dt;
+    it.x += k.dir * k.v * dt;
+    if (it.x < RINK.x0 + 70) { it.x = RINK.x0 + 70; k.dir = 1; }
+    if (it.x > RINK.x1 - 70) { it.x = RINK.x1 - 70; k.dir = -1; }
+    place(it); heldOf(it).forEach(posHeld);
+    const a = it.el.querySelector('.art');
+    if (k.spin > 0) {
+      k.spin = Math.max(0, k.spin - dt);
+      a.style.transform = `scaleX(${f(Math.cos((1 - k.spin) * Math.PI * 4))})`;
+    } else a.style.transform = `rotate(${f(k.dir * 5 + Math.sin(k.t * 3) * 4)}deg)`;
+  }
+  return any;
+}
+
 /* ---------- playground rides ---------- */
 const SOUNDS = {
   drum: () => { tone(90, 0, .22, 'sine', .35); tone(150, 0, .04, 'square', .05); },
@@ -3598,12 +5237,13 @@ window.addEventListener('resize', memLayout);
 const HEART = svg('0 0 40 36', '<path d="M20 34 Q2 22 3 11 Q4 2 12 2 Q18 2 20 9 Q22 2 28 2 Q36 2 37 11 Q38 22 20 34Z" fill="#ff5d7a" stroke="#3b2b2b" stroke-width="2.5" stroke-linejoin="round"/>');
 function setWant(c) {
   const w = c.el.querySelector('.want');
-  if (w) w.innerHTML = c.wantDone ? HEART : byId[c.want].cookArt;
+  if (w) w.innerHTML = c.wantDone ? HEART : (byId[c.want].cookArt || byId[c.want].art);
 }
 items.forEach(it => it.want && setWant(it));
 function served(c) {
   c.wantDone = true; setWant(c);
-  popText(c.scene, c.x, c.y - c.h - 110, 'Thank you!');
+  const kind = byId[c.want].heal;
+  popText(c.scene, c.x, c.y - c.h - 110, kind === 'brush' ? 'Sparkly teeth!' : kind === 'bottle' ? 'Yum yum!' : kind ? 'All better!' : 'Thank you!');
   [523, 659, 784, 1047].forEach((fq, i) => tone(fq, i * .09, .14));
   save();
 }
@@ -3689,7 +5329,13 @@ function atmCoin(sp) {
 }
 
 /* ---------- dress up ---------- */
-function renderLook(lk) { return (lk.fn === 'kid' ? kid : person)(lk); }
+function seasonLook(lk) {
+  const o = { ...lk };
+  if (SEASON && SEASON.hat && !o.hat) { o.hat = SEASON.hat; o.hatColor = SEASON.hatColor; }
+  if (SEASON && SEASON.specs && !o.specs && !o.glasses) o.specs = SEASON.specs;
+  return o;
+}
+function renderLook(lk) { return (lk.fn === 'kid' ? kid : person)(seasonLook(lk)); }
 function changeUnder(it) {
   for (const sp of spots) {
     if (!sp.changing || sp.scene !== it.scene) continue;
@@ -3700,7 +5346,7 @@ function changeUnder(it) {
 const DX = { wrap: $('dress'), prev: $('dxprev'), tabs: $('dxtabs'), opts: $('dxopts'), title: $('dxtitle'), it: null, look: null, tab: 'top' };
 const DX_COLS = ['#e8504a', '#ff8fb1', '#ff9a3d', '#ffd23f', '#4cd28a', '#2a9d8f', '#3fa9f5', '#3a5a8c', '#b48cff', '#ffffff', '#3d474c', '#8a5a3c'];
 const DX_TABS = [['top', 'Top'], ['bottom', 'Bottom'], ['shoes', 'Shoes'], ['hat', 'Hat'], ['specs', 'Glasses'], ['cape', 'Cape']];
-const HAT_NAMES = { cap: 'Cap', beanie: 'Beanie', party: 'Party', crown: 'Crown', tophat: 'Top hat', wizard: 'Wizard', chef: 'Chef', flowers: 'Flowers', bow: 'Bow', cowboy: 'Cowboy' };
+const HAT_NAMES = { cap: 'Cap', beanie: 'Beanie', party: 'Party', crown: 'Crown', tophat: 'Top hat', wizard: 'Wizard', chef: 'Chef', flowers: 'Flowers', bow: 'Bow', cowboy: 'Cowboy', santa: 'Santa', bunny: 'Bunny ears', witch: 'Witch', antlers: 'Antlers' };
 function openDress(it) {
   if (DX.it || G.state !== 'off' || B.open || P.state !== 'off' || D.open || M.open) return;
   DX.it = it; DX.look = JSON.parse(JSON.stringify(it.look)); DX.tab = 'top';
@@ -3731,7 +5377,7 @@ function closeDress(apply) {
 function dxSet(k, v) { DX.look[k] = v; tone(560 + Math.random() * 200, 0, .05, 'triangle', .07); dxRender(); }
 function dxRender() {
   const lk = DX.look;
-  DX.prev.innerHTML = renderLook(lk);
+  DX.prev.innerHTML = (lk.fn === 'kid' ? kid : person)(lk);
   DX.tabs.innerHTML = '';
   DX_TABS.forEach(([k, label]) => {
     const b = document.createElement('button');
@@ -3784,7 +5430,203 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape' && DX.it) close
 
 applyCastle();
 
+/* ---------- celebration decorations and effects ---------- */
+const OUTDOOR = ['town', 'park', 'beach'];
+const LAMPS = [600, 1000, 1430, 1860, 2280, 3170, 3670, 4170, 4670, 5350, 5830];
+function stringBetween(x1, x2, y, sag, shape) {
+  let out = `<path d="M${x1} ${y} Q${(x1 + x2) / 2} ${y + sag * 2} ${x2} ${y}" fill="none" stroke="${OL}" stroke-width="3"/>`;
+  const n = Math.max(3, Math.round((x2 - x1) / 44));
+  for (let i = 1; i < n; i++) {
+    const t = i / n, x = x1 + (x2 - x1) * t, yy = (1 - t) * (1 - t) * y + 2 * (1 - t) * t * (y + sag * 2) + t * t * y;
+    out += shape(x, yy, i);
+  }
+  return out;
+}
+function seasonDecor() {
+  if (!SEASON) return;
+  for (const [id, sc] of Object.entries(SCENES)) {
+    if (id === 'snowy' || id === 'island') continue;
+    let g = '';
+    const W = sc.w;
+    if (id === 'town') {
+      if (SEASON.dusk) {
+        g += `<rect width="${W}" height="562" fill="#1e1b4b" opacity=".45"/>`;
+        for (let i = 0; i < 70; i++) g += `<circle class="bulb" style="animation-delay:${(i % 9) * .2}s" cx="${(i * 197) % W}" cy="${20 + (i * 53) % 300}" r="${2 + i % 3}" fill="#fff8d6"/>`;
+        g += `<circle cx="${W * .3}" cy="110" r="46" fill="#fff6c9" ${S(3)}/><circle cx="${W * .3 + 18}" cy="98" r="40" fill="#5a5f9a" opacity=".35"/>`;
+      }
+      if (SEASON_ID === 'newyear') for (let x = 700; x < W; x += 1500) g += `<rect x="${x - 230}" y="150" width="460" height="74" rx="18" fill="#ffd23f" ${S(4)}/><text x="${x}" y="200" font-size="40" fill="${OL}" ${TXT}>Happy New Year!</text>`;
+      if (SEASON_ID === 'birthday') for (let x = 900; x < W; x += 1500) g += `<rect x="${x - 290}" y="140" width="580" height="80" rx="20" fill="#ff8fb1" ${S(4)}/><text x="${x}" y="194" font-size="42" fill="#fff" stroke="${OL}" stroke-width="1.5" ${TXT}>Happy Birthday Emilia!</text>`;
+      const cols = ['#e8504a', '#ffd23f', '#4cd28a', '#3fa9f5', '#ff8fb1'];
+      for (let i = 0; i < LAMPS.length - 1; i++) {
+        const [a, b] = [LAMPS[i] + 14, LAMPS[i + 1] - 14];
+        if (SEASON_ID === 'christmas' || SEASON_ID === 'newyear' || SEASON_ID === 'bonfire')
+          g += stringBetween(a, b, 404, 22, (x, y, k) => `<circle class="bulb" style="animation-delay:${(k % 5) * .2}s" cx="${f(x)}" cy="${f(y + 8)}" r="7" fill="${cols[k % 5]}" ${S(2)}/>`);
+        else if (SEASON_ID === 'valentine')
+          g += stringBetween(a, b, 404, 22, (x, y) => `<path d="M${f(x)} ${f(y + 22)} q-12 -8 -12 -16 q0 -6 6 -6 q4 0 6 4 q2 -4 6 -4 q6 0 6 6 q0 8 -12 16Z" fill="#ff5d7a" ${S(2)}/>`);
+        else
+          g += stringBetween(a, b, 404, 22, (x, y, k) => `<path d="M${f(x - 12)} ${f(y)} L${f(x + 12)} ${f(y)} L${f(x)} ${f(y + 26)}Z" fill="${SEASON_ID === 'halloween' ? ['#ff9a3d', '#3d2a5a', '#b48cff'][k % 3] : SEASON_ID === 'birthday' ? ['#ff5d7a', '#ffd23f', '#4cd28a', '#3fa9f5', '#b48cff'][k % 5] : ['#ffc2d6', '#ffe9a8', '#c8f0d8', '#cfe2ff'][k % 4]}" ${S(2)}/>`);
+      }
+      if (SEASON_ID === 'christmas') {
+        let snow = `M0 770`;
+        for (let x = 0; x <= W; x += 60) snow += ` Q${x + 30} ${x % 120 ? 756 : 762} ${x + 60} 770`;
+        g += `<path d="${snow} V800 H0Z" fill="#f4f9ff"/><rect y="534" width="${W}" height="10" fill="#f4f9ff"/>`;
+        for (let x = 40; x < W; x += 90) g += `<ellipse cx="${x}" cy="${560 + (x % 3) * 18}" rx="${18 + x % 20}" ry="5" fill="#f4f9ff" opacity=".9"/>`;
+      }
+    } else if (!OUTDOOR.includes(id) && SEASON_ID === 'christmas') {
+      g += `<path d="M0 6 ${Array.from({ length: Math.ceil(W / 80) }, (_, i) => `Q${i * 80 + 40} 46 ${i * 80 + 80} 6`).join(' ')}" fill="none" stroke="#2f8a43" stroke-width="14" stroke-linecap="round"/>`;
+      for (let i = 0; i < W / 80; i++) g += `<circle class="bulb" style="animation-delay:${(i % 4) * .25}s" cx="${i * 80 + 40}" cy="30" r="8" fill="${['#e8504a', '#ffd23f', '#3fa9f5', '#ff8fb1'][i % 4]}" ${S(2)}/>`;
+    } else if (!OUTDOOR.includes(id) && SEASON_ID === 'birthday') {
+      for (let x = 0; x < W; x += 1200) g += stringBetween(x + 20, x + 1180, 8, 26, (bx, by, k) => `<path d="M${f(bx - 14)} ${f(by)} L${f(bx + 14)} ${f(by)} L${f(bx)} ${f(by + 30)}Z" fill="${['#ff5d7a', '#ffd23f', '#4cd28a', '#3fa9f5', '#b48cff'][k % 5]}" ${S(2)}/>`);
+    } else if (!OUTDOOR.includes(id) && SEASON_ID === 'halloween') {
+      for (let x = 0; x < W; x += 1200) g += `<path d="M${x} 0 Q${x + 60} 10 ${x + 110} 0 M${x} 0 Q${x + 10} 60 ${x} 110 M${x} 0 L${x + 90} 90 M${x + 30} 0 Q${x + 34} 30 ${x} 34 M${x + 64} 0 Q${x + 66} 60 ${x} 66" fill="none" stroke="#fff" stroke-width="2.5" opacity=".8"/>`;
+    }
+    if (g) sceneEls[id].insertAdjacentHTML('beforeend', `<svg class="decor" width="${W}" height="800" viewBox="0 0 ${W} 800">${g}</svg>`);
+  }
+}
+const fxEl = document.getElementById('fx');
+let fxMade = false, fwT = 0;
+function makeFx() {
+  fxMade = true;
+  const kind = SEASON.fx, rnd2 = (a, b) => a + Math.random() * (b - a);
+  if (kind === 'snow' || kind === 'petals' || kind === 'hearts' || kind === 'confetti') {
+    for (let i = 0; i < (kind === 'hearts' ? 16 : kind === 'confetti' ? 34 : 46); i++) {
+      const d = document.createElement('div');
+      d.className = 'fx-p ' + (kind === 'snow' ? 'fx-snow' : kind === 'petals' ? 'fx-petal' : kind === 'confetti' ? 'fx-confetti' : 'fx-heart');
+      if (kind === 'confetti') d.style.setProperty('--c', ['#ff5d7a', '#ffd23f', '#4cd28a', '#3fa9f5', '#b48cff', '#ff9a3d'][i % 6]);
+      if (kind === 'hearts') d.textContent = '♥';
+      d.style.left = rnd2(0, 100) + '%';
+      d.style.setProperty('--s', (kind === 'hearts' ? rnd2(18, 34) : kind === 'confetti' ? rnd2(9, 15) : rnd2(5, 12)) + 'px');
+      d.style.setProperty('--d', rnd2(7, 14) + 's');
+      d.style.setProperty('--x', rnd2(-60, 60) + 'px');
+      d.style.animationDelay = -rnd2(0, 14) + 's';
+      fxEl.appendChild(d);
+    }
+  } else if (kind === 'bats') {
+    for (let i = 0; i < 5; i++) {
+      const d = document.createElement('div');
+      d.className = 'fx-p fx-bat';
+      d.style.top = rnd2(6, 40) + '%'; d.style.left = '0';
+      d.style.setProperty('--d', rnd2(9, 16) + 's'); d.style.animationDelay = -rnd2(0, 16) + 's';
+      d.innerHTML = svg('0 0 60 30', `<path d="M30 12 Q22 0 4 6 Q12 10 10 18 Q18 14 22 20 Q26 14 30 18 Q34 14 38 20 Q42 14 50 18 Q48 10 56 6 Q38 0 30 12Z" fill="#2b2140" ${S(2)}/><circle cx="27" cy="12" r="1.6" fill="#ffd23f"/><circle cx="33" cy="12" r="1.6" fill="#ffd23f"/>`);
+      fxEl.appendChild(d);
+    }
+  }
+}
+function firework() {
+  if (fxEl.style.display === 'none' || document.body.classList.contains('gaming')) return;
+  const b = document.createElement('div');
+  b.className = 'fw';
+  b.style.left = (10 + Math.random() * 80) + '%'; b.style.top = (8 + Math.random() * 32) + '%';
+  const c = ['#ffd23f', '#ff5d7a', '#4cd28a', '#3fa9f5', '#b48cff', '#ff9a3d'][Math.floor(Math.random() * 6)];
+  for (let i = 0; i < 14; i++) { const d = document.createElement('i'); d.style.setProperty('--a', (i * 360 / 14) + 'deg'); d.style.setProperty('--c', c); b.appendChild(d); }
+  fxEl.appendChild(b);
+  setTimeout(() => b.remove(), 1300);
+  tone(120 + Math.random() * 60, 0, .25, 'sine', .05);
+}
+function seasonFx() {
+  if (!SEASON) { fxEl.style.display = 'none'; return; }
+  const show = SEASON.fx === 'hearts' || SEASON.fx === 'confetti' || OUTDOOR.includes(cur);
+  fxEl.style.display = show ? '' : 'none';
+  if (show && !fxMade) makeFx();
+  clearInterval(fwT);
+  if (show && SEASON.fx === 'fireworks') fwT = setInterval(firework, 1100);
+}
+seasonDecor();
+const seasonBtn = document.getElementById('season');
+seasonBtn.textContent = SEASON ? SEASON.icon : '✨';
+seasonBtn.setAttribute('aria-label', `Celebration: ${SEASON ? SEASON.name : 'none'} · tap to change`);
+seasonBtn.onclick = () => {
+  const next = SEASON_CHOICES[(SEASON_CHOICES.indexOf(seasonChoice) + 1) % SEASON_CHOICES.length];
+  try { localStorage.setItem(SEASON_KEY, next); } catch (e) {}
+  const nm = next === 'auto' ? 'Automatic (follows the calendar)' : next === 'off' ? 'No celebration' : SEASONS[next].name;
+  toast(`Changing to: ${nm}`);
+  setTimeout(() => location.reload(), 700);
+};
+
+/* ---------- advent calendar ---------- */
+const ADV_NOW = new Date();
+const ADV_YEAR = ADV_NOW.getMonth() === 0 ? ADV_NOW.getFullYear() - 1 : ADV_NOW.getFullYear();
+const ADV_DOORS_KEY = 'playground-world-advent-' + ADV_YEAR, ADV_ITEMS_KEY = 'playground-world-advent-items';
+let advDoors = [], advItems = [];
+try { advDoors = JSON.parse(localStorage.getItem(ADV_DOORS_KEY) || '[]') || []; advItems = JSON.parse(localStorage.getItem(ADV_ITEMS_KEY) || '[]') || []; } catch (e) {}
+const advToday = () => { const d = new Date(); return d.getMonth() === 11 ? d.getDate() : 0; };
+const advCanOpen = n => { const d = new Date(); return d.getMonth() === 11 ? d.getDate() >= n : d.getMonth() === 0; };
+const ADV_COLS = ['#e8504a', '#2f8a43', '#3fa9f5', '#d9a020', '#9b5fd6', '#e86f95'];
+BUILD.adventwall = doors => svg('0 0 520 300', `
+  <rect x="4" y="4" width="512" height="292" rx="16" fill="#fff8e1" ${S(5)}/>
+  <rect x="140" y="12" width="240" height="40" rx="10" fill="#e8504a" ${S(3)}/><text x="260" y="40" font-size="22" fill="#fff" ${TXT}>Advent calendar</text>
+  ${Array.from({ length: 24 }, (_, i) => { const n = i + 1, c = i % 8, r = Math.floor(i / 8), x = 22 + c * 60, y = 64 + r * 74, open = doors.includes(n);
+    return `<rect x="${x}" y="${y}" width="52" height="64" rx="8" fill="${open ? '#fff' : ADV_COLS[i % 6]}" ${S(3)}/>` + (open
+      ? `<path d="M${x + 26} ${y + 20} l5 10 11 1 -8 7 2 11 -10 -5 -10 5 2 -11 -8 -7 11 -1Z" fill="#ffd23f" ${S(2)}/>`
+      : `<text x="${x + 26}" y="${y + 42}" font-size="22" fill="#fff" stroke="${OL}" stroke-width="1" ${TXT}>${n}</text>`); }).join('')}
+  <text x="260" y="290" font-size="13" fill="#8a5a3c" ${TXT}>Tap to open today’s door</text>`);
+const advSpot = spots.find(sp => sp.id === 'sn-advent');
+const drawAdvWall = () => { advSpot.el.querySelector('.art').innerHTML = BUILD.adventwall(advDoors); };
+drawAdvWall();
+items.forEach(it => { if (it.advent) { it.locked = !advItems.includes(it.advent); it.el.classList.toggle('locked', it.locked); } });
+autoSkate();
+autoSwim();
+const AV = { wrap: $('advent'), grid: $('advgrid'), day: $('advday') };
+function advLayout() {
+  if (!AV.wrap.classList.contains('on')) return;
+  const r = AV.grid.getBoundingClientRect(), land = r.width >= r.height;
+  const cols = land ? 8 : 4, rows = land ? 3 : 6, gap = 10;
+  const cw = Math.floor(Math.min((r.width - 32 - gap * (cols - 1)) / cols, (r.height - 30 - gap * (rows - 1)) / rows / 1.1));
+  AV.grid.style.gridTemplateColumns = `repeat(${cols}, ${cw}px)`;
+  AV.grid.style.gridTemplateRows = `repeat(${rows}, ${Math.floor(cw * 1.1)}px)`;
+}
+function advRender() {
+  const today = advToday();
+  AV.day.textContent = today ? `Today: ${today} Dec` : new Date().getMonth() === 0 ? 'Catch up!' : 'Opens in December';
+  AV.grid.innerHTML = '';
+  ADVENT.forEach(([name], i) => {
+    const n = i + 1, open = advDoors.includes(n), it = byId['adv-' + n];
+    const b = document.createElement('button');
+    b.className = 'adv-door' + (open ? ' open' : '') + (!open && n === today ? ' today' : '');
+    b.style.background = ADV_COLS[i % 6];
+    b.setAttribute('aria-label', open ? `Day ${n}: ${name}` : `Door ${n}`);
+    b.innerHTML = open ? `<span class="tag">${n}</span>${it ? it.art : ''}` : `<span class="n">${n}</span>`;
+    b.onclick = () => advOpen(n, b);
+    AV.grid.appendChild(b);
+  });
+  advLayout();
+}
+function advOpen(n, b) {
+  const [name] = ADVENT[n - 1], it = byId['adv-' + n];
+  if (advDoors.includes(n)) { toast(`Day ${n}: ${name}`); return; }
+  if (!advCanOpen(n)) {
+    b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+    tone(200, 0, .12, 'sine', .1);
+    toast(new Date().getMonth() === 11 ? `Wait until ${n} December!` : 'Come back in December!');
+    return;
+  }
+  advDoors.push(n);
+  if (!advItems.includes(n)) advItems.push(n);
+  try { localStorage.setItem(ADV_DOORS_KEY, JSON.stringify(advDoors)); localStorage.setItem(ADV_ITEMS_KEY, JSON.stringify(advItems)); } catch (e) {}
+  if (it && it.locked) {
+    it.locked = false; it.el.classList.remove('locked');
+    it.el.classList.remove('land'); void it.el.offsetWidth; it.el.classList.add('land');
+    depth(); save();
+  }
+  drawAdvWall();
+  advRender();
+  const nb = AV.grid.children[n - 1]; nb.classList.add('pop');
+  jingleBells();
+  toast(`Day ${n}: ${name}! It’s in the Advent cabin`);
+}
+function openAdvent() {
+  if (document.body.classList.contains('gaming')) return;
+  AV.wrap.classList.add('on'); document.body.classList.add('gaming');
+  advRender();
+}
+function closeAdvent() { AV.wrap.classList.remove('on'); document.body.classList.remove('gaming'); }
+$('advclose').onclick = closeAdvent;
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && AV.wrap.classList.contains('on')) closeAdvent(); });
+window.addEventListener('resize', advLayout);
+
 setScene('town');
+if (advToday() && advToday() <= 24 && !advDoors.includes(advToday())) setTimeout(() => toast(`Door ${advToday()} of the advent calendar is ready · fly to the Snowy Mountains`), 6000);
+if (SEASON) setTimeout(() => toast(SEASON.hello), 2900);
 })();
 </script>
 </body>
