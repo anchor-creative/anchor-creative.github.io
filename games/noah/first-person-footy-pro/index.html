@@ -2561,7 +2561,11 @@ try{const j=JSON.parse(localStorage.getItem(CKEY)||'null');
   else{const o=JSON.parse(localStorage.getItem('fpf-career-v1')||'null');if(o){SLOTS[0]=o;localStorage.setItem(CKEY,JSON.stringify(SLOTS))}}}catch(e){}
 // every change is written straight away, into this career's own slot only
 function saveCar(){if(CUR>=0)SLOTS[CUR]=CAR;try{localStorage.setItem(CKEY,JSON.stringify(SLOTS))}catch(e){}}
-function useSlot(i){CUR=i;CAR=SLOTS[i]||null}
+function useSlot(i){CUR=i;CAR=SLOTS[i]||null;
+  // careers saved before Europe existed join their competition this season
+  if(CAR&&CAR.eu===undefined&&CAR.fix&&typeof euStart==='function'){try{const lg=LG(CAR.league),rank=lg.teams.filter(n=>!ENG.includes(CAR.league)||(CAR.divs[CAR.league]||[]).includes(n)).sort((a,b)=>TEAMS[b].s-TEAMS[a].s).indexOf(CAR.team)+1;
+    const q=euQualify(CAR.league,rank);CAR.eu=q?euStart(q):null;if(CAR.eu){const N=COMPS[q].mds,start=Math.min(N,Math.floor(CAR.md/38*N*0.0));CAR.eu.md=start}
+    if(CAR.mode==='manager'){if(CAR.day==null){const nm=nextMatch();CAR.day=nm?nm.day:0}if(CAR.hlLeft==null)CAR.hlLeft=5}saveCar()}catch(e){console.error(e)}}}
 const SKINS=[0xf1c9a5,0xe0ac69,0xc68642,0x8d5524,0x5c3a21,0xffdbac];
 const HAIRS=[0x1b1b1b,0x5a3a1a,0xa0522d,0xe6c76a,0xd94f1e,0x9ca3af,-1];
 const BOOTS=[0x111111,0xffffff,0xf97316,0x22d3ee,0xfacc15,0xec4899];
