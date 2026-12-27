@@ -3106,7 +3106,7 @@ function mgrHub(){
     ${f?`<p class="fx"><b>${esc(home?C.team:opp)}</b> v <b>${esc(home?opp:C.team)}</b><br><small>${home?'Home':'Away'} · their team ${TEAMS[opp].s} v yours ${st}</small></p>`:'<p class="fx">Season finished</p>'}
     ${nm&&wait?`<button class="go" data-act="adv">${CS.advT?'⏸ Stop':'▶ Advance'} <small style="font-size:.7em">(1 day every second)</small></button>`:`<div class="playrow3"><button class="go" data-act="mplay">Watch</button><button class="go car" data-act="mhl"${C.hlLeft>0?'':' disabled'}>Highlights (${C.hlLeft})</button><button class="go car" data-act="msim">Quick result</button></div><p class="mini">Highlights: you play 7 big chances yourself, including free kicks and penalties. ${C.hlLeft} left this season.</p>`}
     <div class="row2" style="margin-top:10px"><button class="ghost" data-act="mxi">Line-up &amp; formation</button><button class="ghost" data-act="msquad">Squad &amp; development</button><button class="ghost" data-act="mstad">🏟️ Stadium</button><button class="ghost" data-act="mstats">📊 Stats</button><button class="ghost" data-act="mmarket" style="grid-column:1/-1">Transfer market · ${money(C.budget)}</button></div></div>
-  ${euBox()}
+  ${bidsBox()}${euBox()}
   <div class="box"><h3>Upcoming fixtures</h3>${next.length?next.map(x=>{const h=hl(x.o);return `<p class="mini fxl"><span>${fmtDay(x.day)}</span><b>${x.eu?COMPS[C.eu.c].ico+' ':''}${esc(x.o)}</b><span>${x.home?'Home':'Away'}</span><span class="lvl" style="background:${h[1]};color:#111">${h[0]}</span></p>`}).join(''):'<p class="mini">No more fixtures this season.</p>'}</div>
   <div class="box"><h3>${esc(L.name)} table</h3><div class="tbl">${tab.map(([nm,r],i)=>{const zone=zoneOf(C.league,i,n);
       return `<div class="${nm===C.team?'me ':''}${zone}"><span>${i+1}</span><b>${esc(TEAMS[nm].a)}</b><small>${esc(nm)}</small><span>${r.p}</span><span>${r.gf-r.ga>0?'+':''}${r.gf-r.ga}</span><b>${r.pts}</b></div>`}).join('')}</div></div>
@@ -3120,7 +3120,7 @@ function mgrXI(){const C=CAR;fixXI();const slots=FORMS[C.form].slots;
      const v=MS.xiSel!=null?posOvr(p,slots[MS.xiSel]):p.ovr;return `<button class="prow" data-act="xb" data-v="${esc(p.id)}"><b class="po">${C.bench.includes(p.id)?'SUB':'RES'}</b><span class="nm2">${esc(p.name)}<small>${p.pos} · ${p.age} yrs</small></span><b class="rv" style="color:${ovrCol(v)}">${v}</b>${C.bench.includes(p.id)?`<span class="pt" data-act="bench" data-v="${esc(p.id)}">bench ✓</span>`:`<span class="pt" data-act="bench" data-v="${esc(p.id)}">+ bench</span>`}</button>`}).join('')}</div>
   <button class="ghost wide" data-act="hub">Done</button>`}
 function mgrSquad(){const C=CAR;return `<h1>Squad</h1><p class="sub">Tap a player to see their stats, pick a development path, teach them a new position or sell them.</p>
-  <div class="box">${C.squad.slice().sort((a,b)=>MPOS.indexOf(a.pos)-MPOS.indexOf(b.pos)||b.ovr-a.ovr).map(p=>pRow(p,(p.loan?'on loan from '+p.loan.from+' · ':'')+(PATHS[p.path||'bal'].n)+(p.train?' · learning '+p.train.pos:''),'pl')).join('')}</div>
+  <div class="box">${C.squad.slice().sort((a,b)=>MPOS.indexOf(a.pos)-MPOS.indexOf(b.pos)||b.ovr-a.ovr).map(p=>pRow(p,(p.loan?'on loan from '+p.loan.from+' · ':'')+((C.block||[]).includes(p.id)?'🔒 · ':p.tl?'📋 listed · ':p.ll?'🔁 loan listed · ':'')+(PATHS[p.path||'bal'].n)+(p.train?' · learning '+p.train.pos:''),'pl')).join('')}</div>
   <button class="ghost wide" data-act="hub">Back</button>`}
 function mgrPlayer(){const C=CAR,p=byId(MS.sel);if(!p){MS.sel=null;return mgrSquad()}
   const off=MS.offers;return `<h1>${esc(p.name)}</h1><p class="sub">${p.pos}${p.alt.length?' (also '+p.alt.join(', ')+')':''} · ${p.age} years old · value ${money(plValue(p))}</p>
@@ -3130,7 +3130,7 @@ function mgrPlayer(){const C=CAR,p=byId(MS.sel);if(!p){MS.sel=null;return mgrSqu
   <div class="box"><h3>Development path</h3><p class="mini">Young players grow towards their potential. The path decides which ratings grow fastest.</p>
    <div class="xgrid">${Object.entries(PATHS).filter(([k])=>k!=='keep'||p.pos==='GK').map(([k,d])=>`<button class="ghost${(p.path||'bal')===k?' sel':''}" data-act="path" data-v="${k}"><b>${d.n}</b><small style="display:block;opacity:.75">${d.d}</small></button>`).join('')}</div></div>
   <div class="box"><h3>Learn a new position</h3>${p.train?`<p class="mini">Learning ${p.train.pos}: ${Math.min(10,Math.round(p.train.prog))} of 10 matchdays <button class="ghost" data-act="untrain">Stop</button></p>`:`<p class="mini">Takes about 10 matchdays (quicker for a similar position).</p><div class="seg2">${MPOS.filter(x=>!knows(p,x)&&(x!=='GK')===(p.pos!=='GK')).map(x=>`<button class="ghost" data-act="train" data-v="${x}">${x} <small>${posOvr(p,x)}</small></button>`).join('')}</div>`}</div>
-  ${p.loan?`<div class="box"><h3>On loan</h3><p class="mini">On loan from ${esc(p.loan.from)} until ${loanEnd(p.loan.until)}. Then he goes back, so you can’t sell him.</p></div>`:`<div class="box"><h3>Sell</h3>${off?(off.length?off.map((o,i)=>`<button class="prow" data-act="sell" data-v="${i}"><b class="po">BID</b><span class="nm2">${esc(o.club)}<small>${esc(LG(o.lg).name)}</small></span><b class="rv">${money(o.fee)}</b><span class="pt">Accept</span></button>`).join(''):'<p class="mini">No club wants him right now.</p>'):`<button class="ghost wide" data-act="offers">Ask for offers</button>`}${C.squad.length<=16?'<p class="mini">You need at least 16 players, so you can’t sell right now.</p>':''}</div>`}
+  ${statusBox(p)}${p.loan?`<div class="box"><h3>On loan</h3><p class="mini">On loan from ${esc(p.loan.from)} until ${loanEnd(p.loan.until)}. Then he goes back, so you can’t sell him.</p></div>`:`<div class="box"><h3>Sell</h3>${off?(off.length?off.map((o,i)=>`<button class="prow" data-act="sell" data-v="${i}"><b class="po">BID</b><span class="nm2">${esc(o.club)}<small>${esc(LG(o.lg).name)}</small></span><b class="rv">${money(o.fee)}</b><span class="pt">Accept</span></button>`).join(''):'<p class="mini">No club wants him right now.</p>'):`<button class="ghost wide" data-act="offers">Ask for offers</button>`}${C.squad.length<=16?'<p class="mini">You need at least 16 players, so you can’t sell right now.</p>':''}</div>`}
   <button class="ghost wide" data-act="msquad">Back to squad</button>`}
 function mgrMarket(){const C=CAR,m=MS.mk;
   return `<h1>Transfer market</h1><p class="sub">${money(C.budget)} to spend · ${C.squad.length} players in your squad (max 32)</p>
@@ -3189,7 +3189,7 @@ function mgrAfterStart(){
   mine.forEach((p,i)=>{p.sq=cm.on[i]});
   const os=bestXI(squadOf(cm.opp),CAR.form),osq=squadOf(cm.opp);theirs.forEach((p,i)=>{const q=osq.find(x=>x.id===os.xi[i]);p.sqName=q?q.name:''});
   G.mate=cm.mate;G.diff=cm.diff;
-  if(cm.hl){CAR.hlLeft=Math.max(0,(CAR.hlLeft??5)-1);saveCar();hlInit();return}
+  if(cm.hl){CAR.hlLeft=Math.max(0,(CAR.hlLeft??5)-1);cm.takers=hlTakers();saveCar();hlInit();return}
   G.sixAt=null;G.mspeed=3;
   $('touch').classList.add('hide');$('mgrBar').classList.add('on');mgrBar();
   setTimeout(()=>{if(G.mgr)toast('You’re the manager: watch your team!',2)},900);
@@ -3220,8 +3220,8 @@ function mgrFullTime(){
 function finishMgrMatchday(f,hs,as,played,sc,msg,nm){const C=CAR;
   const motm=mgrTrack(f,hs,as,played,sc);
   C.apps++;
-  const dev=developSquad(played),lb=loansBack(false);
-  C.lastR={txt:`${nm&&nm.kind==='eu'?COMPS[C.eu.c].a+': ':''}${f.h} ${hs}-${as} ${f.a}`,sc:sc.filter(s=>s.mine).map(s=>s.n+' '+s.m+"'"+(s.a?' ('+s.a+')':'')).join(', '),dev,msg,motm,loan:lb.join(' · ')};
+  const dev=developSquad(played),lb=loansBack(false),nb=newBids();
+  C.lastR={txt:`${nm&&nm.kind==='eu'?COMPS[C.eu.c].a+': ':''}${f.h} ${hs}-${as} ${f.a}`,sc:sc.filter(s=>s.mine).map(s=>s.n+' '+s.m+"'"+(s.a?' ('+s.a+')':'')).join(', '),dev,msg,motm,loan:lb.concat(nb).join(' · ')};
   saveCar();
   $('hud').classList.add('hide');$('over').classList.add('hide');
   CS.step='hub';if(!nextMatch()){CS.seasonOut=mgrSeasonEnd();CS.step='season'}
@@ -3235,11 +3235,11 @@ function mgrQuick(){const C=CAR,nm=nextMatch();if(!nm)return;const f=nm.f;fixXI(
   finishMgrMatchday(f,hs,as,new Set(C.xi),sc,msg,nm)}
 function mgrSeasonEnd(){const old=CAR.league,oldTeamSeason=CAR.season;
   CAR.ss=CAR.ss||[];CAR.ss.push({s:CAR.season,lg:LG(CAR.league).name,rows:CAR.squad.filter(p=>p.ap).map(p=>[p.name,p.pos,p.ap||0,p.g||0,p.as||0,p.cs||0,p.motm||0])});if(CAR.ss.length>40)CAR.ss.shift();
-  const out=seasonEnd(),lb=loansBack(true);
+  const out=seasonEnd(),lb=loansBack(true),lo=loanedBack();CAR.bids=[];
   for(const p of CAR.squad){p.age++;p.g=0;p.ap=0;p.as=0;p.cs=0;p.motm=0;if(p.age>=33&&p.ovr<CAR.squad.reduce((s,q)=>s+q.ovr,0)/CAR.squad.length-6&&Math.random()<0.4)p.retire=1}
   const ret=CAR.squad.filter(p=>p.retire).map(p=>p.name);CAR.squad=CAR.squad.filter(p=>!p.retire);
   const parts=seasonBonus(out,old),base=BUDGET[CAR.league]||20,bonus=Math.round(parts.reduce((t,x)=>t+x[0],0)*10)/10;CAR.budget=Math.round((base+bonus)*10)/10;CAR.log[CAR.log.length-1].bonus=bonus;
-  out.money=`New transfer budget: ${money(CAR.budget)} = ${money(base)}${parts.map(x=>` + ${money(x[0])} for ${x[1]}`).join('')}`;if(ret.length)out.money+=` · Retired: ${ret.join(', ')}`;if(lb.length)out.money+=` · Loans over: ${lb.join(', ')}`;
+  out.money=`New transfer budget: ${money(CAR.budget)} = ${money(base)}${parts.map(x=>` + ${money(x[0])} for ${x[1]}`).join('')}`;if(ret.length)out.money+=` · Retired: ${ret.join(', ')}`;if(lb.length)out.money+=` · Loans over: ${lb.join(', ')}`;if(lo.length)out.money+=` · ${lo.join(', ')}`;
   fixXI();saveCar();return out}
 /* ---------- stadiums: from a muddy park pitch to a 60,000-seat super stadium ---------- */
 const STLV=[{n:'Park pitch',d:'Muddy pitch with a rail round it',cap:1000,pitch:'mud',cost:0},
@@ -3394,6 +3394,67 @@ function loanIn(){const N=MS.neg,p=N.p,C=CAR,L=loanOK(p);if(!L){N.msg=p.club+' w
 // loan players go back when their time is up (or at the end of the season)
 function loansBack(all){const C=CAR,back=C.squad.filter(p=>p.loan&&(all||C.md>=p.loan.until||p.loan.s!==C.season));if(!back.length)return[];
   for(const p of back)if(C.onLoan)delete C.onLoan[p.id];C.squad=C.squad.filter(p=>!back.includes(p));fixXI();return back.map(p=>p.name+' went back to '+p.loan.from)}
+
+/* ---------- highlights: pick who takes free kicks, penalties and the open-play chances ---------- */
+function hlTakers(){const C=CAR;fixXI();const xi=C.xi.map(byId).filter(p=>p&&p.pos!=='GK'),ok=id=>xi.some(p=>p.id===id);
+  const T=C.hlt=Object.assign({},C.hlt||{});const by=f=>xi.slice().sort((a,b)=>f(b)-f(a))[0];
+  if(!ok(T.fk))T.fk=by(p=>p.a.sho+p.a.pas*0.5).id;if(!ok(T.pen))T.pen=by(p=>p.a.sho).id;
+  if(!ok(T.op))T.op=(xi.find(p=>p.pos==='ST')?by(p=>(p.pos==='ST'?100:0)+p.ovr):by(p=>p.a.sho+p.a.pac)).id;return T}
+function mgrHlPick(){const C=CAR,T=hlTakers(),xi=C.xi.map(byId).filter(p=>p&&p.pos!=='GK');
+  const box=(k,lab,why,st)=>`<div class="box"><h3>${lab}</h3><p class="mini">${why}</p>${xi.slice().sort((a,b)=>st(b)-st(a)).map(p=>`<button class="prow${T[k]===p.id?' on':''}" data-act="hlt" data-k="${k}" data-v="${esc(p.id)}"><b class="po">${p.pos}</b><span class="nm2">${esc(p.name)}<small>${T[k]===p.id?'✅ picked':''}</small></span><b class="rv" style="color:${ovrCol(st(p))}">${Math.round(st(p))}</b><span class="pt">${k==='op'?'OVR':'SHO'}</span></button>`).join('')}</div>`;
+  return `<h1>Highlights</h1><p class="sub">Pick who you play as. You get 7 big chances. ${C.hlLeft} highlights left this season.</p>
+  <button class="go" data-act="mhlgo">▶ Play the highlights</button>
+  ${box('fk','🎯 Free kicks','Who steps up for free kicks.',p=>p.a.sho)}${box('pen','⚽ Penalties','Who takes the penalties.',p=>p.a.sho)}${box('op','🏃 Open play','Who you are for attacks, counters and crosses.',p=>p.ovr)}
+  <button class="go" data-act="mhlgo">▶ Play the highlights</button><button class="ghost wide" data-act="hub">Back</button>`}
+// put the picked player into the player you control
+function hlTaker(kind){const cm=G.cm;if(!cm||!cm.mgr||!cm.takers||!human)return'';
+  const id=kind==='fk'?cm.takers.fk:kind==='pen'?cm.takers.pen:cm.takers.op;
+  const other=players.find(p=>p.team===0&&p.sq===id);if(other&&other!==human){const t=other.sq;other.sq=human.sq;human.sq=t}
+  const p=byId(human.sq);return p?p.name:''}
+/* ---------- transfer list, loan list, bids, blocked players ---------- */
+const MAXBLOCK=2;
+const rfee=f=>f>=1?Math.round(f*2)/2:Math.max(0.01,Math.round(f*100)/100);
+function bidClub(p,lo,hi,needSmaller){const C=CAR,me=TEAMS[C.team].s,L=[...curClubs()].filter(c=>c!==C.team&&TEAMS[c]&&TEAMS[c].s>=lo&&TEAMS[c].s<=hi&&(!needSmaller||TEAMS[c].s<=me));
+  return L.length?L[(Math.random()*L.length)|0]:null}
+function lgOfClub(c){return (ENG.find(id=>(CAR.divs[id]||[]).includes(c)))||(LEAGUES.find(l=>l.teams.includes(c))||LEAGUES[0]).id}
+// after each match: new bids come in, old ones run out
+function newBids(){const C=CAR;C.bids=(C.bids||[]).filter(b=>C.day<=b.exp&&byId(b.id));const has=id=>C.bids.some(b=>b.id===id),out=[];
+  const add=(p,club,fee,kind)=>{const b={id:p.id,club,fee:rfee(fee),kind,lg:lgOfClub(club),exp:C.day+10};C.bids.push(b);out.push(`📨 ${club} ${kind==='loan'?'want '+p.name+' on loan':'bid '+money(b.fee)+' for '+p.name}`)};
+  const blocked=new Set(C.block||[]);
+  for(const p of C.squad){if(p.loan||blocked.has(p.id)||has(p.id))continue;
+    if(p.tl&&Math.random()<0.4){const c=bidClub(p,p.ovr-5,p.ovr+8);if(c)add(p,c,plValue(p)*rnd(0.7,1.05),'buy')}
+    else if(p.ll&&Math.random()<0.4){const c=bidClub(p,p.ovr-14,p.ovr+2,true);if(c)add(p,c,0,'loan')}}
+  // now and then a club tries its luck for a player who isn't for sale
+  if(Math.random()<0.07){const L=C.squad.filter(p=>!p.loan&&!p.tl&&!blocked.has(p.id)&&!has(p.id));if(L.length){const w=L.map(p=>Math.pow(1.12,p.ovr-40)),tot=w.reduce((a,b)=>a+b,0);let r=Math.random()*tot,i=0;while(i<L.length-1&&r>w[i]){r-=w[i];i++}
+    const p=L[i],c=bidClub(p,p.ovr-2,p.ovr+16);if(c)add(p,c,plValue(p)*rnd(1.15,1.6),'buy')}}
+  return out}
+function takeBid(i){const C=CAR,b=(C.bids||[])[i],q=b&&byId(b.id);if(!q)return;if(C.squad.length<=16){toastC('You need at least 16 players');return}
+  C.bids=C.bids.filter(x=>x.id!==q.id);C.squad=C.squad.filter(x=>x!==q);
+  if(b.kind==='loan'){q.tl=q.ll=false;(C.out=C.out||[]).push({p:q,club:b.club,s:C.season});toastC(q.name+' goes on loan to '+b.club+' until the end of the season')}
+  else{C.budget=Math.round((C.budget+b.fee)*100)/100;q.tl=q.ll=false;C.extra[b.club]=(C.extra[b.club]||[]).concat(Object.assign(JSON.parse(JSON.stringify(q)),{club:b.club}));toastC(q.name+' sold to '+b.club+' for '+money(b.fee))}
+  fixXI();saveCar()}
+// your players out on loan come back at the end of the season, a bit better if they're young
+function loanedBack(){const C=CAR,out=C.out||[];if(!out.length)return[];C.out=[];
+  for(const o of out){const p=o.p;grow(p,Math.max(0,p.pot-p.ovr)*(p.age<21?0.35:p.age<25?0.25:0.08),null);C.squad.push(p)}
+  return out.map(o=>o.p.name+' is back from '+o.club)}
+function bidsBox(){const C=CAR,B=C.bids||[];const out=C.out||[];if(!B.length&&!out.length)return'';
+  return `<div class="box"><h3>📨 Offers${B.length?' ('+B.length+')':''}</h3>${B.map((b,i)=>{const p=byId(b.id);return `<div class="bidrow"><span><b>${esc(b.club)}</b> ${b.kind==='loan'?'want to take':'bid <b>'+money(b.fee)+'</b> for'} <b>${esc(p.name)}</b>${b.kind==='loan'?' on loan until the end of the season':''}<small>${esc(LG(b.lg).name)} · ${p.pos} ${p.ovr} · worth ${money(plValue(p))}${p.tl?' · transfer listed':p.ll?' · loan listed':''}</small></span><button class="go2" data-act="bidok" data-v="${i}">Accept</button><button class="del" data-act="bidno" data-v="${i}">✕</button></div>`}).join('')}
+  ${out.length?`<p class="mini">Out on loan: ${out.map(o=>esc(o.p.name)+' ('+esc(o.club)+')').join(', ')}. They come back at the end of the season.</p>`:''}</div>`}
+function statusBox(p){const C=CAR,bl=(C.block||[]).includes(p.id);if(p.loan)return'';
+  return `<div class="box"><h3>Transfer status</h3><p class="mini">${bl?'🔒 Not for sale: clubs won’t bid for him.':p.tl?'📋 Transfer listed: clubs will make offers.':p.ll?'🔁 Loan listed: clubs will ask to take him for the rest of the season.':'Not listed. Clubs may still bid now and then.'} Offers show on the main screen.</p>
+  <div class="seg2"><button class="ghost${p.tl?' sel':''}" data-act="tl" data-v="tl"${bl?' disabled':''}>📋 Transfer list</button><button class="ghost${p.ll?' sel':''}" data-act="tl" data-v="ll"${bl?' disabled':''}>🔁 Loan list</button><button class="ghost${bl?' sel':''}" data-act="tl" data-v="bl">🔒 Block bids (${(C.block||[]).length}/${MAXBLOCK})</button></div></div>`}
+function setStatus(v){const C=CAR,p=byId(MS.sel);if(!p)return;C.block=(C.block||[]).filter(id=>byId(id));
+  if(v==='bl'){if(C.block.includes(p.id))C.block=C.block.filter(id=>id!==p.id);else{if(C.block.length>=MAXBLOCK){toastC('You can only block '+MAXBLOCK+' players. Unblock one first.');return}C.block.push(p.id);p.tl=p.ll=false;C.bids=(C.bids||[]).filter(b=>b.id!==p.id)}}
+  else if(v==='tl'){p.tl=!p.tl;if(p.tl)p.ll=false}else if(v==='ll'){p.ll=!p.ll;if(p.ll)p.tl=false}
+  if(!p.tl&&!p.ll&&v!=='bl')C.bids=(C.bids||[]).filter(b=>!(b.id===p.id&&b.kind==='loan'&&v==='ll'));
+  saveCar()}
+document.head.insertAdjacentHTML('beforeend',`<style>.bidrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}.bidrow small{display:block;opacity:.7;font-size:12px;margin-top:2px}</style>`);
+$('carIn').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
+  if(a==='hlt'){CAR.hlt=Object.assign(hlTakers(),{[b.dataset.k]:v});saveCar();CS.keepScroll=true;renderCareer()}
+  else if(a==='mhlgo'){if(CAR.hlLeft>0&&nextMatch()){stopAdv();startMgrMatch(true)}}
+  else if(a==='bidok'){takeBid(+v);CS.keepScroll=true;renderCareer()}
+  else if(a==='bidno'){CAR.bids.splice(+v,1);saveCar();CS.keepScroll=true;renderCareer()}
+  else if(a==='tl'){setStatus(v);CS.keepScroll=true;renderCareer()}});
 /* ---------- European competitions (Champions League, Europa League, Conference League) ---------- */
 const COMPS={
   cl:{n:'Champions League',a:'UCL',col:'#1e40af',mds:8,dow:3,join:18.6,win:2.1,draw:0.7,ko:{r16:11,qf:12.5,sf:15,f:18.5,w:25},ico:'⭐'},
@@ -3537,8 +3598,8 @@ function hlNext(first){
     showHl('Full time',`${G.lab[0]} ${G.score[0]}-${G.score[1]} ${G.lab[1]}`,goals.length?goals.map(m=>G.lab[1]+' scored '+m+"'").join(' · '):'');
     G.state='hlwait';G.hlTimer=setTimeout(()=>{$('hlCard').classList.remove('on');G.hl=null;fullTime()},1900);return}
   const kind=H.kinds[H.i],min=H.mins[H.i];G.clock=min/90*G.match;
-  hlSetup(kind);toast('',0.01);
-  showHl(`Highlight ${H.i+1} of 7 · ${min}'`,HL_KINDS[kind],(goals.length?goals.map(m=>G.lab[1]+' scored '+m+"'").join(' · ')+' · ':'')+`${G.lab[0]} ${G.score[0]}-${G.score[1]} ${G.lab[1]}`);
+  hlSetup(kind);toast('',0.01);const who=hlTaker(kind);
+  showHl(`Highlight ${H.i+1} of 7 · ${min}'`,HL_KINDS[kind]+(who?' · you’re '+who:''),(goals.length?goals.map(m=>G.lab[1]+' scored '+m+"'").join(' · ')+' · ':'')+`${G.lab[0]} ${G.score[0]}-${G.score[1]} ${G.lab[1]}`);
   G.state='hlwait';clearTimeout(G.hlTimer);
   G.hlTimer=setTimeout(()=>{if(!G.hl)return;$('hlCard').classList.remove('on');G.state='play';H.live=true;H.t=0;H.lossT=0;
     if(kind==='fk'||kind==='pen'){const by=players.find(q=>q.team===1&&!q.gk)||keepers[1];G.foul={team:0,spot:H.spot,pen:kind==='pen',card:null,by,victim:human,t:0};setPiece();G.spT=1e9}},first?2200:1700);
@@ -3613,6 +3674,7 @@ function renderCareer(){
   }else if(CS.step==='mpl'){h=mgrPlayer();
   }else if(CS.step==='mmarket'){h=mgrMarket();
   }else if(CS.step==='mneg'){h=mgrNeg();
+  }else if(CS.step==='mhlpick'){h=mgrHlPick();
   }else if(CS.step==='mstad'){h=mgrStad();
   }else if(CS.step==='mstats'){h=mgrStats();
   }else if(CS.step==='pstats'){h=pStats();
@@ -3684,7 +3746,7 @@ $('carIn').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
   else if(a==='toMcreate'){CS.step='mcreate';renderCareer()}
   else if(a==='adv'){if(CS.advT)stopAdv();else{CS.advT=setInterval(advTick,1000)}CS.keepScroll=true;renderCareer()}
   else if(a==='eu'){if(CAR.eu){stopAdv();CS.step='eu';renderCareer()}}
-  else if(a==='mhl'){if(!nextMatch()){CS.seasonOut=mgrSeasonEnd();CS.step='season';renderCareer();return}if(CAR.hlLeft>0){stopAdv();startMgrMatch(true)}}
+  else if(a==='mhl'){if(!nextMatch()){CS.seasonOut=mgrSeasonEnd();CS.step='season';renderCareer();return}if(CAR.hlLeft>0){stopAdv();CS.step='mhlpick';renderCareer()}}
   else if(a==='msim'){if(!nextMatch()){CS.seasonOut=mgrSeasonEnd();CS.step='season';renderCareer();return}mgrQuick()}
   else if(a==='mxi'){MS.xiSel=null;CS.step='mxi';renderCareer()}
   else if(a==='form'){CAR.form=v;const b=bestXI(CAR.squad,v);CAR.xi=b.xi;CAR.bench=b.bench;saveCar();CS.keepScroll=true;renderCareer()}
