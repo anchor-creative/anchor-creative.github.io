@@ -260,6 +260,7 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:none}
 .negmsg{font-weight:700;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.08)}.fxl{display:grid;grid-template-columns:86px 1fr 52px auto;gap:8px;align-items:center}
 .mgava{display:flex;align-items:center;justify-content:center;width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.08)}.mgava .lvl{font-size:20px;padding:6px 12px}
 .brotag{display:inline-block;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;margin-left:6px;background:#38bdf8;color:#082f49;vertical-align:2px}#broList .prow{width:100%}
+.fsel{width:100%;font:800 18px Rubik,sans-serif;padding:12px;border-radius:12px;border:2px solid var(--y);background:#1f2937;color:#fff;min-height:52px}.fpic{display:block;width:100%;max-width:400px;margin:0 auto 12px}
 .slot .mode{display:inline-block;font-size:11px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;background:#334155;color:#fff;vertical-align:2px}.slot .mode.mg{background:#7c3aed}
 .modepick{display:grid;gap:12px;margin:0 0 14px}.modepick button{padding:18px;text-align:left}.modepick b{display:block;font-size:20px}.modepick small{opacity:.8}
 .tbl .mid{box-shadow:inset 3px 0 #ffd23f}.eubox{border:2px solid}.mytie{color:var(--y)}.calbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 10px;font-weight:800}.calbar small{opacity:.75;font-weight:600}
@@ -944,14 +945,16 @@ const AIP=p=>p.team===1?G.diff:(G.mate||TEAM_AI);
 
 const HOMES=[{gk:true,x:0,z:-HL+0.9},{x:0,z:-24},{x:-14,z:-8},{x:14,z:-8},{x:0,z:3,st:true}];
 const HOMES11=[{gk:true,x:0,z:-HL+0.9},{x:-19,z:-30},{x:-6.5,z:-32},{x:6.5,z:-32},{x:19,z:-30},{x:-20,z:-14},{x:-7,z:-16},{x:7,z:-16},{x:20,z:-14},{x:7,z:-5},{x:-3,z:3,st:true}];
-const PSLOT={LWB:1,LB:1,CB:2,RB:4,RWB:4,LM:5,LW:5,CDM:7,CM:6,RM:8,RW:8,CAM:9,ST:10};
+// where you play in the team's formation: your pick, or the best fit for your position
+function mySlot(){const C=CAR,F=FORMS[C.form||'442'].slots;if(C.slot>0&&C.slot<11)return C.slot;const p=C.pos||'ST';
+  for(const L of[[p],C.alt||[],NEARP[p]||[]])for(const q of L){const i=F.lastIndexOf(q);if(i>0)return i}return 10}
 function buildTeams(){
   for(const p of players)scene.remove(p.mesh.root);
   players=[];
   for(const team of[0,1]){
     const kit=G.career?(team===0?G.cm.kitA:G.cm.kitB):team===0?KITS[set.kit]:CPU_KIT,s=attackDir(team);
-    const me=G.career&&!(G.cm&&G.cm.mgr)&&CAR.pos?PSLOT[CAR.pos]:-1;
-    (G.career?(G.cm&&G.cm.mgr?G.cm.homes:HOMES11):HOMES).forEach((h,i)=>{const isMe=team===0&&(me>=0?i===me:!!h.st);
+    const pc=G.career&&!(G.cm&&G.cm.mgr),me=pc?mySlot():-1;
+    (G.career?(team===1?G.cm.oppHomes:pc?FORMS[CAR.form||'442'].homes:G.cm.homes):HOMES).forEach((h,i)=>{const isMe=team===0&&(me>=0?i===me:!!h.st);
       const p={team,gk:!!h.gk,st:!!h.st,human:isMe&&!G.mgr,x:0,z:0,vx:0,vz:0,face:0,home:{x:(G.career?-h.x:h.x)*s,z:h.z*s},stun:0,think:rnd(0,0.4),carry:0,hold:0,phase:Math.random()*TAU,immune:0,dive:0,diveX:0,diveY:0,mesh:null};
       p.mesh=makeMesh(p.gk?GK_KITS[team]:kit,p.human?(G.career?0:10):(G.career?[1,3,5,6,2,11,8,4,7,9,10][i]:[1,4,2,3,10][i]));
       players.push(p);if(p.gk)keepers[team]=p;if(isMe)human=p;
@@ -1265,7 +1268,7 @@ function aiField(p,dt){
     if(s*(tz-ball.z)>-2)tz=ball.z-s*4;
     if(Math.abs(tz-gz)<6)tz=gz+s*6;
   }else{
-    const def=Math.abs(p.home.z)>18;
+    const def=Math.abs(p.home.z)>18&&!(p.team===0&&G.mgr&&p.sq&&G.cm.att&&G.cm.att.includes(p.sq));
     if(def){tz=(ball.z+ownGoalZ(p.team))/2;tx=ball.x*0.3}
     else{tz=clamp(ball.z+s*rnd(9,10),-HL+4,HL-4);tx=p.home.x*1.15+(p.home.x===0?(p.x>0?6:-6):0)}
   }
@@ -1645,6 +1648,9 @@ function updateCards(){
   for(const t of[0,1])$(t?'cardsB':'cardsA').innerHTML=G.cards[t].map(c=>`<i class="cd ${c}"></i>`).join('');
 }
 function clearSetPiece(){if(G.wall&&!(G.wallT>0))G.wallT=2.5;G.setPiece=null;G.taker=null;if(G.mode!=='practice')for(const p of players)p.frozen=false}
+// your chosen man steps up when you watch as the manager; otherwise it's you
+function mgrTaker(k){if(!G.mgr||!G.cm)return human;const mine=players.filter(p=>p.team===0),q=onRoles(mine.map(p=>p.sq))[k];
+  return(q&&mine.find(p=>p.sq===q.id))||(players.includes(human)?human:mine.find(p=>!p.gk))}
 function setPiece(){
   const f=G.foul;G.foul=null;G.state='play';
   if(f.card==='red'||f.card==='second'){
@@ -1658,12 +1664,12 @@ function setPiece(){
   let taker,spot;
   if(f.pen){
     spot={x:0,z:gz-s*8.5};
-    taker=team===0?human:(players.find(q=>q.team===1&&q.st)||players.find(q=>q.team===1&&!q.gk));
+    taker=team===0?mgrTaker('pen'):(players.find(q=>q.team===1&&q.st)||players.find(q=>q.team===1&&!q.gk));
     for(const p of players){if(p===taker||p.gk)continue;
       if(s*(gz-p.z)<20){p.z=gz-s*rnd(20,24);p.x=clamp(p.x,-18,18)}p.frozen=true}
     const k=keepers[1-team];k.x=0;k.z=gz-s*0.9;k.stun=0;
   }else{
-    spot=f.spot;taker=team===0?human:f.victim;
+    spot=f.spot;taker=team===0?mgrTaker('fk'):f.victim;
     for(const p of players){if(p.team===team||p.gk)continue;const d=D2(p,spot);
       if(d<9.2){const a=d>0.1?Math.atan2(p.x-spot.x,p.z-spot.z):Math.atan2(0,-s);p.x=clamp(spot.x+Math.sin(a)*9.2,-HW+0.5,HW-0.5);p.z=clamp(spot.z+Math.cos(a)*9.2,-HL+0.5,HL-0.5)}
       p.frozen=true}
@@ -1676,7 +1682,7 @@ function setPiece(){
   for(const p of players)if(p!==taker&&!p.gk)p.frozen=true;
   G.setPiece=f.pen?'pen':'fk';G.taker=taker;G.spT=taker.human?1e9:8;G.spStart={x:taker.x,z:taker.z};
   placeBall();
-  if(team===0)toast(f.pen?'Penalty!':'Free kick! Shoot or pass',1.6);
+  if(team===0){const n=G.mgr&&taker.sq&&(byId(taker.sq)||{}).name;toast(n?(f.pen?'Penalty! ':'Free kick! ')+n+' steps up':f.pen?'Penalty!':'Free kick! Shoot or pass',1.6)}
   if(team===0&&f.pen&&taker.human)enterPen();
   if(team===0&&!f.pen){makeWall(spot);
     const lineZ=clamp(spot.z+12,HL-18,HL-7),dx=[-10,-3.5,3.5,10],ax=[-6.5,0,6.5];let di=0,ai=0;
@@ -3084,10 +3090,64 @@ const NEARP={GK:[],LWB:['LB','LM','RWB','LW'],RWB:['RB','RM','LWB','RW'],CB:['CD
 const PATHS={bal:{n:'Balanced',d:'Grows what their position needs',k:null},pace:{n:'Speedster',d:'Pace and dribbling',k:['pac','dri']},fin:{n:'Finisher',d:'Shooting and strength',k:['sho','phy']},
   play:{n:'Playmaker',d:'Passing and dribbling',k:['pas','dri']},drib:{n:'Dribbler',d:'Dribbling and pace',k:['dri','pac']},wall:{n:'Defender',d:'Defending and strength',k:['def','phy']},
   power:{n:'Powerhouse',d:'Strength and defending',k:['phy','def','sho']},keep:{n:'Goalkeeper',d:'Goalkeeping',k:['gk']}};
-const FORMS={'442':{n:'4-4-2',slots:['GK','LB','CB','CB','RB','LM','CM','CM','RM','ST','ST'],homes:HOMES11},
-  '433':{n:'4-3-3',slots:['GK','LB','CB','CB','RB','CDM','CM','CM','LW','RW','ST'],homes:[{gk:true,x:0,z:-HL+0.9},{x:-19,z:-30},{x:-6.5,z:-32},{x:6.5,z:-32},{x:19,z:-30},{x:0,z:-22},{x:-9,z:-13},{x:9,z:-13},{x:-18,z:-2},{x:18,z:-2},{x:0,z:3,st:true}]},
-  '352':{n:'3-5-2',slots:['GK','LWB','CB','CB','CB','RWB','CM','CDM','CM','ST','ST'],homes:[{gk:true,x:0,z:-HL+0.9},{x:-21,z:-17},{x:-11,z:-31},{x:0,z:-33},{x:11,z:-31},{x:21,z:-17},{x:-8,z:-14},{x:0,z:-21},{x:8,z:-14},{x:7,z:-4},{x:-3,z:3,st:true}]},
-  '4231':{n:'4-2-3-1',slots:['GK','LB','CB','CB','RB','CDM','CDM','LW','CAM','RW','ST'],homes:[{gk:true,x:0,z:-HL+0.9},{x:-19,z:-30},{x:-6.5,z:-32},{x:6.5,z:-32},{x:19,z:-30},{x:-6,z:-21},{x:6,z:-21},{x:-18,z:-6},{x:0,z:-8},{x:18,z:-6},{x:0,z:3,st:true}]}};
+const FORMS=(()=>{
+  // how far up the pitch each position stands, and how wide the wide ones are
+  const Z={CB:-32,LB:-30,RB:-30,LWB:-17,RWB:-17,CDM:-21,CM:-15,LM:-13,RM:-13,CAM:-8,LW:-3,RW:-3,ST:-1},X={LB:-19,RB:19,LWB:-21,RWB:21,LM:-20,RM:20,LW:-18,RW:18};
+  const SPR={1:[0],2:[-6.5,6.5],3:[-10.5,0,10.5],4:[-15,-5,5,15]};
+  const mk=t=>{const slots=['GK',...t.split(' ')],homes=[{gk:true,x:0,z:-HL+0.9}],n={},k={};
+    for(const s of slots)n[s]=(n[s]||0)+1;
+    for(const s of slots.slice(1)){k[s]=(k[s]||0)+1;homes.push({x:X[s]!==undefined?X[s]:SPR[n[s]][k[s]-1],z:Z[s]})}
+    if(n.LWB&&n.LM)slots.forEach((s,i)=>{if(s.endsWith('WB'))homes[i].z=-25;else if(s==='LM'||s==='RM'){homes[i].z=-11;homes[i].x*=0.85}});
+    const l=homes[10];l.st=true;l.z=3;if(slots[10]==='ST'&&n.ST===2){l.x=3;homes[9].x=-7}   // the last one takes kick-off
+    if(slots[10]==='ST'&&n.ST===3){l.x=0;homes[9].x=9;homes[8].x=-9}
+    return{slots,homes}};
+  const F={};const add=(k,n,t,d)=>{F[k]=Object.assign({n,d},mk(t))};
+  add('442','4-4-2','LB CB CB RB LM CM CM RM ST ST','The classic. Two banks of four');
+  add('433','4-3-3','LB CB CB RB CDM CM CM LW RW ST','Wingers high and wide');
+  add('433a','4-3-3 Attack','LB CB CB RB CM CM CAM LW RW ST','A playmaker behind the front three');
+  add('433d','4-3-3 Holding','LB CB CB RB CDM CDM CM LW RW ST','Two midfielders protect the back four');
+  add('4231','4-2-3-1','LB CB CB RB CDM CDM LW CAM RW ST','Two holders and a number 10');
+  add('41212','4-4-2 Diamond','LB CB CB RB CDM CM CM CAM ST ST','4-1-2-1-2: packed through the middle');
+  add('4141','4-1-4-1','LB CB CB RB CDM LM CM CM RM ST','One holder behind a line of four');
+  add('4411','4-4-1-1','LB CB CB RB LM CM CM RM CAM ST','A 4-4-2 with one striker dropping off');
+  add('4321','4-3-2-1','LB CB CB RB CM CM CM CAM CAM ST','The Christmas tree');
+  add('4312','4-3-1-2','LB CB CB RB CM CM CM CAM ST ST','Narrow, with two up front');
+  add('4222','4-2-2-2','LB CB CB RB CDM CDM CAM CAM ST ST','The magic box');
+  add('4132','4-1-3-2','LB CB CB RB CDM LM CM RM ST ST','One holder, everyone else attacks');
+  add('4213','4-2-1-3','LB CB CB RB CDM CDM CAM LW RW ST','Two holders set four attackers free');
+  add('424','4-2-4','LB CB CB RB CM CM LW RW ST ST','All-out attack');
+  add('451','4-5-1','LB CB CB RB LM CM CM CM RM ST','Five across midfield');
+  add('460','4-6-0','LB CB CB RB CDM CDM CM CM CAM CAM','No strikers at all');
+  add('343','3-4-3','CB CB CB LM CM CM RM LW RW ST','Three at the back, three up front');
+  add('3421','3-4-2-1','CB CB CB LWB CM CM RWB CAM CAM ST','Wing-backs and two number 10s');
+  add('3412','3-4-1-2','CB CB CB LWB CM CM RWB CAM ST ST','Wing-backs, a 10 and two strikers');
+  add('352','3-5-2','CB CB CB LWB CDM CM CM RWB ST ST','Wing-backs do all the running');
+  add('3511','3-5-1-1','CB CB CB LWB CDM CM CM RWB CAM ST','A 3-5-2 with one striker dropping off');
+  add('3142','3-1-4-2','CB CB CB CDM LM CM CM RM ST ST','One holder behind a line of four');
+  add('3241','3-2-4-1','CB CB CB CDM CDM LM CAM CAM RM ST','Boxes the middle with the ball');
+  add('3331','3-3-3-1','CB CB CB LWB CDM RWB LW CAM RW ST','Three lines of three');
+  add('3313','3-3-1-3','CB CB CB LWB CDM RWB CAM LW RW ST','Press high all over the pitch');
+  add('361','3-6-1','CB CB CB LWB CDM CDM CM CM RWB ST','Six in midfield');
+  add('532','5-3-2','LWB CB CB CB RWB CM CM CM ST ST','Solid, with two up front');
+  add('5212','5-2-1-2','LWB CB CB CB RWB CM CM CAM ST ST','Five back, a 10 and two strikers');
+  add('523','5-2-3','LWB CB CB CB RWB CM CM LW RW ST','Sit deep, then break fast');
+  add('541','5-4-1','LWB CB CB CB RWB LM CM CM RM ST','Park the bus');
+  add('3223','3-2-2-3 (WM)','LB CB RB CDM CDM CAM CAM LW RW ST','The WM from the 1930s');
+  add('235','2-3-5','CB CB LM CDM RM LW CAM CAM RW ST','The pyramid from the 1800s');
+  return F})();
+// how attacking a formation is: above 0 means more goals for you, but more against you too
+const GOFWD={ST:1,LW:.85,RW:.85,CAM:.7,LM:.45,RM:.45,CM:.3,LWB:.3,RWB:.3,CDM:.05,LB:.1,RB:.1,CB:0,GK:0};
+const formTilt=k=>clamp((FORMS[k].slots.reduce((a,s)=>a+GOFWD[s],0)-3.55)*0.12,-0.18,0.25);
+const tiltLab=k=>{const t=formTilt(k);return t>0.1?'Very attacking':t>0.03?'Attacking':t<-0.09?'Very defensive':t<-0.03?'Defensive':'Balanced'};
+// other clubs have their own favourite formation
+const oppForm=c=>{const L=['433','4231','442','352','343','4231','433','532','3421','4141'];return L[hashS(c+'f')%L.length]};
+function formSelect(cur){const g=[['Four at the back',k=>k[0]==='4'],['Three at the back',k=>k[0]==='3'&&k!=='3223'],['Five at the back',k=>k[0]==='5'],['Old school',k=>k==='3223'||k[0]==='2']];
+  return `<select id="formSel" class="fsel" aria-label="Formation">${g.map(([l,f])=>`<optgroup label="${l}">${Object.keys(FORMS).filter(f).sort((a,b)=>FORMS[a].n.localeCompare(FORMS[b].n)).map(k=>`<option value="${k}"${k===cur?' selected':''}>${FORMS[k].n}</option>`).join('')}</optgroup>`).join('')}</select><p class="mini"><b>${tiltLab(cur)}.</b> ${FORMS[cur].d}.</p>`}
+// a picture of the team on the pitch; lab(i) gives [name under the shirt, highlighted?]
+function formPic(k,lab,act,col){const F=FORMS[k],t=col||TEAMS[CAR.team],W0=300,H0=330;
+  return `<svg class="fpic" viewBox="0 0 ${W0} ${H0}" role="group" aria-label="${F.n} formation"><rect width="${W0}" height="${H0}" rx="12" fill="#15803d"/><g fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"><rect x="8" y="8" width="${W0-16}" height="${H0-16}"/><path d="M8 20H${W0-8}"/><path d="M110 20a40 34 0 0 0 80 0"/><rect x="85" y="${H0-58}" width="130" height="50"/></g>
+  ${F.slots.map((s,i)=>{const h=F.homes[i],x=150+h.x*6,y=i===0?300:42+(-h.z+3)*(212/35),[n,on]=lab(i);return `<g${act&&i?` data-act="${act}" data-v="${i}" style="cursor:pointer" role="button" tabindex="0" aria-label="${s}"`:''}><circle cx="${x}" cy="${y}" r="20" fill="transparent"/><circle cx="${x}" cy="${y}" r="13" fill="${i?hex6(t.c1):'#f59e0b'}" stroke="${on?'#ffd23f':'#fff'}" stroke-width="${on?4:1.5}"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${i&&t.c1!==0xffffff&&lum(t.c1)<165?'#fff':'#111'}">${s}</text><text x="${x}" y="${y+24}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${esc(n)}</text></g>`}).join('')}</svg>`}
+const shortN=n=>{const w=n.split(' '),s=w.length<2||w[w.length-1].length<2?n:w[w.length-1];return s.length>11?s.slice(0,10)+'…':s};
 const BUDGET={pl:90,ll:75,sa:70,bl:70,l1f:55,ed:30,ch:25,sp:15,l1:8,l2:4,nl:1.5,nln:0.5,nls:0.5,ist:0.2,spc:0.2,sps:0.2,npl:0.2};
 const FN=['Jack','Leo','Oscar','Harry','Alfie','Theo','Noel','Mason','Callum','Rhys','Kai','Ethan','Liam','Owen','Finn','Mateo','Lucas','Hugo','Diego','Pablo','Marco','Luca','Matteo','Jonas','Felix','Lukas','Niklas','Theo','Rayan','Yanis','Sami','Bram','Daan','Sem','Joao','Rafael','Tiago','Kofi','Yaw','Ibrahim','Moussa','Amadou','Kenji','Ali','Omar','Nico','Emil','Viktor','Andrej','Milan'];
 const LN=['Hart','Bennett','Fletcher','Walsh','Carter','Holloway','Pryce','Mercer','Booth','Lowe','Okafor','Mensah','Diallo','Traore','Silva','Costa','Moreira','Navarro','Ortega','Vidal','Romero','Ferraro','Bellini','Conti','Moretti','Rossi','Schulz','Weber','Kraus','Becker','Hoffmann','Lefevre','Girard','Moreau','Fontaine','Bakker','de Vries','Visser','Smit','Jansen','McAllister','Fraser','Doyle','Nyberg','Lindqvist','Novak','Horvat','Kovac','Petrovic','Yilmaz','Sato','Haddad','Barros','Quinn','Sterling','Ashby','Rowe','Kane','Drummond','Whitlock'];
@@ -3145,6 +3205,7 @@ function bestXI(squad,form){const slots=FORMS[form].slots,used=new Set(),xi=[];
   const order=slots.map((s,i)=>i).sort((a,b)=>(slots[a]==='GK'?-1:0)-(slots[b]==='GK'?-1:0));
   // a guaranteed starter goes in first, in his best position that this formation has
   for(const p of squad)if(p.must)for(const q of[p.pos,...(p.alt||[])]){const i=slots.findIndex((s,j)=>s===q&&!xi[j]);if(i>=0){xi[i]=p.id;used.add(p.id);break}}
+  for(const p of squad)if(p.must&&!used.has(p.id)){let bi=-1,bv=-1;slots.forEach((s,i)=>{if(i&&!xi[i]&&posOvr(p,s)>bv){bv=posOvr(p,s);bi=i}});if(bi>0){xi[bi]=p.id;used.add(p.id)}}
   for(const i of order){if(xi[i])continue;let best=null,bv=-1;for(const p of squad){if(used.has(p.id))continue;const v=posOvr(p,slots[i]);if(v>bv){bv=v;best=p}}if(best){used.add(best.id);xi[i]=best.id}}
   const bench=squad.filter(p=>!used.has(p.id)).sort((a,b)=>b.ovr-a.ovr).slice(0,7).map(p=>p.id);
   return{xi,bench}}
@@ -3194,17 +3255,18 @@ function mgrHub(){
     <h3>${nm?esc(nm.label)+' · '+fmtDay(nm.day):'Season finished'}</h3>
     ${f?`<p class="fx"><b>${esc(home?C.team:opp)}</b> v <b>${esc(home?opp:C.team)}</b><br><small>${home?'Home':'Away'} · their team ${TEAMS[opp].s} v yours ${st}</small></p>`:'<p class="fx">Season finished</p>'}
     ${nm&&wait?`<button class="go" data-act="adv">${CS.advT?'⏸ Stop':'▶ Advance'} <small style="font-size:.7em">(1 day every second)</small></button>`:`<div class="playrow3"><button class="go" data-act="mplay">Watch</button><button class="go car" data-act="mhl"${C.hlLeft>0?'':' disabled'}>Highlights (${C.hlLeft})</button><button class="go car" data-act="msim">Quick result</button></div><p class="mini">Highlights: you play 7 big chances yourself, including free kicks and penalties. ${C.hlLeft} left this season.</p>`}
-    <div class="row2" style="margin-top:10px"><button class="ghost" data-act="mxi">Line-up &amp; formation</button><button class="ghost" data-act="msquad">Squad &amp; development</button><button class="ghost" data-act="mstad">🏟️ Stadium</button><button class="ghost" data-act="mstats">📊 Stats</button><button class="ghost" data-act="mmarket" style="grid-column:1/-1">Transfer market · ${money(C.budget)}</button></div></div>
+    <div class="row2" style="margin-top:10px"><button class="ghost" data-act="mxi">Line-up &amp; formation</button><button class="ghost" data-act="msquad">Squad &amp; development</button><button class="ghost" data-act="mroles" style="grid-column:1/-1">👑 Captain, set pieces &amp; attackers</button><button class="ghost" data-act="mstad">🏟️ Stadium</button><button class="ghost" data-act="mstats">📊 Stats</button><button class="ghost" data-act="mmarket" style="grid-column:1/-1">Transfer market · ${money(C.budget)}</button></div></div>
   ${bidsBox()}${euBox()}${cupsBox()}
   <div class="box"><h3>Upcoming fixtures</h3>${next.length?next.map(x=>{const h=hl(x.o);return `<p class="mini fxl"><span>${fmtDay(x.day)}</span><b>${x.ico?x.ico+' ':''}${esc(x.o)}</b><span>${x.home?'Home':'Away'}</span><span class="lvl" style="background:${h[1]};color:#111">${h[0]}</span></p>`}).join(''):'<p class="mini">No more fixtures this season.</p>'}</div>
   <div class="box"><h3>${esc(L.name)} table</h3><div class="tbl">${tab.map(([nm,r],i)=>{const zone=zoneOf(C.league,i,n);
       return `<div class="${nm===C.team?'me ':''}${zone}"><span>${i+1}</span><b>${esc(TEAMS[nm].a)}</b><small>${esc(nm)}</small><span>${r.p}</span><span>${r.gf-r.ga>0?'+':''}${r.gf-r.ga}</span><b>${r.pts}</b></div>`}).join('')}</div></div>
   ${C.log.length?`<div class="box"><h3>Past seasons</h3>${C.log.map(x=>`<p class="mini">Season ${x.s}: ${esc(x.lg)}, finished ${x.pos}${x.eu?' · '+esc(x.eu):''}${x.cups?' · '+esc(x.cups):''}${x.bonus?` · bonus ${money(x.bonus)}`:''}</p>`).join('')}</div>`:''}
   <div class="row2"><button class="ghost" data-act="back">Menu &amp; settings</button><button class="ghost" data-act="toSlots">Switch career</button></div>`}
-function mgrXI(){const C=CAR;fixXI();const slots=FORMS[C.form].slots;
+function mgrXI(){const C=CAR,roles=hlTakers();const slots=FORMS[C.form].slots;
   return `<h1>Line-up</h1><p class="sub">Tap a player in the team, then who should replace them. ${Math.round(teamStrength())} team rating.</p>
-  <div class="seg2">${Object.entries(FORMS).map(([k,f])=>`<button class="ghost${C.form===k?' sel':''}" data-act="form" data-v="${k}">${f.n}</button>`).join('')}<button class="ghost" data-act="auto">Pick best team</button></div>
-  <div class="box"><h3>Starting XI</h3>${C.xi.map((id,i)=>{const p=byId(id),v=posOvr(p,slots[i]);return `<button class="prow${MS.xiSel===i?' on':''}" data-act="xs" data-v="${i}"><b class="po">${slots[i]}</b><span class="nm2">${esc(p.name)}<small>${p.pos}${p.alt.length?'/'+p.alt.join('/'):''} · ${p.age} yrs${v<p.ovr?' · out of position':''}</small></span><b class="rv" style="color:${ovrCol(v)}">${v}</b><span class="pt">${p.ovr}</span></button>`}).join('')}</div>
+  <div class="grp"><p>Formation</p>${formSelect(C.form)}</div>${formPic(C.form,i=>[shortN(byId(C.xi[i]).name)+(C.xi[i]===roles.cap?' (C)':''),MS.xiSel===i],'xs')}
+  <div class="seg2"><button class="ghost" data-act="auto">Pick best team</button><button class="ghost" data-act="mroles">👑 Captain, set pieces &amp; attackers</button></div>
+  <div class="box"><h3>Starting XI</h3>${C.xi.map((id,i)=>{const p=byId(id),v=posOvr(p,slots[i]);return `<button class="prow${MS.xiSel===i?' on':''}" data-act="xs" data-v="${i}"><b class="po">${slots[i]}</b><span class="nm2">${esc(p.name)}${roleTags(id,roles)}<small>${p.pos}${p.alt.length?'/'+p.alt.join('/'):''} · ${p.age} yrs${v<p.ovr?' · out of position':''}</small></span><b class="rv" style="color:${ovrCol(v)}">${v}</b><span class="pt">${p.ovr}</span></button>`}).join('')}</div>
   <div class="box"><h3>${MS.xiSel!=null?'Swap in for '+esc(byId(C.xi[MS.xiSel]).name)+' ('+slots[MS.xiSel]+')':'Subs bench (7) and reserves'}</h3>${C.squad.filter(p=>!C.xi.includes(p.id)).sort((a,b)=>(C.bench.includes(b.id)-C.bench.includes(a.id))||b.ovr-a.ovr).map(p=>{
      const v=MS.xiSel!=null?posOvr(p,slots[MS.xiSel]):p.ovr;return `<button class="prow" data-act="xb" data-v="${esc(p.id)}"><b class="po">${C.bench.includes(p.id)?'SUB':'RES'}</b><span class="nm2">${esc(p.name)}<small>${p.pos} · ${p.age} yrs</small></span><b class="rv" style="color:${ovrCol(v)}">${v}</b>${C.bench.includes(p.id)?`<span class="pt" data-act="bench" data-v="${esc(p.id)}">bench ✓</span>`:`<span class="pt" data-act="bench" data-v="${esc(p.id)}">+ bench</span>`}</button>`}).join('')}</div>
   <button class="ghost wide" data-act="hub">Done</button>`}
@@ -3268,16 +3330,17 @@ function seasonBonus(out,oldLg){const f=(BUDGET[oldLg]||20)/90,parts=[];
 /* ---------- manager matches ---------- */
 function startMgrMatch(hl){
   const nm=nextMatch();if(!nm)return;const f=nm.f;fixXI();const home=f.h===CAR.team,opp=home?f.a:f.h,k=kitsFor(CAR.team,opp);
-  const st=teamStrength()+(home?myStad().lvl*0.3:0),os=TEAMS[opp].s;
+  const st=teamStrength()+capBoost(onRoles(CAR.xi).cap)+(home?myStad().lvl*0.3:0),os=TEAMS[opp].s;
   G.cm={nm,fix:f,home,opp,mgr:true,hl:!!hl,sub:false,ms:{g:0,sh:0,sot:0,pa:0,tk:0,sk:0,skf:0,fo:0,yc:0,rc:0},kitA:k.kitA,kitB:k.kitB,
-    diff:aiAt(clamp((os-60)/30,0,1)),mate:aiAt(clamp((st-60)/30,0,1)),homes:FORMS[CAR.form].homes,subsLeft:5,on:CAR.xi.slice(),bench:CAR.bench.slice(),offs:[],ht:false,sc:[]};
+    diff:aiAt(clamp((os-60)/30,0,1)),mate:aiAt(clamp((st-60)/30,0,1)),homes:FORMS[CAR.form].homes,oppHomes:FORMS[oppForm(opp)].homes,subsLeft:5,on:CAR.xi.slice(),bench:CAR.bench.slice(),offs:[],ht:false,sc:[]};
   $('career').classList.add('hide');startMatch({career:true});
 }
 function mgrAfterStart(){
   const cm=G.cm,mine=players.filter(p=>p.team===0),theirs=players.filter(p=>p.team===1);
   mine.forEach((p,i)=>{p.sq=cm.on[i]});
-  const os=bestXI(squadOf(cm.opp),CAR.form),osq=squadOf(cm.opp);theirs.forEach((p,i)=>{const q=osq.find(x=>x.id===os.xi[i]);p.sqName=q?q.name:''});
+  const os=bestXI(squadOf(cm.opp),oppForm(cm.opp)),osq=squadOf(cm.opp);theirs.forEach((p,i)=>{const q=osq.find(x=>x.id===os.xi[i]);p.sqName=q?q.name:''});
   G.mate=cm.mate;G.diff=cm.diff;
+  cm.att=hlTakers().att;
   if(cm.wq){wInit();return}
   if(cm.hl){CAR.hlLeft=Math.max(0,(CAR.hlLeft??5)-1);cm.takers=hlTakers();saveCar();hlInit();return}
   G.sixAt=null;G.mspeed=3;
@@ -3286,7 +3349,7 @@ function mgrAfterStart(){
 }
 function mgrBar(){if(!G.mgr)return;const half=G.clock>=G.match/2;
   $('mgrBar').innerHTML=`<button data-m="spd">${G.mspeed===1?'▶ 1×':'⏩ 3×'}</button><button data-m="subs"${half&&G.cm.subsLeft>0?'':' disabled'}>🔁 Subs (${G.cm.subsLeft})${half?'':' after 45’'}</button>`}
-function mgrStrengthNow(){const slots=FORMS[CAR.form].slots;let s=0;G.cm.on.forEach((id,i)=>{s+=posOvr(byId(id),slots[i])});G.mate=aiAt(clamp((s/11+4-60)/30,0,1))}
+function mgrStrengthNow(){const slots=FORMS[CAR.form].slots;let s=0;G.cm.on.forEach((id,i)=>{s+=posOvr(byId(id),slots[i])});G.mate=aiAt(clamp((s/11+4+capBoost(onRoles(G.cm.on).cap)-60)/30,0,1))}
 function openSubs(ht){if(!G.mgr)return;if(G.state!=='paused'){G.prev=G.state;G.state='paused';G.pausedAt=performance.now()}G.cm.ht=true;MS.subSel=null;MS.htTitle=ht;renderSubs();$('subs').classList.remove('hide')}
 function renderSubs(){const cm=G.cm,slots=FORMS[CAR.form].slots;
   $('subIn').innerHTML=`<h1>${MS.htTitle?'Half-time':'Substitutions'}</h1><p class="sub">${G.lab[0]} ${G.score[0]}-${G.score[1]} ${G.lab[1]} · ${cm.subsLeft} sub${cm.subsLeft===1?'':'s'} left. Tap a player on the pitch, then a sub.</p>
@@ -3296,7 +3359,7 @@ function renderSubs(){const cm=G.cm,slots=FORMS[CAR.form].slots;
 $('subs').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||b.disabled)return;const cm=G.cm,a=b.dataset.s;
   if(a==='out'){MS.subSel=MS.subSel===+b.dataset.v?null:+b.dataset.v;renderSubs()}
   else if(a==='in'&&MS.subSel!=null&&cm.subsLeft>0){const i=MS.subSel,old=cm.on[i],nw=b.dataset.v;cm.on[i]=nw;cm.bench=cm.bench.filter(x=>x!==nw);cm.offs.push(old);cm.subsLeft--;
-    const pp=players.filter(p=>p.team===0)[i];if(pp)pp.sq=nw;mgrStrengthNow();MS.subSel=null;renderSubs();sfx.whistle(1);
+    const pp=players.find(p=>p.team===0&&p.sq===old);if(pp)pp.sq=nw;mgrStrengthNow();MS.subSel=null;renderSubs();sfx.whistle(1);
     toast('SUB: '+byId(nw).name+' on, '+byId(old).name+' off',2)}
   else if(a==='done'){$('subs').classList.add('hide');G.state=G.prev||'play';mgrBar()}});
 $('mgrBar').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;
@@ -3316,7 +3379,7 @@ function finishMgrMatchday(f,hs,as,played,sc,msg,nm){const C=CAR;
   $('hud').classList.add('hide');$('over').classList.add('hide');
   CS.step='hub';if(!nextMatch()){CS.seasonOut=mgrSeasonEnd();CS.step='season'}
   $('career').classList.remove('hide');renderCareer()}
-function mgrQuick(){const C=CAR,nm=nextMatch();if(!nm)return;const f=nm.f;fixXI();const home=f.h===C.team,opp=home?f.a:f.h,st=teamStrength()+(home?myStad().lvl*0.3:0),os=TEAMS[opp].s;
+function mgrQuick(){const C=CAR,nm=nextMatch();if(!nm)return;const f=nm.f;fixXI();const home=f.h===C.team,opp=home?f.a:f.h,st=teamStrength()+capBoost(onRoles(C.xi).cap)+(home?myStad().lvl*0.3:0),os=TEAMS[opp].s;
   const my=poisson(1.35*Math.exp((st-os)/16)+0.1),th=poisson(1.05*Math.exp((os-st)/16)+0.1);
   const sc=[];for(let i=0;i<my;i++){const att=C.xi.map(byId).filter(p=>p.pos!=='GK');const w=att.map(p=>p.a.sho+(['ST','LW','RW','CAM'].includes(p.pos)?25:0));let r=Math.random()*w.reduce((x,y)=>x+y,0),k=0;while(r>w[k]){r-=w[k];k++}{const s0=att[Math.min(k,att.length-1)],o={n:s0.name,id:s0.id,m:Math.round(rnd(2,90)),mine:true};if(Math.random()<0.72){const cand=att.filter(p=>p!==s0),w2=cand.map(p=>p.a.pas+p.a.dri*0.6+(['CAM','CM','LW','RW','LM','RM'].includes(p.pos)?25:0));let r2=Math.random()*w2.reduce((x,y)=>x+y,0),j=0;while(j<w2.length-1&&r2>w2[j]){r2-=w2[j];j++}const a=cand[j];if(a){o.a=a.name;o.aid=a.id}}sc.push(o)}}
   sc.sort((x,y)=>x.m-y.m);
@@ -3489,7 +3552,35 @@ function loansBack(all){const C=CAR,back=C.squad.filter(p=>p.loan&&(all||C.md>=p
 function hlTakers(){const C=CAR;fixXI();const xi=C.xi.map(byId).filter(p=>p&&p.pos!=='GK'),ok=id=>xi.some(p=>p.id===id);
   const T=C.hlt=Object.assign({},C.hlt||{});const by=f=>xi.slice().sort((a,b)=>f(b)-f(a))[0];
   if(!ok(T.fk))T.fk=by(p=>p.a.sho+p.a.pas*0.5).id;if(!ok(T.pen))T.pen=by(p=>p.a.sho).id;
-  if(!ok(T.op))T.op=(xi.find(p=>p.pos==='ST')?by(p=>(p.pos==='ST'?100:0)+p.ovr):by(p=>p.a.sho+p.a.pac)).id;return T}
+  if(!ok(T.op))T.op=(xi.find(p=>p.pos==='ST')?by(p=>(p.pos==='ST'?100:0)+p.ovr):by(p=>p.a.sho+p.a.pac)).id;
+  if(!ok(T.cap)&&T.cap!==C.xi[0])T.cap=C.xi.map(byId).sort((a,b)=>leadOf(b)-leadOf(a))[0].id;
+  if(!Array.isArray(T.att))T.att=xi.map(p=>[p.id,GOFWD[FORMS[C.form].slots[C.xi.indexOf(p.id)]]*100+p.ovr/10]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]);
+  T.att=T.att.filter(ok);return T}
+/* ---------- captain, free kicks, penalties and who goes on attacks ---------- */
+const MAXATT=5;
+const leadOf=p=>clamp(Math.round(p.ovr*0.6+Math.min(p.age,34)*1.2),1,99);
+const fkOf=p=>Math.round(p.a.sho*0.6+p.a.pas*0.4);
+// a good captain lifts the whole team a little
+const capBoost=p=>p?clamp((leadOf(p)-55)/22,0,1.5):0;
+// whoever is on the pitch does the job: if your pick has gone off, the best man left takes over
+function onRoles(on){const T=hlTakers(),L=on.map(byId).filter(Boolean),O=L.filter(p=>p.pos!=='GK'),best=(A,f)=>A.slice().sort((a,b)=>f(b)-f(a))[0],get=id=>L.find(p=>p.id===id);
+  return{fk:get(T.fk)||best(O,fkOf),pen:get(T.pen)||best(O,p=>p.a.sho),cap:get(T.cap)||best(L,leadOf),att:T.att.filter(id=>get(id))}}
+function roleTags(id,T){const g=(T.cap===id?'👑':'')+(T.fk===id?'🎯':'')+(T.pen===id?'⚽':'')+(T.att.includes(id)?'🏃':'');return g?' '+g:''}
+function rolesLine(){const T=hlTakers(),n=id=>esc((byId(id)||{name:'–'}).name);return `<p class="mini">👑 Captain: <b>${n(T.cap)}</b><br>🎯 Free kicks: <b>${n(T.fk)}</b><br>⚽ Penalties: <b>${n(T.pen)}</b><br>🏃 Goes on attacks: <b>${T.att.map(n).join(', ')||'nobody'}</b></p>`}
+function mgrRoles(){const C=CAR,T=hlTakers(),all=C.xi.map(byId).filter(Boolean),out=all.filter(p=>p.pos!=='GK'),slots=FORMS[C.form].slots,k=CS.roleTab||'cap';
+  const D={cap:['👑 Captain','A good leader lifts the whole team. Better and more experienced players lead best.',leadOf,'LEAD',all],fk:['🎯 Free kicks','Takes every free kick near goal. Shooting and passing matter.',fkOf,'FK',out],
+    pen:['⚽ Penalties','Takes every penalty. The better his shooting, the more he scores.',p=>p.a.sho,'SHO',out],att:['🏃 Attackers',`Pick up to ${MAXATT} players who go forward on attacks. They get more of the chances and assists.`,p=>p.ovr,'OVR',out]},[t,why,f,u,L]=D[k];
+  return `<h1>Team roles</h1><p class="sub">Used in quick results and when you watch a match.</p>${`<div class="box">${rolesLine()}</div>`}
+  <div class="seg2">${Object.keys(D).map(x=>`<button class="ghost${x===k?' sel':''}" data-act="rtab" data-v="${x}">${D[x][0]}</button>`).join('')}</div>
+  <div class="box"><h3>${t}${k==='att'?` <span class="pts">${T.att.length} of ${MAXATT}</span>`:''}</h3><p class="mini">${why}</p>
+  ${L.slice().sort((a,b)=>f(b)-f(a)).map(p=>{const on=k==='att'?T.att.includes(p.id):T[k]===p.id;return `<button class="prow${on?' on':''}" data-act="rset" data-v="${esc(p.id)}" aria-pressed="${on}"><b class="po">${slots[C.xi.indexOf(p.id)]}</b><span class="nm2">${esc(p.name)}<small>${on?'✅ picked · ':''}${p.age} yrs</small></span><b class="rv" style="color:${ovrCol(f(p))}">${Math.round(f(p))}</b><span class="pt">${u}</span></button>`}).join('')}</div>
+  <button class="go" data-act="rdone">Done</button>`}
+$('carIn').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v;
+  if(a==='mroles'){CS.roleBack=v||(CS.step==='mxi'?'mxi':'hub');CS.step='mroles';renderCareer()}
+  else if(a==='rtab'){CS.roleTab=v;CS.keepScroll=true;renderCareer()}
+  else if(a==='rdone'){CS.step=CS.roleBack||'hub';renderCareer()}
+  else if(a==='rset'){const T=hlTakers(),k=CS.roleTab||'cap';if(k!=='att')T[k]=v;else if(T.att.includes(v))T.att=T.att.filter(x=>x!==v);else if(T.att.length<MAXATT)T.att=T.att.concat(v);else{toastC('That’s '+MAXATT+' already. Tap one to take him off');return}
+    saveCar();CS.keepScroll=true;renderCareer()}});
 function mgrHlPick(){const C=CAR,T=hlTakers(),xi=C.xi.map(byId).filter(p=>p&&p.pos!=='GK');
   const box=(k,lab,why,st)=>`<div class="box"><h3>${lab}</h3><p class="mini">${why}</p>${xi.slice().sort((a,b)=>st(b)-st(a)).map(p=>`<button class="prow${T[k]===p.id?' on':''}" data-act="hlt" data-k="${k}" data-v="${esc(p.id)}"><b class="po">${p.pos}</b><span class="nm2">${esc(p.name)}<small>${T[k]===p.id?'✅ picked':''}</small></span><b class="rv" style="color:${ovrCol(st(p))}">${Math.round(st(p))}</b><span class="pt">${k==='op'?'OVR':'SHO'}</span></button>`).join('')}</div>`;
   return `<h1>Highlights</h1><p class="sub">Pick who you play as. You get 7 big chances. ${C.hlLeft} highlights left this season.</p>
@@ -3548,23 +3639,30 @@ $('carIn').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
 
 /* ---------- quick result: commentary or watchable highlights, with up to 3 subs at half time ---------- */
 const QM_SUBS=3;
-function qmStrength(Q){return xiRating(Q.on,CAR.form)+4+(Q.home?myStad().lvl*0.3:0)}
+function qmStrength(Q){return xiRating(Q.on,CAR.form)+4+capBoost(onRoles(Q.on).cap)+(Q.home?myStad().lvl*0.3:0)}
 function qmNew(mode){const C=CAR,nm=nextMatch();if(!nm)return null;fixXI();const f=nm.f,home=f.h===C.team,opp=home?f.a:f.h;
   const Q={mode,nm,f,home,opp,on:C.xi.slice(),bench:C.bench.slice(),offs:[],subsLeft:QM_SUBS,ev:[],sc:[],score:[0,0],half:0,n:0,done:false};
   qmHalf(Q);return Q}
 // one half at a time, so subs at half time change the second half
 function qmHalf(Q){const C=CAR,half=++Q.half,st=qmStrength(Q),os=TEAMS[Q.opp].s,lo=half===1?1:46,hi=half===1?45:90;
-  const my=poisson((1.35*Math.exp((st-os)/16)+0.1)/2),th=poisson((1.05*Math.exp((os-st)/16)+0.1)/2);
+  // penalties and free kicks are worked out on their own, so open play makes a bit less than all the goals
+  const tilt=1+formTilt(C.form),RO=onRoles(Q.on),gkO=()=>gk(them).name;
+  const my=poisson((1.35*Math.exp((st-os)/16)+0.1)/2*0.86*tilt),th=poisson((1.05*Math.exp((os-st)/16)+0.1)/2*tilt);
   const mine=Q.on.map(byId).filter(Boolean),them=squadOf(Q.opp).slice().sort((a,b)=>b.ovr-a.ovr).slice(0,11);
   const used=new Set(Q.ev.map(e=>e.m)),fm=(a,b)=>{let m;for(let k=0;k<40;k++){m=Math.round(rnd(a,b));if(!used.has(m))break}used.add(m);return m};
   const att=L=>L.filter(p=>p.pos!=='GK'),gk=L=>L.find(p=>p.pos==='GK')||L[0];
-  const shooter=L=>pickW(att(L),p=>p.a.sho+(['ST','LW','RW','CAM'].includes(p.pos)?25:0));
-  const helper=(L,s)=>Math.random()<0.72?pickW(att(L).filter(p=>p!==s),p=>p.a.pas+p.a.dri*0.6+(['CAM','CM','LW','RW','LM','RM'].includes(p.pos)?25:0)):null;
+  const goes=p=>RO.att.includes(p.id);
+  const shooter=L=>pickW(att(L),p=>(p.a.sho+(['ST','LW','RW','CAM'].includes(p.pos)?25:0))*(goes(p)?2.6:1));
+  const helper=(L,s)=>Math.random()<0.72?pickW(att(L).filter(p=>p!==s),p=>(p.a.pas+p.a.dri*0.6+(['CAM','CM','LW','RW','LM','RM'].includes(p.pos)?25:0))*(goes(p)?1.6:1)):null;
   const out=[];
-  for(let i=0;i<my;i++){const s=shooter(mine),a=helper(mine,s),pen=!a&&Math.random()<0.25,m=fm(lo+1,hi);
+  for(let i=0;i<my;i++){const s=shooter(mine),a=helper(mine,s),pen=false,m=fm(lo+1,hi);
     out.push({m,mine:true,k:'goal',n:s.name,id:s.id,a:a?a.name:'',pen});Q.sc.push({n:s.name,id:s.id,m,mine:true,a:a?a.name:'',aid:a?a.id:null})}
+  if(Math.random()<0.1*tilt&&RO.pen){const s=RO.pen,m=fm(lo+2,hi),r=Math.random(),p=clamp(0.62+(s.a.sho-50)*0.008,0.5,0.95);
+    if(r<p){out.push({m,mine:true,k:'goal',n:s.name,id:s.id,a:'',pen:true});Q.sc.push({n:s.name,id:s.id,m,mine:true,a:'',aid:null})}else out.push({m,mine:true,k:'pensave',n:s.name,id:s.id,g:gkO()})}
+  if(Math.random()<0.55&&RO.fk){const s=RO.fk,m=fm(lo+2,hi),r=Math.random(),p=clamp((fkOf(s)-35)*0.0035,0.02,0.2);
+    if(r<p){out.push({m,mine:true,k:'goal',n:s.name,id:s.id,a:'',fk:true});Q.sc.push({n:s.name,id:s.id,m,mine:true,a:'',aid:null})}else out.push({m,mine:true,k:r<p+0.35?'save':r<p+0.45?'post':'miss',n:s.name,id:s.id,g:gkO(),fk:true})}
   for(let i=0;i<th;i++){const s=shooter(them),a=helper(them,s);out.push({m:fm(lo+1,hi),mine:false,k:'goal',n:s.name,a:a?a.name:'',pen:!a&&Math.random()<0.25})}
-  const ch=(L,G,mn)=>{const s=shooter(L),r=Math.random();out.push({m:fm(lo+2,hi-1),mine:mn,k:r<0.42?'save':r<0.56?'post':r<0.6?'pensave':'miss',n:s.name,id:mn?s.id:null,g:gk(G).name})};
+  const ch=(L,G,mn)=>{const s=shooter(L),r=Math.random();out.push({m:fm(lo+2,hi-1),mine:mn,k:r<0.42?'save':r<0.56?'post':r<0.6&&!mn?'pensave':'miss',n:s.name,id:mn?s.id:null,g:gk(G).name})};
   const nMy=Math.max(1,Math.round(1+Math.random()*2+(st-os)/14)),nTh=Math.max(1,Math.round(1+Math.random()*2+(os-st)/14));
   for(let i=0;i<nMy;i++)ch(mine,them,true);for(let i=0;i<nTh;i++)ch(them,mine,false);
   Q.booked=Q.booked||new Set();
@@ -3586,9 +3684,9 @@ function qmFinish(Q){if(Q.done)return;Q.done=true;const [m,t]=Q.score,hs=Q.home?
 function qmSub(Q,slot,id){if(Q.subsLeft<=0||!Q.bench.includes(id))return;const old=Q.on[slot];Q.on[slot]=id;Q.bench=Q.bench.filter(x=>x!==id);Q.offs.push(old);Q.subsLeft--}
 function pickW(L,f){const w=L.map(f),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t,i=0;while(i<L.length-1&&r>w[i]){r-=w[i];i++}return L[i]}
 const QICO={goal:'⚽',yellow:'🟨',red:'🟥',save:'🧤',post:'🥅',miss:'❌',pensave:'🧤',ht:'⏸️',ft:'🏁'};
-function qText(e){const n=esc(e.n||'');return e.k==='goal'?`<b>GOAL! ${n}</b>${e.et?' (extra time)':e.pen?' (penalty)':e.a?` <small>assist ${esc(e.a)}</small>`:''}`
-  :e.k==='yellow'?`Yellow card for ${n}`:e.k==='red'?`<b>RED CARD! ${n} is sent off</b>`:e.k==='save'?`Great save by ${esc(e.g)} from ${n}’s shot`
-  :e.k==='post'?`${n} hits the post!`:e.k==='pensave'?`${esc(e.g)} saves a penalty from ${n}!`:e.k==='miss'?`${n} fires wide`:e.k==='ht'?`<b>Half time</b>`:`<b>Full time</b>`}
+function qText(e){const n=esc(e.n||'');return e.k==='goal'?`<b>GOAL! ${n}</b>${e.et?' (extra time)':e.pen?' (penalty)':e.fk?' (free kick)':e.a?` <small>assist ${esc(e.a)}</small>`:''}`
+  :e.k==='yellow'?`Yellow card for ${n}`:e.k==='red'?`<b>RED CARD! ${n} is sent off</b>`:e.k==='save'?`Great save by ${esc(e.g)} from ${n}’s ${e.fk?'free kick':'shot'}`
+  :e.k==='post'?`${n} hits the post${e.fk?' from a free kick':''}!`:e.k==='pensave'?`${esc(e.g)} saves a penalty from ${n}!`:e.k==='miss'?`${n} fires ${e.fk?'the free kick ':''}wide`:e.k==='ht'?`<b>Half time</b>`:`<b>Full time</b>`}
 const qPlain=e=>qText(e).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');
 // the commentary feed
 function qmTimer(){stopQhl();CS.qhlT=setInterval(()=>{const Q=CS.qm;if(!Q||CS.step!=='mqhl'||Q.done){stopQhl();return}
@@ -3601,6 +3699,7 @@ function qmPick(){const C=CAR,nm=nextMatch(),f=nm.f;
   <button class="prow" data-act="qmgo" data-v="c" style="padding:16px 12px"><b class="po" style="font-size:22px">🎙️</b><span class="nm2"><b>Commentary</b><small>Read what happens, moment by moment. Quick.</small></span></button>
   <button class="prow" data-act="qmgo" data-v="w" style="padding:16px 12px"><b class="po" style="font-size:22px">📺</b><span class="nm2"><b>Watchable highlights</b><small>The same moments, but you watch each one on the pitch: the free kicks, the saves, the goals. Slower.</small></span></button>
   <p class="mini">Either way you can make up to ${QM_SUBS} subs at half time.</p>
+  <div class="box"><h3>Your team</h3><p class="mini">${FORMS[C.form].n} · ${tiltLab(C.form)}</p>${rolesLine()}<button class="ghost wide" data-act="mroles" data-v="mqpick">Change captain, takers &amp; attackers</button></div>
   <button class="ghost wide" data-act="hub">Back</button>`}
 function qmSubsHtml(Q){const slots=FORMS[CAR.form].slots,sel=CS.qsel;
   return `<div class="box"><h3>Half-time subs (${Q.subsLeft} left)</h3><p class="mini">Tap a player on the pitch, then the sub to bring on.</p>
@@ -3629,7 +3728,7 @@ $('carIn').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
 /* ---------- watchable highlights: each moment acted out on the pitch, same result as the commentary ---------- */
 function wStart(Q){const C=CAR,f=Q.f,home=Q.home,opp=Q.opp,k=kitsFor(C.team,opp);
   G.cm={nm:Q.nm,fix:f,home,opp,mgr:true,hl:false,wq:Q,sub:false,ms:{g:0,sh:0,sot:0,pa:0,tk:0,sk:0,skf:0,fo:0,yc:0,rc:0},kitA:k.kitA,kitB:k.kitB,
-    diff:aiAt(clamp((TEAMS[opp].s-60)/30,0,1)),mate:aiAt(0.5),homes:FORMS[C.form].homes,subsLeft:Q.subsLeft,on:Q.on,bench:Q.bench,offs:Q.offs,ht:false,sc:[]};
+    diff:aiAt(clamp((TEAMS[opp].s-60)/30,0,1)),mate:aiAt(0.5),homes:FORMS[C.form].homes,oppHomes:FORMS[oppForm(opp)].homes,subsLeft:Q.subsLeft,on:Q.on,bench:Q.bench,offs:Q.offs,ht:false,sc:[]};
   $('career').classList.add('hide');startMatch({career:true})}
 function wInit(){const Q=G.cm.wq;$('touch').classList.add('hide');$('mgrBar').classList.remove('on');$('wBar').classList.add('on');
   G.score=[0,0];updateScore();G.state='watch';G.w={Q,i:-1,ph:'',t:0,dur:0};wNext()}
@@ -3646,7 +3745,7 @@ function wSetup(e){const W=G.w,card=e.k==='yellow'||e.k==='red';
   const A=card?(e.mine?1:0):(e.mine?0:1),D=1-A,dir=A===0?1:-1,side=Math.random()<0.5?-1:1;
   const P=(x,d)=>({x:clamp(x*dir,-HW+1,HW-1),z:dir*(HL-d)});   // x across, d = metres out from the goal being attacked
   const att=players.filter(p=>p.team===A&&!p.gk),def=players.filter(p=>p.team===D&&!p.gk),gk=keepers[D];
-  let kind=card?'foul':e.k==='pensave'||e.pen?'pen':e.et?'attack':Math.random()<0.22?'fk':Math.random()<0.25?'cross':Math.random()<0.45?'edge':'attack';
+  let kind=card?'foul':e.k==='pensave'||e.pen?'pen':e.et?'attack':e.fk?'fk':!e.mine&&Math.random()<0.22?'fk':Math.random()<0.25?'cross':Math.random()<0.45?'edge':'attack';
   W.kind=kind;W.A=A;W.dir=dir;W.side=side;
   // the named player: our squad ids on our meshes, their names on theirs
   const findMine=id=>players.find(p=>p.team===0&&p.sq===id);
@@ -4059,6 +4158,10 @@ function ageMe(){const C=CAR;C.age++;if(C.age<32)return`You’re now ${C.age}.`;
 let TAKE=null;
 function takeList(){return TAKE||(TAKE=LEAGUES.flatMap(l=>l.teams.flatMap(c=>genSquad(c))).filter(p=>p.pos!=='GK').sort((a,b)=>b.ovr-a.ovr))}
 const TK={q:'',lg:'',pos:''};
+function plForm(){const C=CAR,k=C.form||'442',me=mySlot(),s=FORMS[k].slots[me];return `<h1>Team formation</h1><p class="sub">Pick how ${esc(C.team)} line up, then tap a spot to play there.</p>
+  <div class="grp"><p>Formation</p>${formSelect(k)}</div>${formPic(k,i=>[i===me?C.name.toUpperCase():'',i===me],'pslot')}
+  <p class="mini" style="text-align:center">You’re playing <b>${s}</b>${C.pos&&s!==C.pos&&!(C.alt||[]).includes(s)?`, which isn’t one of your usual positions`:''}.</p>
+  <button class="go" data-act="hub">Done</button>`}
 const takeRow=p=>pRow(p,esc(p.club),'tp');
 function fillTake(){const q=normN(TK.q.trim()),lt=TK.lg?LG(TK.lg).teams:null;
   const L=takeList().filter(p=>(!lt||lt.includes(p.club))&&(!TK.pos||knows(p,TK.pos))&&(!q||normN(p.name+' '+p.club).includes(q)));
@@ -4098,6 +4201,8 @@ $('carIn').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
   else if(a==='tp'){CS.takePos=null;pickTake(v)}
   else if(a==='tpos'){readDraft();CS.takePos=v;CS.keepScroll=true;renderCareer()}
   else if(a==='tgo'){readDraft();takeOver()}
+  else if(a==='pform'){CS.step='pform';renderCareer()}
+  else if(a==='pslot'){CAR.slot=+v;saveCar();CS.keepScroll=true;renderCareer()}
   else if(a==='retire'){if(!CS.sureRet){CS.sureRet=true;CS.keepScroll=true;renderCareer();return}CAR.retired=true;saveCar();CS.step='retired';renderCareer()}});
 
 
@@ -4141,6 +4246,8 @@ function renderCareer(){
   }else if(CS.step==='mpl'){h=mgrPlayer();
   }else if(CS.step==='mmarket'){h=mgrMarket();
   }else if(CS.step==='mneg'){h=mgrNeg();
+  }else if(CS.step==='mroles'){h=mgrRoles();
+  }else if(CS.step==='pform'){h=plForm();
   }else if(CS.step==='mhlpick'){h=mgrHlPick();
   }else if(CS.step==='mqhl'){h=mgrQhl();
   }else if(CS.step==='mqpick'){h=qmPick();
@@ -4187,7 +4294,7 @@ function renderCareer(){
       <p class="mini">Score 8 or more in a match to earn points. 9+ earns extra.</p><button class="ghost wide" data-act="pstats" style="margin-top:8px">📊 My season &amp; career stats</button></div>
     <div class="box"${nm&&nm.kind!=='lg'?` style="border:2px solid ${compOf(nm).col}"`:''}><h3>${nm?esc(nm.label)+' · '+fmtDay(nm.day):'Season finished'}</h3>
       ${f?`<p class="fx"><b>${esc(home?C.team:opp)}</b> v <b>${esc(home?opp:C.team)}</b><br><small>${home?'Home':'Away'} · ${C.starter?'You’re starting!':'You’re on the bench, ready to come on'}</small><br><small>Opponent: <span class="lvl" style="background:${hardLabel(opp)[1]};color:#111">${hardLabel(opp)[0]}</span> <span style="opacity:.7">(${esc(TEAMS[opp].a)} ${TEAMS[opp].s} v ${esc(TEAMS[C.team].a)} ${TEAMS[C.team].s})</span></small></p>`:'<p class="fx">Season finished</p>'}
-      <div class="playrow"><button class="go" data-act="play">Play match</button><button class="go car" data-act="hl">Play highlights</button></div><p class="mini">Highlights: you play just 7 big chances, including free kicks and penalties. Everything else is simulated.</p></div>
+      <div class="playrow"><button class="go" data-act="play">Play match</button><button class="go car" data-act="hl">Play highlights</button></div><p class="mini">Highlights: you play just 7 big chances, including free kicks and penalties. Everything else is simulated.</p><button class="ghost wide" data-act="pform">📋 Team formation: ${FORMS[C.form||'442'].n} · you play ${FORMS[C.form||'442'].slots[mySlot()]}</button></div>
     ${euBox()}${cupsBox()}
     <div class="box"><h3>${esc(L.name)} table</h3><div class="tbl">${tab.map(([nm,r],i)=>{const zone=zoneOf(C.league,i,n);
       return `<div class="${nm===C.team?'me ':''}${zone}"><span>${i+1}</span><b>${esc(TEAMS[nm].a)}</b><small>${esc(nm)}</small><span>${r.p}</span><span>${r.gf-r.ga>0?'+':''}${r.gf-r.ga}</span><b>${r.pts}</b></div>`}).join('')}</div></div>
@@ -4202,6 +4309,7 @@ function renderCareer(){
     <button class="go" data-act="hub">Start season ${CAR.season}</button>`;
   }
   el.innerHTML=h;if(!CS.keepScroll){el.scrollTop=0;$('career').scrollTop=0}CS.keepScroll=false;
+  if($('formSel'))$('formSel').addEventListener('change',e=>{const v=e.target.value;if(!FORMS[v])return;MS.xiSel=null;CAR.form=v;if(CAR.mode==='manager'){const b=bestXI(CAR.squad,v);CAR.xi=b.xi;CAR.bench=b.bench}else CAR.slot=null;saveCar();CS.keepScroll=true;renderCareer()});
   if(CS.step==='tpick'){fillTake();for(const [id,k] of[['tkQ','q'],['tkPos','pos'],['tkLg','lg']])$(id).addEventListener(k==='q'?'input':'change',e=>{TK[k]=e.target.value;fillTake()})}
   if(CS.step==='mmarket'){fillMarket();const up=()=>{const m=MS.mk;m.q=$('mkQ').value;m.pos=$('mkPos').value;m.lg=$('mkLg').value;m.sort=$('mkSort').value;m.max=$('mkAff').checked?'1':'';m.loan=$('mkLoan').checked?'1':'';fillMarket()};
     for(const id of['mkQ','mkPos','mkLg','mkSort','mkAff','mkLoan'])$(id).addEventListener(id==='mkQ'?'input':'change',up)}
@@ -4271,7 +4379,7 @@ function startCareerMatch(hl){
   if(hl===undefined)hl=!!(G.cm&&G.cm.hl);G.hl=null;
   const nm=nextMatch();if(!nm)return;const f=nm.f,home=f.h===CAR.team,opp=home?f.a:f.h;
   const k=kitsFor(CAR.team,opp);
-  G.cm={nm,fix:f,home,opp,hl:!!hl,sub:!CAR.starter,ms:{g:0,sh:0,sot:0,pa:0,tk:0,sk:0,skf:0,fo:0,yc:0,rc:0},kitA:k.kitA,kitB:k.kitB,diff:diffFor(opp)};
+  G.cm={nm,fix:f,home,opp,hl:!!hl,sub:!CAR.starter,ms:{g:0,sh:0,sot:0,pa:0,tk:0,sk:0,skf:0,fo:0,yc:0,rc:0},kitA:k.kitA,kitB:k.kitB,oppHomes:FORMS[oppForm(opp)].homes,diff:diffFor(opp)};
   $('career').classList.add('hide');
   startMatch({career:true});
 }
