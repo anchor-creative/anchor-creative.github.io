@@ -1490,6 +1490,7 @@ function update(dt,rdt){
     if(G.mode==='practice'){practiceNext();return}
     G.state='play';kickoff(1-G.lastScorer)}}
   if(G.state==='god'){godUpdate(rdt);return}
+  if(G.state==='watch'){wUpdate(dt);return}
   if(G.state==='cross'){crossUpdate(rdt);return}
   if(G.state==='six'){sixUpdate(dt);return}
   if(G.state==='party'){partyUpdate(dt);return}
@@ -2597,7 +2598,8 @@ function useSlot(i){CUR=i;CAR=SLOTS[i]||null;
   // careers saved before Europe existed join their competition this season
   if(CAR&&CAR.eu===undefined&&CAR.fix&&typeof euStart==='function'){try{const lg=LG(CAR.league),rank=lg.teams.filter(n=>!ENG.includes(CAR.league)||(CAR.divs[CAR.league]||[]).includes(n)).sort((a,b)=>TEAMS[b].s-TEAMS[a].s).indexOf(CAR.team)+1;
     const q=euQualify(CAR.league,rank);CAR.eu=q?euStart(q):null;if(CAR.eu){const N=COMPS[q].mds,start=Math.min(N,Math.floor(CAR.md/38*N*0.0));CAR.eu.md=start}
-    if(CAR.mode==='manager'){if(CAR.day==null){const nm=nextMatch();CAR.day=nm?nm.day:0}if(CAR.hlLeft==null)CAR.hlLeft=5}saveCar()}catch(e){console.error(e)}}}
+    if(CAR.mode==='manager'){if(CAR.day==null){const nm=nextMatch();CAR.day=nm?nm.day:0}if(CAR.hlLeft==null)CAR.hlLeft=5}saveCar()}catch(e){console.error(e)}}
+  if(CAR&&CAR.fix&&CAR.cups===undefined&&typeof cupsStart==='function'){try{if(CAR.cupQ===undefined)CAR.cupQ=qlFirst();CAR.cups=cupsStart();saveCar()}catch(e){console.error(e)}}}
 const SKINS=[0xf1c9a5,0xe0ac69,0xc68642,0x8d5524,0x5c3a21,0xffdbac];
 const HAIRS=[0x1b1b1b,0x5a3a1a,0xa0522d,0xe6c76a,0xd94f1e,0x9ca3af,-1];
 const BOOTS=[0x111111,0xffffff,0xf97316,0x22d3ee,0xfacc15,0xec4899];
@@ -2624,6 +2626,7 @@ function newSeason(){
   CAR.table=Object.fromEntries(teams.map(n=>[n,{p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0}]));
   if(CAR.season===1&&CAR.euQ===undefined){const lg=LG(CAR.league),rank=lg.teams.slice().sort((a,b)=>TEAMS[b].s-TEAMS[a].s).indexOf(CAR.team)+1;CAR.euQ=euQualify(CAR.league,rank)}
   CAR.eu=CAR.euQ?euStart(CAR.euQ):null;CAR.euQ=null;CAR.day=baseDay()-6;CAR.hlLeft=5;
+  CAR.ql=null;CAR.preOrder=null;if(CAR.cupQ===undefined)CAR.cupQ=qlFirst();CAR.cups=cupsStart();
 }
 function poisson(l){let L=Math.exp(-l),k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1}
 function simScore(h,a,frac=1){const sh=TEAMS[h].s,sa=TEAMS[a].s;
@@ -2665,7 +2668,7 @@ function seasonEnd(){
     // final order for every English division: yours from the real table, the others simulated
     const order={};
     for(const id of ENG){if(id===CAR.league){order[id]=tab.map(r=>r[0]);continue}
-      order[id]=(CAR.divs[id]||[]).map(n=>[n,TEAMS[n].s*0.6+Math.random()*40]).sort((x,y)=>y[1]-x[1]).map(x=>x[0])}
+      order[id]=CAR.preOrder&&CAR.preOrder[id]?CAR.preOrder[id]:(CAR.divs[id]||[]).map(n=>[n,TEAMS[n].s*0.6+Math.random()*40]).sort((x,y)=>y[1]-x[1]).map(x=>x[0])}
     const ups={},dns={},nd={};CAR.pref=CAR.pref||{};
     for(const id of ENG){const P=PYR[id],o=order[id];ups[id]=P.up&&order[P.up]&&order[P.up].length?o.slice(0,P.nu):[];
       dns[id]=P.dn&&P.dn.every(c=>order[c]&&order[c].length)?o.slice(o.length-P.nd):[];nd[id]=o.filter(n=>!ups[id].includes(n)&&!dns[id].includes(n))}
@@ -2675,14 +2678,14 @@ function seasonEnd(){
         // regional divisions: north or south, back where the club came from if it can
         for(const n of dns[id]){const p=CAR.pref[n]||PREF[n];if(P.dn.includes(p)&&cnt[p]<q){nd[p].push(n);cnt[p]++}else rest.push(n)}
         for(const n of rest){const c=P.dn.find(c=>cnt[c]<q)||P.dn[0];nd[c].push(n);cnt[c]++;CAR.pref[n]=c}}}
-    const P0=PYR[lg0];CAR.divs=nd;for(const id of ENG)if(nd[id].includes(CAR.team))CAR.league=id;
+    const P0=PYR[lg0];qlSeasonEnd(out,order,nd);CAR.divs=nd;for(const id of ENG)if(nd[id].includes(CAR.team))CAR.league=id;
     if(CAR.league!==lg0&&P0.up===CAR.league){out.msg='PROMOTED to '+theLg(CAR.league)+'!';out.up=true}
     else if(CAR.league!==lg0){out.msg='Relegated to '+theLg(CAR.league)+'.'}
     else if(out.pos===1)out.msg='CHAMPIONS!';
   }else if(out.pos===1)out.msg='CHAMPIONS!';
   if(CAR.mode!=='manager'){const cs=CAR.cs||{ap:0,g:0,as:0,motm:0,rs:[]};(CAR.phist=CAR.phist||[]).push({s:CAR.season,club:CAR.team,lg:out.league,pos:out.pos,ap:cs.ap,g:cs.g,as:cs.as,motm:cs.motm,avg:avgR(cs.rs)});CAR.cs={ap:0,g:0,as:0,motm:0,rs:[]}}
   CAR.log.push({s:CAR.season,lg:out.league,pos:out.pos});
-  euSeasonEnd(out,lg0);
+  cupsSeasonEnd(out);euSeasonEnd(out,lg0);
   CAR.season++;newSeason();saveCar();return out;
 }
 
@@ -3171,16 +3174,16 @@ function mgrHub(){
     <div class="ovr"><b>${st}</b><span>TEAM</span><em>${money(C.budget)} to spend</em></div>
     <p class="mini">${C.md>0?`${pos}${['th','st','nd','rd'][pos%10>3||[11,12,13].includes(pos%100)?0:pos%10]} in the table · `:''}${C.squad.length} players · ${FORMS[C.form].n}</p></div></div>
   ${C.lastR?`<div class="box last">Last match: <b>${esc(C.lastR.txt)}</b>${C.lastR.msg?`<br><b>${esc(C.lastR.msg)}</b>`:''}${C.lastR.sc?`<br><small>⚽ ${esc(C.lastR.sc)}</small>`:''}${C.lastR.motm?`<br><small>⭐ Man of the match: ${esc(C.lastR.motm)}</small>`:''}${C.lastR.loan?`<br><small>🔁 ${esc(C.lastR.loan)}</small>`:''}${C.lastR.dev&&C.lastR.dev.length?`<br><small>📈 ${esc(C.lastR.dev.slice(0,4).join(' · '))}${C.lastR.dev.length>4?' …':''}</small>`:''}</div>`:''}
-  <div class="box"${nm&&nm.kind==='eu'?` style="border:2px solid ${COMPS[C.eu.c].col}"`:''}><div class="calbar"><span>📅 ${fmtDay(C.day)}</span><small>${nm?(wait?`Next match in ${wait} day${wait>1?'s':''}`:'Match day!'):''}</small></div>
+  <div class="box"${nm&&nm.kind!=='lg'?` style="border:2px solid ${compOf(nm).col}"`:''}><div class="calbar"><span>📅 ${fmtDay(C.day)}</span><small>${nm?(wait?`Next match in ${wait} day${wait>1?'s':''}`:'Match day!'):''}</small></div>
     <h3>${nm?esc(nm.label)+' · '+fmtDay(nm.day):'Season finished'}</h3>
     ${f?`<p class="fx"><b>${esc(home?C.team:opp)}</b> v <b>${esc(home?opp:C.team)}</b><br><small>${home?'Home':'Away'} · their team ${TEAMS[opp].s} v yours ${st}</small></p>`:'<p class="fx">Season finished</p>'}
     ${nm&&wait?`<button class="go" data-act="adv">${CS.advT?'⏸ Stop':'▶ Advance'} <small style="font-size:.7em">(1 day every second)</small></button>`:`<div class="playrow3"><button class="go" data-act="mplay">Watch</button><button class="go car" data-act="mhl"${C.hlLeft>0?'':' disabled'}>Highlights (${C.hlLeft})</button><button class="go car" data-act="msim">Quick result</button></div><p class="mini">Highlights: you play 7 big chances yourself, including free kicks and penalties. ${C.hlLeft} left this season.</p>`}
     <div class="row2" style="margin-top:10px"><button class="ghost" data-act="mxi">Line-up &amp; formation</button><button class="ghost" data-act="msquad">Squad &amp; development</button><button class="ghost" data-act="mstad">🏟️ Stadium</button><button class="ghost" data-act="mstats">📊 Stats</button><button class="ghost" data-act="mmarket" style="grid-column:1/-1">Transfer market · ${money(C.budget)}</button></div></div>
-  ${bidsBox()}${euBox()}
-  <div class="box"><h3>Upcoming fixtures</h3>${next.length?next.map(x=>{const h=hl(x.o);return `<p class="mini fxl"><span>${fmtDay(x.day)}</span><b>${x.eu?COMPS[C.eu.c].ico+' ':''}${esc(x.o)}</b><span>${x.home?'Home':'Away'}</span><span class="lvl" style="background:${h[1]};color:#111">${h[0]}</span></p>`}).join(''):'<p class="mini">No more fixtures this season.</p>'}</div>
+  ${bidsBox()}${euBox()}${cupsBox()}
+  <div class="box"><h3>Upcoming fixtures</h3>${next.length?next.map(x=>{const h=hl(x.o);return `<p class="mini fxl"><span>${fmtDay(x.day)}</span><b>${x.ico?x.ico+' ':''}${esc(x.o)}</b><span>${x.home?'Home':'Away'}</span><span class="lvl" style="background:${h[1]};color:#111">${h[0]}</span></p>`}).join(''):'<p class="mini">No more fixtures this season.</p>'}</div>
   <div class="box"><h3>${esc(L.name)} table</h3><div class="tbl">${tab.map(([nm,r],i)=>{const zone=zoneOf(C.league,i,n);
       return `<div class="${nm===C.team?'me ':''}${zone}"><span>${i+1}</span><b>${esc(TEAMS[nm].a)}</b><small>${esc(nm)}</small><span>${r.p}</span><span>${r.gf-r.ga>0?'+':''}${r.gf-r.ga}</span><b>${r.pts}</b></div>`}).join('')}</div></div>
-  ${C.log.length?`<div class="box"><h3>Past seasons</h3>${C.log.map(x=>`<p class="mini">Season ${x.s}: ${esc(x.lg)}, finished ${x.pos}${x.eu?' · '+esc(x.eu):''}${x.bonus?` · bonus ${money(x.bonus)}`:''}</p>`).join('')}</div>`:''}
+  ${C.log.length?`<div class="box"><h3>Past seasons</h3>${C.log.map(x=>`<p class="mini">Season ${x.s}: ${esc(x.lg)}, finished ${x.pos}${x.eu?' · '+esc(x.eu):''}${x.cups?' · '+esc(x.cups):''}${x.bonus?` · bonus ${money(x.bonus)}`:''}</p>`).join('')}</div>`:''}
   <div class="row2"><button class="ghost" data-act="back">Menu &amp; settings</button><button class="ghost" data-act="toSlots">Switch career</button></div>`}
 function mgrXI(){const C=CAR;fixXI();const slots=FORMS[C.form].slots;
   return `<h1>Line-up</h1><p class="sub">Tap a player in the team, then who should replace them. ${Math.round(teamStrength())} team rating.</p>
@@ -3259,6 +3262,7 @@ function mgrAfterStart(){
   mine.forEach((p,i)=>{p.sq=cm.on[i]});
   const os=bestXI(squadOf(cm.opp),CAR.form),osq=squadOf(cm.opp);theirs.forEach((p,i)=>{const q=osq.find(x=>x.id===os.xi[i]);p.sqName=q?q.name:''});
   G.mate=cm.mate;G.diff=cm.diff;
+  if(cm.wq){wInit();return}
   if(cm.hl){CAR.hlLeft=Math.max(0,(CAR.hlLeft??5)-1);cm.takers=hlTakers();saveCar();hlInit();return}
   G.sixAt=null;G.mspeed=3;
   $('touch').classList.add('hide');$('mgrBar').classList.add('on');mgrBar();
@@ -3291,7 +3295,7 @@ function finishMgrMatchday(f,hs,as,played,sc,msg,nm){const C=CAR;
   const motm=mgrTrack(f,hs,as,played,sc);
   C.apps++;
   const dev=developSquad(played),lb=loansBack(false),nb=newBids();
-  C.lastR={txt:`${nm&&nm.kind==='eu'?COMPS[C.eu.c].a+': ':''}${f.h} ${hs}-${as} ${f.a}`,sc:sc.filter(s=>s.mine).map(s=>s.n+' '+s.m+"'"+(s.a?' ('+s.a+')':'')).join(', '),dev,msg,motm,loan:lb.concat(nb).join(' · ')};
+  C.lastR={txt:`${nm&&nm.kind!=='lg'?compOf(nm).a+': ':''}${f.h} ${hs}-${as} ${f.a}`,sc:sc.filter(s=>s.mine).map(s=>s.n+' '+s.m+"'"+(s.a?' ('+s.a+')':'')).join(', '),dev,msg,motm,loan:lb.concat(nb).join(' · ')};
   saveCar();
   $('hud').classList.add('hide');$('over').classList.add('hide');
   CS.step='hub';if(!nextMatch()){CS.seasonOut=mgrSeasonEnd();CS.step='season'}
@@ -3302,7 +3306,7 @@ function mgrQuick(){const C=CAR,nm=nextMatch();if(!nm)return;const f=nm.f;fixXI(
   sc.sort((x,y)=>x.m-y.m);
   let hs=home?my:th,as=home?th:my;if(nm.kind==='eu'&&nm.label.includes('Final')&&hs===as){if(Math.random()<0.5+(st-os)*0.02){if(home)hs++;else as++}else{if(home)as++;else hs++}}
   const msg=recordMyResult(nm,hs,as);
-  finishMgrMatchday(f,hs,as,new Set(C.xi),sc,msg,nm);showQuickHl(f,hs,as,sc,nm)}
+  finishMgrMatchday(f,hs,as,new Set(C.xi),sc,msg,nm)}
 function mgrSeasonEnd(){const old=CAR.league,oldTeamSeason=CAR.season;
   CAR.ss=CAR.ss||[];CAR.ss.push({s:CAR.season,lg:LG(CAR.league).name,rows:CAR.squad.filter(p=>p.ap).map(p=>[p.name,p.pos,p.ap||0,p.g||0,p.as||0,p.cs||0,p.motm||0])});if(CAR.ss.length>40)CAR.ss.shift();
   const out=seasonEnd(),lb=loansBack(true),lo=loanedBack();CAR.bids=[];
@@ -3526,49 +3530,201 @@ $('carIn').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
   else if(a==='bidno'){CAR.bids.splice(+v,1);saveCar();CS.keepScroll=true;renderCareer()}
   else if(a==='tl'){setStatus(v);CS.keepScroll=true;renderCareer()}});
 
-/* ---------- quick result: read the highlights (goals, cards, saves, misses) ---------- */
-function pickW(L,f){const w=L.map(f),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t,i=0;while(i<L.length-1&&r>w[i]){r-=w[i];i++}return L[i]}
-function quickEvents(f,hs,as,sc){const C=CAR,home=f.h===C.team,opp=home?f.a:f.h,mine=C.xi.map(byId).filter(Boolean),them=squadOf(opp).slice().sort((a,b)=>b.ovr-a.ovr).slice(0,11);
-  const side=m=>m?(home?0:1):(home?1:0),out=[],used=new Set(sc.map(s=>s.m));
-  const freeMin=(lo,hi)=>{let m;for(let k=0;k<40;k++){m=Math.round(rnd(lo,hi));if(!used.has(m))break}used.add(m);return m};
+/* ---------- quick result: commentary or watchable highlights, with up to 3 subs at half time ---------- */
+const QM_SUBS=3;
+function qmStrength(Q){return xiRating(Q.on,CAR.form)+4+(Q.home?myStad().lvl*0.3:0)}
+function qmNew(mode){const C=CAR,nm=nextMatch();if(!nm)return null;fixXI();const f=nm.f,home=f.h===C.team,opp=home?f.a:f.h;
+  const Q={mode,nm,f,home,opp,on:C.xi.slice(),bench:C.bench.slice(),offs:[],subsLeft:QM_SUBS,ev:[],sc:[],score:[0,0],half:0,n:0,done:false};
+  qmHalf(Q);return Q}
+// one half at a time, so subs at half time change the second half
+function qmHalf(Q){const C=CAR,half=++Q.half,st=qmStrength(Q),os=TEAMS[Q.opp].s,lo=half===1?1:46,hi=half===1?45:90;
+  const my=poisson((1.35*Math.exp((st-os)/16)+0.1)/2),th=poisson((1.05*Math.exp((os-st)/16)+0.1)/2);
+  const mine=Q.on.map(byId).filter(Boolean),them=squadOf(Q.opp).slice().sort((a,b)=>b.ovr-a.ovr).slice(0,11);
+  const used=new Set(Q.ev.map(e=>e.m)),fm=(a,b)=>{let m;for(let k=0;k<40;k++){m=Math.round(rnd(a,b));if(!used.has(m))break}used.add(m);return m};
   const att=L=>L.filter(p=>p.pos!=='GK'),gk=L=>L.find(p=>p.pos==='GK')||L[0];
   const shooter=L=>pickW(att(L),p=>p.a.sho+(['ST','LW','RW','CAM'].includes(p.pos)?25:0));
-  // goals: ours from the result, theirs with real names from their squad
-  for(const s of sc){const pen=!s.a&&Math.random()<0.25;out.push({m:s.m,t:side(true),k:'goal',n:s.n,a:s.a||'',pen})}
-  const theirs=home?as:hs;for(let i=0;i<theirs;i++){const s=shooter(them),a=Math.random()<0.7?pickW(att(them).filter(p=>p!==s),p=>p.a.pas+20):null;
-    out.push({m:freeMin(2,90),t:side(false),k:'goal',n:s.name,a:a?a.name:'',pen:!a&&Math.random()<0.25})}
-  // chances that didn't go in
-  const ch=(L,G,mineSide)=>{const s=shooter(L),r=Math.random();
-    out.push({m:freeMin(3,89),t:side(mineSide),k:r<0.42?'save':r<0.56?'post':r<0.6?'pensave':'miss',n:s.name,g:gk(G).name})};
-  const nMy=2+Math.round(Math.random()*3+(teamStrength()-TEAMS[opp].s)/10),nTh=2+Math.round(Math.random()*3+(TEAMS[opp].s-teamStrength())/10);
-  for(let i=0;i<Math.max(1,nMy);i++)ch(mine,them,true);for(let i=0;i<Math.max(1,nTh);i++)ch(them,mine,false);
-  // cards
-  for(const [L,m] of [[mine,true],[them,false]]){const n=Math.random()<0.25?0:1+(Math.random()<0.5?1:0)+(Math.random()<0.2?1:0);
-    const bk=new Set();for(let i=0;i<n;i++){const p=pickW(att(L).filter(q=>!bk.has(q)),p=>p.a.def+20);bk.add(p);out.push({m:freeMin(8,90),t:side(m),k:'yellow',n:p.name})}
-    if(Math.random()<0.05){const p=pickW(att(L),p=>p.a.def+20);out.push({m:freeMin(30,88),t:side(m),k:'red',n:p.name})}}
+  const helper=(L,s)=>Math.random()<0.72?pickW(att(L).filter(p=>p!==s),p=>p.a.pas+p.a.dri*0.6+(['CAM','CM','LW','RW','LM','RM'].includes(p.pos)?25:0)):null;
+  const out=[];
+  for(let i=0;i<my;i++){const s=shooter(mine),a=helper(mine,s),pen=!a&&Math.random()<0.25,m=fm(lo+1,hi);
+    out.push({m,mine:true,k:'goal',n:s.name,id:s.id,a:a?a.name:'',pen});Q.sc.push({n:s.name,id:s.id,m,mine:true,a:a?a.name:'',aid:a?a.id:null})}
+  for(let i=0;i<th;i++){const s=shooter(them),a=helper(them,s);out.push({m:fm(lo+1,hi),mine:false,k:'goal',n:s.name,a:a?a.name:'',pen:!a&&Math.random()<0.25})}
+  const ch=(L,G,mn)=>{const s=shooter(L),r=Math.random();out.push({m:fm(lo+2,hi-1),mine:mn,k:r<0.42?'save':r<0.56?'post':r<0.6?'pensave':'miss',n:s.name,id:mn?s.id:null,g:gk(G).name})};
+  const nMy=Math.max(1,Math.round(1+Math.random()*2+(st-os)/14)),nTh=Math.max(1,Math.round(1+Math.random()*2+(os-st)/14));
+  for(let i=0;i<nMy;i++)ch(mine,them,true);for(let i=0;i<nTh;i++)ch(them,mine,false);
+  Q.booked=Q.booked||new Set();
+  for(const [L,mn] of [[mine,true],[them,false]]){const n=Math.random()<0.4?0:1+(Math.random()<0.3?1:0);
+    for(let i=0;i<n;i++){const c=att(L).filter(q=>!Q.booked.has(q.name));if(!c.length)break;const p=pickW(c,p=>p.a.def+20);Q.booked.add(p.name);out.push({m:fm(lo+5,hi),mine:mn,k:'yellow',n:p.name,id:mn?p.id:null})}
+    if(Math.random()<0.03){const p=pickW(att(L),p=>p.a.def+20);out.push({m:fm(lo+10,hi),mine:mn,k:'red',n:p.name,id:mn?p.id:null})}}
   out.sort((a,b)=>a.m-b.m);
-  const res=[];let h=0,a=0,ht=false;
-  for(const e of out){if(!ht&&e.m>45){res.push({m:45,k:'ht',s:[h,a]});ht=true}if(e.k==='goal'){if(e.t===0)h++;else a++}e.s=[h,a];res.push(e)}
-  if(!ht)res.push({m:45,k:'ht',s:[h,a]});res.push({m:90,k:'ft',s:[h,a]});return res}
+  for(const e of out){if(e.k==='goal'){if(e.mine)Q.score[0]++;else Q.score[1]++}e.s=Q.score.slice();Q.ev.push(e)}
+  if(half===2&&Q.nm.kind==='eu'&&Q.nm.label.includes('Final')&&Q.score[0]===Q.score[1]){
+    // a final can't end level: someone wins it in extra time
+    const win=Math.random()<0.5+(st-os)*0.02,L=win?mine:them,s=shooter(L);
+    if(win){Q.score[0]++;Q.sc.push({n:s.name,id:s.id,m:118,mine:true,a:'',aid:null})}else Q.score[1]++;
+    Q.ev.push({m:118,mine:win,k:'goal',n:s.name,id:win?s.id:null,a:'',pen:false,et:true,s:Q.score.slice()})}
+  Q.ev.push({m:half===1?45:90,k:half===1?'ht':'ft',s:Q.score.slice()})}
+function qmFinish(Q){if(Q.done)return;Q.done=true;const [m,t]=Q.score,hs=Q.home?m:t,as=Q.home?t:m;
+  const msg=recordMyResult(Q.nm,hs,as);Q.msg=msg;finishMgrMatchday(Q.f,hs,as,new Set(Q.on.concat(Q.offs)),Q.sc,msg,Q.nm);
+  Q.next=CS.step;CS.qm=Q;CS.step='mqhl';renderCareer()}
+// half-time subs (shared by both ways of watching)
+function qmSub(Q,slot,id){if(Q.subsLeft<=0||!Q.bench.includes(id))return;const old=Q.on[slot];Q.on[slot]=id;Q.bench=Q.bench.filter(x=>x!==id);Q.offs.push(old);Q.subsLeft--}
+function pickW(L,f){const w=L.map(f),t=w.reduce((a,b)=>a+b,0);let r=Math.random()*t,i=0;while(i<L.length-1&&r>w[i]){r-=w[i];i++}return L[i]}
 const QICO={goal:'⚽',yellow:'🟨',red:'🟥',save:'🧤',post:'🥅',miss:'❌',pensave:'🧤',ht:'⏸️',ft:'🏁'};
-function qText(e){const n=esc(e.n||'');return e.k==='goal'?`<b>GOAL! ${n}</b>${e.pen?' (penalty)':e.a?` <small>assist ${esc(e.a)}</small>`:''}`
+function qText(e){const n=esc(e.n||'');return e.k==='goal'?`<b>GOAL! ${n}</b>${e.et?' (extra time)':e.pen?' (penalty)':e.a?` <small>assist ${esc(e.a)}</small>`:''}`
   :e.k==='yellow'?`Yellow card for ${n}`:e.k==='red'?`<b>RED CARD! ${n} is sent off</b>`:e.k==='save'?`Great save by ${esc(e.g)} from ${n}’s shot`
   :e.k==='post'?`${n} hits the post!`:e.k==='pensave'?`${esc(e.g)} saves a penalty from ${n}!`:e.k==='miss'?`${n} fires wide`:e.k==='ht'?`<b>Half time</b>`:`<b>Full time</b>`}
-function showQuickHl(f,hs,as,sc,nm){stopQhl();CS.qhl={f,ev:quickEvents(f,hs,as,sc),n:0,next:CS.step,lab:nm&&nm.kind==='eu'?COMPS[CAR.eu.c].n:nm&&nm.kind==='lg'?LG(CAR.league).name:''};CS.step='mqhl';renderCareer();
-  CS.qhlT=setInterval(()=>{const Q=CS.qhl;if(!Q||CS.step!=='mqhl'){stopQhl();return}Q.n++;if(Q.n>=Q.ev.length)stopQhl();CS.keepScroll=true;renderCareer();const el=$('qhlEnd');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})},850)}
+const qPlain=e=>qText(e).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&#39;/g,"'").replace(/&quot;/g,'"');
+// the commentary feed
+function qmTimer(){stopQhl();CS.qhlT=setInterval(()=>{const Q=CS.qm;if(!Q||CS.step!=='mqhl'||Q.done){stopQhl();return}
+  const e=Q.ev[Q.n];if(e&&(e.k==='ht'||e.k==='ft')){stopQhl();if(e.k==='ft')qmFinish(Q);return}
+  Q.n++;const e2=Q.ev[Q.n];if(e2&&e2.k==='ft'){stopQhl();qmFinish(Q);return}
+  CS.keepScroll=true;renderCareer();const el=$('qhlEnd');if(el)el.scrollIntoView({block:'nearest',behavior:'smooth'})},850)}
 function stopQhl(){clearInterval(CS.qhlT);CS.qhlT=null}
-function mgrQhl(){const Q=CS.qhl,f=Q.f,shown=Q.ev.slice(0,Q.n+1),last=shown[shown.length-1],done=Q.n>=Q.ev.length-1,T=n=>TEAMS[n];
+function qmPick(){const C=CAR,nm=nextMatch(),f=nm.f;
+  return `<h1>Quick result</h1><p class="sub">${esc(f.h)} v ${esc(f.a)} · ${nm.kind==='lg'?esc(LG(C.league).name):esc(nm.label)}</p>
+  <button class="prow" data-act="qmgo" data-v="c" style="padding:16px 12px"><b class="po" style="font-size:22px">🎙️</b><span class="nm2"><b>Commentary</b><small>Read what happens, moment by moment. Quick.</small></span></button>
+  <button class="prow" data-act="qmgo" data-v="w" style="padding:16px 12px"><b class="po" style="font-size:22px">📺</b><span class="nm2"><b>Watchable highlights</b><small>The same moments, but you watch each one on the pitch: the free kicks, the saves, the goals. Slower.</small></span></button>
+  <p class="mini">Either way you can make up to ${QM_SUBS} subs at half time.</p>
+  <button class="ghost wide" data-act="hub">Back</button>`}
+function qmSubsHtml(Q){const slots=FORMS[CAR.form].slots,sel=CS.qsel;
+  return `<div class="box"><h3>Half-time subs (${Q.subsLeft} left)</h3><p class="mini">Tap a player on the pitch, then the sub to bring on.</p>
+  ${Q.on.map((id,i)=>{const p=byId(id),v=posOvr(p,slots[i]);return `<button class="prow${sel===i?' on':''}" data-act="qso" data-v="${i}"><b class="po">${slots[i]}</b><span class="nm2">${esc(p.name)}<small>${p.pos} · ${p.age} yrs</small></span><b class="rv" style="color:${ovrCol(v)}">${v}</b><span class="pt">${sel===i?'coming off':''}</span></button>`}).join('')}
+  <h3 style="margin-top:10px">Bench</h3>${Q.bench.length?Q.bench.map(id=>{const p=byId(id);if(!p)return'';const v=sel!=null?posOvr(p,slots[sel]):p.ovr;return `<button class="prow" data-act="qsi" data-v="${esc(id)}"${sel==null||Q.subsLeft<=0?' disabled':''}><b class="po">SUB</b><span class="nm2">${esc(p.name)}<small>${p.pos} · ${p.age} yrs</small></span><b class="rv" style="color:${ovrCol(v)}">${v}</b><span class="pt">${sel!=null&&Q.subsLeft>0?'bring on':''}</span></button>`}).join(''):'<p class="mini">No one on the bench.</p>'}</div>`}
+function mgrQhl(){const Q=CS.qm,f=Q.f,shown=Q.ev.slice(0,Q.n+1),last=shown[shown.length-1],T=n=>TEAMS[n],cur=last.s;
+  const hs=Q.home?cur[0]:cur[1],as=Q.home?cur[1]:cur[0],atHT=last.k==='ht'&&!Q.done;
   const badge=n=>`<span class="lvl" style="background:${hex6(T(n).c1)};color:${T(n).c1===0xffffff?'#111':'#fff'}">${esc(T(n).a)}</span>`;
-  return `<h1>Match highlights</h1><p class="sub">${esc(Q.lab)}${done?' · full time':' · '+last.m+'′'}</p>
-  <div class="box last" style="text-align:center;font-size:20px">${badge(f.h)} <b>${esc(f.h)}</b> <b style="font-size:28px;margin:0 8px">${last.s[0]} - ${last.s[1]}</b> <b>${esc(f.a)}</b> ${badge(f.a)}</div>
-  <div class="box">${shown.map(e=>`<div class="qev${e.k==='goal'?' g':''}${e.t===1?' r':''}"><span class="qm">${e.m}′</span><span class="qi">${QICO[e.k]}</span><span>${e.t!==undefined?`<small>${esc(e.t===0?f.h:f.a)}</small>`:''}${qText(e)}</span></div>`).join('')}<i id="qhlEnd"></i></div>
-  ${done?'<button class="go" data-act="qhlok">Continue</button>':'<button class="ghost wide" data-act="qhlskip">Skip to full time</button>'}`}
+  return `<h1>${Q.mode==='w'?'Match highlights':'Commentary'}</h1><p class="sub">${esc(compOf(Q.nm).n)}${Q.done?' · full time':atHT?' · half time':' · '+last.m+'′'}</p>
+  <div class="box last" style="text-align:center;font-size:20px">${badge(f.h)} <b>${esc(f.h)}</b> <b style="font-size:28px;margin:0 8px">${hs} - ${as}</b> <b>${esc(f.a)}</b> ${badge(f.a)}</div>
+  <div class="box">${shown.map(e=>`<div class="qev${e.k==='goal'?' g':''}${e.k==='goal'&&!e.mine?' r':''}"><span class="qm">${e.m}′</span><span class="qi">${QICO[e.k]}</span><span>${e.mine!==undefined?`<small>${esc(e.mine?CAR.team:Q.opp)}</small>`:''}${qText(e)}</span></div>`).join('')}<i id="qhlEnd"></i></div>
+  ${atHT?qmSubsHtml(Q)+'<button class="go" data-act="qm2">▶ Second half</button>':Q.done?(Q.msg?'<div class="box last"><b>'+esc(Q.msg)+'</b></div>':'')+'<button class="go" data-act="qhlok">Continue</button>':'<button class="ghost wide" data-act="qhlskip">Skip to full time</button>'}`}
 document.head.insertAdjacentHTML('beforeend',`<style>.qev{display:grid;grid-template-columns:2.6em 1.8em 1fr;gap:6px;align-items:center;padding:7px 2px;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px;animation:qin .35s ease}
 .qev small{display:block;font-size:11px;opacity:.6}.qev.g{background:rgba(74,222,128,.12);border-radius:8px}.qev.g.r{background:rgba(248,113,113,.12)}.qm{font-weight:800;opacity:.75}.qi{font-size:18px}
-@keyframes qin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}</style>`);
-$('carIn').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
-  if(a==='qhlskip'){stopQhl();CS.qhl.n=CS.qhl.ev.length-1;CS.keepScroll=true;renderCareer()}
-  else if(a==='qhlok'){stopQhl();CS.step=CS.qhl.next||'hub';CS.qhl=null;renderCareer()}});
+@keyframes qin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+#wBar{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:40;display:none;gap:6px}#wBar.on{display:flex}
+#wBar button{background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:8px 10px;font:800 13px system-ui}</style>`);
+document.body.insertAdjacentHTML('beforeend','<div id="wBar"><button data-w="next">⏭ Next</button><button data-w="end">⏩ Skip to the end</button></div>');
+$('carIn').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act,v=b.dataset.v,Q=CS.qm;
+  if(a==='qmgo'){stopAdv();const q=qmNew(v);if(!q)return;CS.qm=q;CS.qsel=null;if(v==='w'){wStart(q);return}CS.step='mqhl';renderCareer();qmTimer()}
+  else if(a==='qso'){CS.qsel=CS.qsel===+v?null:+v;CS.keepScroll=true;renderCareer()}
+  else if(a==='qsi'&&Q&&CS.qsel!=null){qmSub(Q,CS.qsel,v);CS.qsel=null;CS.keepScroll=true;renderCareer()}
+  else if(a==='qm2'&&Q){CS.qsel=null;qmHalf(Q);Q.n++;CS.keepScroll=true;renderCareer();qmTimer()}
+  else if(a==='qhlskip'&&Q){stopQhl();const h=Q.ev.findIndex((e,i)=>i>=Q.n&&(e.k==='ht'||e.k==='ft'));Q.n=h;if(Q.ev[h].k==='ft')qmFinish(Q);else{CS.keepScroll=true;renderCareer()}}
+  else if(a==='qhlok'){stopQhl();CS.step=(Q&&Q.next)||'hub';CS.qm=null;renderCareer()}});
+/* ---------- watchable highlights: each moment acted out on the pitch, same result as the commentary ---------- */
+function wStart(Q){const C=CAR,f=Q.f,home=Q.home,opp=Q.opp,k=kitsFor(C.team,opp);
+  G.cm={nm:Q.nm,fix:f,home,opp,mgr:true,hl:false,wq:Q,sub:false,ms:{g:0,sh:0,sot:0,pa:0,tk:0,sk:0,skf:0,fo:0,yc:0,rc:0},kitA:k.kitA,kitB:k.kitB,
+    diff:aiAt(clamp((TEAMS[opp].s-60)/30,0,1)),mate:aiAt(0.5),homes:FORMS[C.form].homes,subsLeft:Q.subsLeft,on:Q.on,bench:Q.bench,offs:Q.offs,ht:false,sc:[]};
+  $('career').classList.add('hide');startMatch({career:true})}
+function wInit(){const Q=G.cm.wq;$('touch').classList.add('hide');$('mgrBar').classList.remove('on');$('wBar').classList.add('on');
+  G.score=[0,0];updateScore();G.state='watch';G.w={Q,i:-1,ph:'',t:0,dur:0};wNext()}
+const W_LAB={goal:'Chance!',save:'Chance!',post:'Chance!',miss:'Chance!',pensave:'Penalty!',yellow:'Foul!',red:'Foul!'};
+function wNext(){const W=G.w;if(!W)return;W.i++;const Q=W.Q,e=Q.ev[W.i];if(!e){wEnd();return}
+  clearWall();G.netB=null;for(const p of players){p.vx=p.vz=0;p.dive=0;p.slide=0;p.fallen=0;p.jump=0;p.stun=0}
+  G.clock=Math.min(e.m,90)/90*G.match;W.t=0;W.e=e;
+  if(e.k==='ht'||e.k==='ft'){W.ph=e.k;W.dur=e.k==='ht'?1.6:2.2;showHl(e.k==='ht'?'Half time':'Full time',`${G.lab[0]} ${G.score[0]}-${G.score[1]} ${G.lab[1]}`,'');sfx.whistle(e.k==='ft'?3:2);return}
+  wSetup(e);W.ph='card';W.dur=1.5;
+  const kind=W.kind==='fk'?'Free kick':W.kind==='pen'?'Penalty':W.kind==='cross'?'Cross':W.kind==='foul'?'Foul':W.kind==='edge'?'Edge of the box':'Attack';
+  showHl(`${e.m}′ · ${e.mine?G.lab[0]:G.lab[1]}`,`${kind} · ${e.k==='yellow'||e.k==='red'?'':e.n}`.replace(/ · $/,''),`${G.lab[0]} ${G.score[0]}-${G.score[1]} ${G.lab[1]}`)}
+// put everyone in place for this moment
+function wSetup(e){const W=G.w,card=e.k==='yellow'||e.k==='red';
+  const A=card?(e.mine?1:0):(e.mine?0:1),D=1-A,dir=A===0?1:-1,side=Math.random()<0.5?-1:1;
+  const P=(x,d)=>({x:clamp(x*dir,-HW+1,HW-1),z:dir*(HL-d)});   // x across, d = metres out from the goal being attacked
+  const att=players.filter(p=>p.team===A&&!p.gk),def=players.filter(p=>p.team===D&&!p.gk),gk=keepers[D];
+  let kind=card?'foul':e.k==='pensave'||e.pen?'pen':e.et?'attack':Math.random()<0.22?'fk':Math.random()<0.25?'cross':Math.random()<0.45?'edge':'attack';
+  W.kind=kind;W.A=A;W.dir=dir;W.side=side;
+  // the named player: our squad ids on our meshes, their names on theirs
+  const findMine=id=>players.find(p=>p.team===0&&p.sq===id);
+  let sh;if(card){sh=e.mine?(findMine(e.id)||def[0]):def[0];if(!e.mine)sh.sqName=e.n}
+  else{sh=e.mine?(findMine(e.id)||att[0]):att[0];if(!e.mine)sh.sqName=e.n}
+  if(sh.gk)sh=card?def[0]:att[0];
+  const place=(p,q)=>{p.x=q.x;p.z=q.z;p.face=dir>0?0:PI};
+  gk.x=0;gk.z=dir*(HL-0.9);gk.face=dir>0?PI:0;const myK=keepers[A];myK.x=0;myK.z=-dir*(HL-0.9);myK.face=dir>0?0:PI;
+  let start,spot,mates=[],opps=[];
+  if(kind==='fk'){spot=P(rnd(-12,12),rnd(19,26));start=P(spot.x*dir+side*1.2,(HL-Math.abs(spot.z))+2.2);mates=[P(-7,12),P(7,12),P(0,16)];opps=[P(-3,6),P(3,6),P(12,8)]}
+  else if(kind==='pen'){spot=P(0,11);start=P(0,13.5);mates=[P(-9,21),P(9,21),P(0,23)];opps=[P(-11,21),P(11,21),P(4,24)]}
+  else if(kind==='cross'){spot=P(rnd(-2.5,2.5),rnd(8,11));start=P(spot.x*dir+rnd(-4,4),18);W.crosser=att.find(p=>p!==sh);mates=[P(side*17,16)];opps=[P(spot.x*dir+1,9),P(-2,6),P(spot.x*dir-2,12)]}
+  else if(kind==='edge'){spot=P(rnd(-6,6),17);start=P(spot.x*dir+rnd(-5,5),28);mates=[P(-12,13),P(12,14)];opps=[P(spot.x*dir+1.5,13),P(spot.x*dir-2,11),P(0,7)]}
+  else if(kind==='foul'){spot=P(rnd(-10,10),rnd(18,30));start=P(spot.x*dir+rnd(-6,6),spot.z*dir>0?HL-Math.abs(spot.z)+14:40);mates=[P(-14,28),P(12,30)];opps=[P(spot.x*dir+4,14),P(-6,12)]}
+  else{spot=P(rnd(-7,7),rnd(13,17));start=P(spot.x*dir+rnd(-6,6),32);mates=[P(-12,18),P(12,20)];opps=[P(spot.x*dir+rnd(-3,3),24),P(spot.x*dir-4,14),P(3,8)]}
+  // the attackers: shooter (or the player fouled) and helpers; for a foul, the booked player is a defender
+  const runner=card?att[0]:sh;place(runner,start);
+  att.filter(p=>p!==runner).forEach((p,i)=>place(p,i<mates.length?mates[i]:P(rnd(-HW+5,HW-5),rnd(20,45))));
+  def.filter(p=>p!==(card?sh:null)).forEach((p,i)=>place(p,i<opps.length?opps[i]:P(rnd(-HW+5,HW-5),rnd(8,40))));
+  if(card){place(sh,P(spot.x*dir+side*5,(HL-Math.abs(spot.z))-4));sh.face=Math.atan2(runner.x-sh.x,runner.z-sh.z)}
+  if(kind==='cross'&&W.crosser)place(W.crosser,P(side*18,14));
+  for(const p of players){p.vx=p.vz=0}
+  W.sh=sh;W.runner=runner;W.start={x:runner.x,z:runner.z};W.spot=spot;W.gk=gk;
+  ball.owner=null;ball.held=false;ball.vx=ball.vy=ball.vz=0;
+  if(kind==='fk'||kind==='pen'){ball.x=spot.x;ball.z=spot.z;ball.y=BR;if(kind==='fk'&&dir>0)makeWall(spot)}
+  else if(kind==='cross'){ball.x=W.crosser.x;ball.z=W.crosser.z+dir*0.6;ball.y=BR}
+  else{ball.x=runner.x;ball.z=runner.z+dir*0.6;ball.y=BR}
+  // where the ball ends up, decided by what happened in the commentary
+  const gl=dir*HL,ks=Math.random()<0.5?-1:1;let T,keeperTo;
+  if(e.k==='goal'){T={x:ks*rnd(GW/2-1.3,GW/2-0.4),y:rnd(0.3,2),z:gl+dir*0.4};keeperTo=-ks*rnd(0.6,1.6)}
+  else if(e.k==='save'||e.k==='pensave'){T={x:ks*rnd(0.6,2.6),y:rnd(0.4,1.7),z:gl-dir*0.6};keeperTo=T.x}
+  else if(e.k==='post'){T={x:ks*GW/2,y:rnd(0.5,2.1),z:gl};keeperTo=-ks*rnd(0,0.8)}
+  else if(e.k==='miss'){T=Math.random()<0.6?{x:ks*(GW/2+rnd(0.8,3)),y:rnd(0.3,2),z:gl+dir*0.5}:{x:ks*rnd(0,3),y:GH+rnd(0.6,2.5),z:gl+dir*0.5};keeperTo=ks*rnd(0.3,1.2)}
+  W.T=T;W.keeperTo=keeperTo;
+  if(e.mine&&!card){const p=byId(e.id);if(p)toast('',0.01)}}
+function wEase(u){return u*u*(3-2*u)}
+function wUpdate(dt){const W=G.w;if(!W)return;W.t+=dt;const e=W.e,dir=W.dir;
+  for(const p of players){if(p.fallen>0)p.fallen-=dt;if(p.slide>0)p.slide-=dt;if(p.jump<0)p.jump=0}
+  if(W.ph==='ht'){if(W.t>=W.dur){W.ph='subs';$('hlCard').classList.remove('on');G.cm.subsLeft=W.Q.subsLeft;openSubs(true)}return}
+  if(W.ph==='subs'){W.Q.subsLeft=G.cm.subsLeft;qmHalf(W.Q);mgrStrengthNow();wNext();return}   // back from the subs screen
+  if(W.ph==='ft'){if(W.t>=W.dur)wEnd();return}
+  const r=W.runner,sh=W.sh,gk=W.gk,k=W.kind;
+  if(W.ph==='card'){if(W.t>=W.dur){$('hlCard').classList.remove('on');W.ph='run';W.t=0;W.dur=k==='fk'||k==='pen'?1.1:k==='cross'?1.5:1.7;
+      W.from={x:r.x,z:r.z};const to=k==='fk'||k==='pen'?{x:W.spot.x,z:W.spot.z-dir*0.8}:W.spot;W.to=to;if(k==='cross'){W.cfrom={x:W.crosser.x,z:W.crosser.z}}}return}
+  if(W.ph==='run'){const u=Math.min(1,W.t/W.dur),ee=wEase(u);
+    if(k==='cross'){const c=W.crosser;if(u<0.45){const v=u/0.45;c.x=W.cfrom.x+(0-W.cfrom.x)*0.15*v;c.z=W.cfrom.z+dir*2*v;ball.x=c.x;ball.z=c.z+dir*0.6;c.vx=0;c.vz=dir*4}
+        else{c.vx=c.vz=0;const v=(u-0.45)/0.55;if(!W.crossed){W.crossed=1;sfx.kick(0.7);W.cb={x:ball.x,z:ball.z}}ball.x=W.cb.x+(W.spot.x-W.cb.x)*v;ball.z=W.cb.z+(W.spot.z-W.cb.z)*v;ball.y=BR+Math.sin(v*PI)*5+v*1.1}
+      r.x=W.from.x+(W.to.x-W.from.x)*ee;r.z=W.from.z+(W.to.z-W.from.z)*ee;r.vx=(W.to.x-W.from.x)/W.dur*1.4;r.vz=(W.to.z-W.from.z)/W.dur*1.4}
+    else{r.x=W.from.x+(W.to.x-W.from.x)*ee;r.z=W.from.z+(W.to.z-W.from.z)*ee;r.vx=(W.to.x-W.from.x)/W.dur*1.3;r.vz=(W.to.z-W.from.z)/W.dur*1.3;r.face=Math.atan2(W.to.x-W.from.x,W.to.z-W.from.z)||r.face;
+      if(k!=='fk'&&k!=='pen'){ball.x=r.x+Math.sin(r.face)*0.55;ball.z=r.z+Math.cos(r.face)*0.55;ball.y=BR}}
+    // defenders close in, keeper sets himself
+    for(const p of players)if(p.team!==W.A&&!p.gk&&p!==sh){const dx=r.x-p.x,dz=r.z-p.z,d=hyp(dx,dz);if(d>2.5&&d<16&&k!=='pen'&&k!=='fk'){p.vx=dx/d*3.2;p.vz=dz/d*3.2;p.x+=p.vx*dt;p.z+=p.vz*dt;p.face=Math.atan2(dx,dz)}else{p.vx=p.vz=0}}
+    if(k==='foul'){const dx=r.x-sh.x,dz=r.z-sh.z,d=hyp(dx,dz);sh.face=Math.atan2(dx,dz);if(d>1.1){sh.vx=dx/d*7;sh.vz=dz/d*7;sh.x+=sh.vx*dt;sh.z+=sh.vz*dt}
+      if(u>=1||d<1.3){W.ph='out';W.t=0;W.dur=2.6;sh.slide=0.7;sh.vx=sh.vz=0;r.fallen=1.6;r.vx=r.vz=0;sfx.tackle&&sfx.tackle();sfx.whistle(1);ball.x=r.x+Math.sin(r.face)*2;ball.z=r.z+Math.cos(r.face)*2}
+      return}
+    gk.face=Math.atan2(ball.x-gk.x,ball.z-gk.z);
+    if(u>=1){W.ph='fly';W.t=0;W.dur=k==='fk'?1.15:k==='pen'?0.55:0.8;W.S={x:ball.x,y:ball.y,z:ball.z};r.vx=r.vz=0;G.kickAnim=0;r.lunge=0.3;sfx.kick(1);
+      const T=W.T,mx=(W.S.x+T.x)/2,mz=(W.S.z+T.z)/2;W.C={x:mx+(k==='fk'?W.side*3:0),y:Math.max(W.S.y,T.y)+(k==='fk'?3.2:k==='cross'?0.5:1.2),z:mz};gk.diveFrom=gk.x;if(G.wall)G.wall.jump=0.5}
+    return}
+  if(W.ph==='fly'){const u=Math.min(1,W.t/W.dur),S=W.S,C=W.C,T=W.T,q=1-u;
+    ball.x=q*q*S.x+2*q*u*C.x+u*u*T.x;ball.y=Math.max(BR,q*q*S.y+2*q*u*C.y+u*u*T.y);ball.z=q*q*S.z+2*q*u*C.z+u*u*T.z;ballMesh.rotation.x+=dt*30;
+    // the keeper: late and the wrong way for a goal, right there for a save
+    const late=e.k==='goal'?0.45:0.25;if(u>late){const v=Math.min(1,(u-late)/(1-late));gk.x=gk.diveFrom+(W.keeperTo-gk.diveFrom)*v;gk.dive=Math.min(1,v*1.4);gk.diveY=W.T.y}
+    for(const p of players)if(p!==gk){p.vx*=0.9;p.vz*=0.9}
+    if(u>=1){W.ph='out';W.t=0;W.dur=2.4;W.B={x:ball.x,y:ball.y,z:ball.z};
+      if(e.k==='goal'){if(e.mine)G.score[0]++;else G.score[1]++;updateScore();bigText('GOAL!');sfx.roar(true);bulge(dir);for(const p of players)if(p.team===W.A&&!p.gk&&hyp(p.x-ball.x,p.z-ball.z)<30)p.jump=0.6;W.dur=3}
+      else if(e.k==='post'){sfx.post();sfx.ooh()}else if(e.k==='miss'){sfx.ooh()}else{sfx.ooh();toast('Saved!',1.4)}}
+    return}
+  if(W.ph==='out'){const u=Math.min(1,W.t/0.9),B=W.B;
+    if(k==='foul'){if(!W.carded&&W.t>0.9){W.carded=1;bigText(e.k==='red'?'🟥 RED CARD':'🟨 YELLOW CARD');showHl(`${e.m}′ · ${e.k==='red'?'Red card':'Yellow card'}`,e.n,'')}}
+    else if(e.k==='goal'){ball.x=B.x;ball.y=Math.max(BR,B.y-u*B.y);ball.z=B.z+dir*u*0.8}
+    else if(e.k==='save'||e.k==='pensave'){ball.x=B.x+W.side*u*3;ball.y=Math.max(BR,B.y+Math.sin(u*PI)*1.2-u*B.y);ball.z=B.z-dir*u*4}
+    else if(e.k==='post'){ball.x=B.x-Math.sign(B.x||1)*u*3;ball.y=Math.max(BR,B.y*(1-u));ball.z=B.z-dir*u*7}
+    else{ball.z=B.z+dir*u*5;ball.y=Math.max(BR,B.y-u)}
+    if(W.t>=W.dur){$('hlCard').classList.remove('on');gk.dive=0;wNext()}}}
+function wCam(rdt){const W=G.w;if(!W||!W.runner){tvCam(rdt);return}
+  const dir=W.dir,foc=W.ph==='fly'||W.ph==='out'?ball:W.runner,gz=dir*HL;
+  let p,l;if(W.kind==='foul'){p={x:foc.x+5,y:3.4,z:foc.z-dir*7};l={x:foc.x,y:0.8,z:foc.z}}
+  else{p={x:foc.x+W.side*3.2,y:3.1,z:foc.z-dir*6.5};l={x:foc.x*0.6,y:0.9,z:foc.z+dir*Math.min(10,Math.abs(gz-foc.z)*0.5)}}
+  if(W.ph==='out'&&W.kind!=='foul'){p={x:W.T.x*0.5+W.side*4,y:2.6,z:gz-dir*7.5};l={x:W.T.x*0.7,y:1,z:gz}}
+  const c=G.wc||(G.wc={p:{...p},l:{...l}}),s=W.ph==='card'&&W.t<0.05?1:Math.min(1,rdt*3);
+  for(const a of['x','y','z']){c.p[a]+=(p[a]-c.p[a])*s;c.l[a]+=(l[a]-c.l[a])*s}
+  camera.position.set(c.p.x,c.p.y,c.p.z);camera.lookAt(c.l.x,c.l.y,c.l.z);fpLeg.visible=false;if($('viewBtn'))$('viewBtn').style.visibility='hidden';$('touch').classList.add('hide')}
+function wEnd(){const W=G.w;if(!W)return;const Q=W.Q;G.w=null;G.wc=null;$('wBar').classList.remove('on');$('hlCard').classList.remove('on');clearWall();
+  Q.subsLeft=G.cm.subsLeft;$('hud').classList.add('hide');$('subs').classList.add('hide');G.career=false;G.mgr=false;G.state='menu';
+  Q.n=Q.ev.length-1;qmFinish(Q)}
+$('wBar').addEventListener('click',e=>{const b=e.target.closest('[data-w]');const W=G.w;if(!b||!W||G.state!=='watch')return;
+  if(b.dataset.w==='next'&&!['ht','ft','subs'].includes(W.ph)){$('hlCard').classList.remove('on');wGoalNow(W);wNext()}
+  else if(b.dataset.w==='end'){// play out the rest straight away: score every goal still to come, then full time
+    const Q=W.Q;wGoalNow(W);for(let i=W.i+1;i<Q.ev.length;i++){const e=Q.ev[i];if(e.k==='ht'){W.i=i-1;wNext();return}if(e.k==='goal'){if(e.mine)G.score[0]++;else G.score[1]++}}
+    updateScore();W.i=Q.ev.length-2;wNext()}});
+// skipping a goal clip still counts the goal
+function wGoalNow(W){const e=W.e;if(e&&e.k==='goal'&&!(W.ph==='out'||W.ph==='ft'||W.ph==='ht'||W.ph==='subs')){if(e.mine)G.score[0]++;else G.score[1]++;updateScore()}}
+
 /* ---------- European competitions (Champions League, Europa League, Conference League) ---------- */
 const COMPS={
   cl:{n:'Champions League',a:'UCL',col:'#1e40af',mds:8,dow:3,join:18.6,win:2.1,draw:0.7,ko:{r16:11,qf:12.5,sf:15,f:18.5,w:25},ico:'⭐'},
@@ -3615,13 +3771,136 @@ function euMine(){const C=CAR,eu=C.eu;if(!eu||eu.done||eu.out)return null;const 
   let agg='';if(L===1){const g=t.legs[0];const mine=g[0]===me?g[1]:g[2],th=g[0]===me?g[2]:g[1];agg=` · first leg ${mine}-${th}`}
   return{kind:'eu',day:euDay(R.round,L,0),h,a,f:{h,a,hs:null,as:null},label:`${c.n} · ${RND[R.round]}${fin?'':L===0?', 1st leg':', 2nd leg'}${agg}`,tie:t}}
 function lgNext(){const f=myFixture();if(!f)return null;return{kind:'lg',day:lgDay(CAR.md),h:f.h,a:f.a,f,label:`${LG(CAR.league).name} · matchday ${CAR.md+1} of ${CAR.fix.length}`}}
-function nextMatch(){const a=lgNext(),b=CAR.eu?euMine():null;if(!a)return b;if(!b)return a;return b.day<a.day?b:a}
+/* ---------- domestic cups: FA Cup, Carabao Cup, and the Qualifier League for non-league champions ---------- */
+const EFLD=['pl','ch','l1','l2'],QLG=['nl','nln','nls','ist','spc','sps','npl'];
+const CUPS={fa:{n:'FA Cup',a:'FA Cup',ico:'🏆',col:'#e11d48'},efl:{n:'Carabao Cup',a:'Carabao Cup',ico:'🥤',col:'#22c55e'}};
+const QLC={n:'Qualifier League',a:'Qualifier League',ico:'🎟️',col:'#a855f7'};
+// the real 2026-27 rounds: w = weeks after the first league Saturday, d = days after that Saturday, pay = prize money (£m) for winning / losing the tie
+const CUPR={efl:[
+  {r:'p',n:'Preliminary round',w:0,d:-6,pay:[0,0]},{r:'r1',n:'First round',w:0,d:-3,pay:[0,0]},{r:'r2',n:'Second round',w:1,d:3,pay:[0,0]},
+  {r:'r3',n:'Third round',w:4,d:3,pay:[0.01,0]},{r:'r4',n:'Fourth round',w:10,d:3,pay:[0.015,0]},{r:'qf',n:'Quarter-finals',w:17,d:3,pay:[0.025,0]},
+  {r:'sf',n:'Semi-finals',w:21,d:3,w2:24,legs:2,pay:[0.025,0]},{r:'f',n:'Final',w:31,d:1,pay:[0.1,0.05]}],
+ fa:[
+  {r:'r1',n:'First round',w:12,d:1,pay:[0.04775,0.0158]},{r:'r2',n:'Second round',w:16,d:1,pay:[0.0795,0.0212]},{r:'r3',n:'Third round',w:21,d:1,pay:[0.1215,0.0265]},
+  {r:'r4',n:'Fourth round',w:26,d:1,pay:[0.127,0]},{r:'r5',n:'Fifth round',w:29,d:1,pay:[0.2385,0]},{r:'qf',n:'Quarter-finals',w:33,d:1,pay:[0.477,0]},
+  {r:'sf',n:'Semi-finals',w:36,d:1,pay:[1.06,0.53]},{r:'f',n:'Final',w:40,d:0,pay:[2.12,1.06]}]};
+const DV=id=>(CAR.divs&&CAR.divs[id])||[];
+const ordn=p=>p+(['th','st','nd','rd'][p%10>3||[11,12,13].includes(p%100)?0:p%10]);
+const cupRName=(c,r)=>(CUPR[c].find(x=>x.r===r)||{n:''}).n;
+function cupDay(c,ri,leg){const R=CUPR[c][ri];return baseDay()+7*(leg&&R.w2?R.w2:R.w)+R.d}
+function compOf(nm){if(!nm||nm.kind==='lg')return{n:LG(CAR.league).name,a:'',ico:'',col:''};if(nm.kind==='eu')return COMPS[CAR.eu.c];if(nm.kind==='cup')return CUPS[nm.c];return QLC}
+// who joins each round
+function cupEnter(cup,ri){const c=cup.c,r=CUPR[c][ri].r,me=CAR.team,Q=cup.q,S=n=>TEAMS[n].s;
+  const pl=DV('pl').slice().sort((a,b)=>S(b)-S(a));
+  if(c==='efl'){const weak=DV('l2').slice().sort((a,b)=>S(a)-S(b))[0];
+    if(r==='p')return Q&&weak?[Q,weak]:[];
+    if(r==='r1')return DV('ch').concat(DV('l1'),DV('l2')).filter(n=>!(Q&&n===weak));
+    // clubs in Europe join a round later
+    let top=pl.slice(0,8);if(CAR.eu&&pl.includes(me)&&!top.includes(me))top=top.slice(0,7).concat(me);
+    if(r==='r2')return pl.filter(n=>!top.includes(n));if(r==='r3')return top;return[]}
+  if(r==='r1'){const non=QLG.flatMap(id=>DV(id)).filter(n=>n!==me&&n!==Q).sort((a,b)=>S(b)-S(a)).slice(0,Q?31:32);return DV('l1').concat(DV('l2'),Q?[Q]:[],non)}
+  if(r==='r3')return pl.concat(DV('ch'));return[]}
+function cupRound(cup,ri){const pool=(cup.carry||[]).concat(cupEnter(cup,ri)).sort(()=>Math.random()-0.5);cup.carry=[];
+  if(pool.length%2){let bi=0;pool.forEach((n,i)=>{if(TEAMS[n].s>TEAMS[pool[bi]].s)bi=i});cup.carry.push(pool.splice(bi,1)[0])}
+  const ties=[];for(let i=0;i<pool.length;i+=2)ties.push({a:pool[i],b:pool[i+1],legs:[],w:null});cup.ri=ri;cup.ties=ties}
+// play the rounds you aren't in (up to a date), then make the next draw
+function cupSettle(cup,upto){const me=CAR.team;
+  for(let g=0;g<20&&!cup.done;g++){const Rs=CUPR[cup.c],R=Rs[cup.ri],last=cup.ri===Rs.length-1;
+    if(cup.ties.some(t=>(t.a===me||t.b===me)&&!t.w))return;
+    if(upto!=null&&cupDay(cup.c,cup.ri,R.legs===2?1:0)>upto)return;
+    for(const t of cup.ties)if(!t.w)simTie(t,(R.legs||1)===1);
+    cup.hist.push({ri:cup.ri,ties:cup.ties});
+    if(last){cup.done=true;cup.winner=cup.ties.length?cup.ties[0].w:cup.carry[0];return}
+    cup.carry=(cup.carry||[]).concat(cup.ties.map(t=>t.w));cupRound(cup,cup.ri+1)}}
+function cupStart(c,q){const cup={c,q,ri:0,ties:[],carry:[],hist:[],out:null,done:false,winner:null,prize:0};cupRound(cup,0);
+  // a career already part-way through the season goes straight through any round that's already been played
+  const C=CAR,me=C.team,now=C.md>0?lgDay(Math.min(C.md,C.fix.length-1))-1:-Infinity;
+  for(let g=0;g<20&&!cup.done;g++){const R=CUPR[c][cup.ri];if(cupDay(c,cup.ri,R.legs===2?1:0)>now)break;
+    const t=cup.ties.find(t=>(t.a===me||t.b===me)&&!t.w);if(t){t.w=me;t.auto=true}cupSettle(cup,now)}
+  return cup}
+function cupsStart(){const C=CAR,me=C.team;if(!C.divs)return null;const inE=EFLD.some(id=>DV(id).includes(me)),q=C.cupQ&&QLG.some(id=>DV(id).includes(C.cupQ))?C.cupQ:null;
+  if(!inE&&q!==me)return null;return{fa:cupStart('fa',q),efl:cupStart('efl',q)}}
+function cupMine(c){const cup=CAR.cups&&CAR.cups[c],me=CAR.team;if(!cup||cup.done||cup.out)return null;
+  const R=CUPR[c][cup.ri],t=cup.ties.find(t=>(t.a===me||t.b===me)&&!t.w);if(!t)return null;const two=R.legs===2,L=t.legs.length,fin=R.r==='f';
+  const h=two?(L===0?t.b:t.a):t.a,a=h===t.a?t.b:t.a;let agg='';
+  if(two&&L===1){const g=t.legs[0];const mine=g[0]===me?g[1]:g[2],th=g[0]===me?g[2]:g[1];agg=` · first leg ${mine}-${th}`}
+  return{kind:'cup',c,day:cupDay(c,cup.ri,L),h,a,f:{h,a,hs:null,as:null},label:`${CUPS[c].n} · ${R.n}${two?(L===0?', 1st leg':', 2nd leg'):''}${fin?' at Wembley':''}${agg}`,tie:t}}
+function payCup(cup,v){if(CAR.mode!=='manager'||!v)return;cup.prize=Math.round((cup.prize+v)*1e4)/1e4;CAR.budget=Math.round((CAR.budget+v)*1e4)/1e4}
+function cupRecord(nm,hs,as){const C=CAR,c=nm.c,cup=C.cups[c],Rs=CUPR[c],R=Rs[cup.ri],t=nm.tie,me=C.team,fin=R.r==='f',nm2=CUPS[c].n;t.legs.push([nm.h,hs,as]);
+  if(t.legs.length<(R.legs||1))return'';decideTie(t);let msg;
+  if(t.w===me){const nx=Rs[cup.ri+1];msg=fin?`🏆 ${nm2.toUpperCase()} WINNERS!`:`Through to the ${nx.r==='f'?nm2+' final':nx.n.toLowerCase()+' of the '+nm2}!`;if(t.pens)msg='Won on penalties! '+msg;payCup(cup,R.pay[0])}
+  else{msg=(t.pens?'Lost on penalties. ':'')+(fin?`Beaten in the ${nm2} final.`:`Out of the ${nm2} in the ${R.n.toLowerCase()}.`);cup.out=R.r;payCup(cup,R.pay[1])}
+  return msg}
+// the Qualifier League: the champions of the National League and every league down to the Isthmian Premier, one game against each other
+function qlSim(T){return T.map(n=>[n,TEAMS[n].s+Math.random()*12]).sort((x,y)=>y[1]-x[1]).map(x=>x[0])}
+function qlFirst(){if(!CAR.divs)return null;const ch=QLG.map(id=>DV(id).filter(n=>n!==CAR.team).map(n=>[n,TEAMS[n].s*0.6+Math.random()*40]).sort((x,y)=>y[1]-x[1])[0]).filter(Boolean).map(x=>x[0]);return qlSim(ch)[0]||null}
+function qlDay(k){return baseDay()+7*38+3+4*k}
+function qlEnsure(){const C=CAR;if(C.ql&&C.ql.s===C.season)return C.ql;
+  if(!C.fix||C.md<C.fix.length||!QLG.includes(C.league)||!C.divs||!C.table)return null;const tab=sortedTable();if(!tab.length||tab[0][0]!==C.team)return null;
+  C.preOrder={};for(const id of QLG)if(id!==C.league)C.preOrder[id]=DV(id).map(n=>[n,TEAMS[n].s*0.6+Math.random()*40]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
+  const T=QLG.map(id=>id===C.league?C.team:C.preOrder[id][0]).filter(Boolean),A=T.concat(T.length%2?[null]:[]),n=A.length,rounds=[];
+  for(let r=0;r<n-1;r++){const md=[];for(let i=0;i<n/2;i++){const x=A[i],y=A[n-1-i];if(x&&y)md.push((r+i)%2?[x,y]:[y,x])}rounds.push(md);A.splice(1,0,A.pop())}
+  C.ql={s:C.season,teams:T,fix:rounds,res:rounds.map(md=>md.map(()=>null)),md:0,done:false};return C.ql}
+function qlSimRound(ql){const d=ql.md;ql.fix[d].forEach(([h,a],k)=>{if(!ql.res[d][k])ql.res[d][k]=simScore(h,a)});ql.md++;if(ql.md>=ql.fix.length)ql.done=true}
+function qlMine(){const ql=qlEnsure();if(!ql)return null;const me=CAR.team;
+  while(!ql.done){const k=ql.fix[ql.md].findIndex(p=>p.includes(me));
+    if(k>=0){const[h,a]=ql.fix[ql.md][k];return{kind:'ql',day:qlDay(ql.md),h,a,f:{h,a,hs:null,as:null},label:`Qualifier League · round ${ql.md+1} of ${ql.fix.length}`,k}}
+    qlSimRound(ql)}
+  return null}
+function qlTable(ql){const t={};ql.teams.forEach(n=>t[n]={n,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
+  ql.fix.forEach((md,d)=>md.forEach(([h,a],k)=>{const r=ql.res[d][k];if(!r)return;const H=t[h],A=t[a];H.p++;A.p++;H.gf+=r[0];H.ga+=r[1];A.gf+=r[1];A.ga+=r[0];
+    if(r[0]>r[1]){H.w++;H.pts+=3;A.l++}else if(r[0]<r[1]){A.w++;A.pts+=3;H.l++}else{H.d++;A.d++;H.pts++;A.pts++}}));
+  return Object.values(t).sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||TEAMS[y.n].s-TEAMS[x.n].s)}
+function qlRecord(nm,hs,as){const ql=CAR.ql;ql.res[ql.md][nm.k]=[hs,as];qlSimRound(ql);qlMine();if(!ql.done)return'';
+  const pos=qlTable(ql).findIndex(r=>r.n===CAR.team)+1;
+  return pos===1?'🎟️ QUALIFIER LEAGUE WINNERS! You’re in the FA Cup and the Carabao Cup next season!':`Finished ${ordn(pos)} in the Qualifier League.`}
+function qlSeasonEnd(out,order,nd){const C=CAR;let qt;
+  if(C.ql&&C.ql.s===C.season){while(!C.ql.done)qlSimRound(C.ql);qt=qlTable(C.ql).map(r=>r.n);const p=qt.indexOf(C.team)+1;out.ql='Qualifier League: '+(p===1?'WINNERS 🎟️':ordn(p))}
+  else qt=qlSim(QLG.map(id=>order[id]&&order[id][0]).filter(Boolean));
+  // a champion who's been promoted into the EFL is in the cups anyway, so the place goes to the next club down
+  const non=new Set(QLG.flatMap(id=>nd[id]||[]));C.cupQ=qt.find(n=>non.has(n))||null;
+  if(C.cupQ&&C.cupQ===C.team)out.cupNext='Next season: FA Cup and Carabao Cup!'}
+function cupsSeasonEnd(out){const C=CAR;if(!C.cups)return;const parts=[];
+  for(const k of ['fa','efl']){const cup=C.cups[k];if(!cup)continue;
+    for(let g=0;g<20&&!cup.done;g++){const R=CUPR[k][cup.ri],t=cup.ties.find(t=>(t.a===C.team||t.b===C.team)&&!t.w);if(t){simTie(t,(R.legs||1)===1);if(t.w!==C.team)cup.out=R.r}cupSettle(cup)}
+    parts.push(CUPS[k].n+': '+(cup.winner===C.team?'WINNERS 🏆':cup.out==='f'?'runners-up':cup.out?cupRName(k,cup.out).toLowerCase():'—'))}
+  out.cups=parts.join(' · ');const L=C.log[C.log.length-1];if(L)L.cups=out.cups}
+function tieTxt(t){if(t.auto)return `${esc(t.a)} v ${esc(t.b)} <small>(${esc(t.w)} through)</small>`;if(!t.legs.length)return `${esc(t.a)} v ${esc(t.b)}`;
+  return t.legs.map(([h,x,y])=>`${esc(h)} ${x}-${y} ${esc(h===t.a?t.b:t.a)}`).join(', ')+(t.pens?` <small>(${esc(t.w)} win on penalties)</small>`:'')}
+function cupsBox(){const C=CAR;let h='';
+  if(C.cups){for(const k of ['fa','efl']){const cup=C.cups[k];if(!cup)continue;const cd=CUPS[k],m=cupMine(k),R=CUPR[k][cup.ri];
+      const st=cup.done?(cup.winner===C.team?'🏆 WINNERS!':'Winners: '+esc(cup.winner)):cup.out?(cup.out==='f'?'Runners-up':'Knocked out in the '+esc(cupRName(k,cup.out).toLowerCase())):m?esc(R.n):cup.carry.includes(C.team)?'Bye into the next round':esc(R.n)+' · your club joins in a later round';
+      h+=`<div class="box eubox" style="border-color:${cd.col}"><h3>${cd.ico} ${cd.n}</h3><p class="mini"><b>${st}</b>${m?` · next: ${esc(m.h===C.team?m.a:m.h)} (${R.r==='f'?'Wembley':m.h===C.team?'H':'A'}), ${fmtDay(m.day)}`:''}${C.mode==='manager'&&cup.prize?` · prize money ${money(cup.prize)}`:''}</p></div>`}
+    h+='<button class="ghost wide" data-act="cups" style="margin:-4px 0 12px">Cup draws &amp; results</button>'}
+  const ql=C.ql&&C.ql.s===C.season?C.ql:null;
+  if(ql){const p=qlTable(ql).findIndex(r=>r.n===C.team)+1;h+=`<div class="box eubox" style="border-color:${QLC.col}"><h3>${QLC.ico} Qualifier League</h3><p class="mini">You won the league, so you’re in the Qualifier League with the other champions. <b>${ql.md?ordn(p)+' after '+ql.md+' round'+(ql.md>1?'s':''):'Not started'}</b>. Win it to play in the FA Cup and the Carabao Cup next season.</p><button class="ghost wide" data-act="cups">Qualifier League table</button></div>`}
+  else if(!C.cups&&ENG.includes(C.league)&&QLG.includes(C.league))h+=`<div class="box"><h3>${QLC.ico} Cups</h3><p class="mini">Win the ${esc(LG(C.league).name)} to reach the Qualifier League. Its winner plays in the FA Cup and the Carabao Cup the next season.${C.cupQ?` This season’s Qualifier League winners: <b>${esc(C.cupQ)}</b>.`:''}</p></div>`;
+  return h}
+function cupsScreen(){const C=CAR,me=C.team;let h='<h1>Cups</h1>';
+  const ql=C.ql&&C.ql.s===C.season?C.ql:null;
+  if(ql){h+=`<div class="box" style="border:2px solid ${QLC.col}"><h3>${QLC.ico} Qualifier League</h3><p class="mini">The champions of the National League, National League North and South, Isthmian Premier, Southern Central, Southern South and Northern Premier. The winners go into the FA Cup and the Carabao Cup.</p><div class="tbl">${qlTable(ql).map((r,i)=>`<p class="mini fxl"${r.n===me?' style="font-weight:800;color:#ffd23f"':''}><span>${i+1}</span><b>${esc(r.n)}</b><span>P${r.p} ${r.gf}-${r.ga}</span><span>${r.pts} pts</span></p>`).join('')}</div></div>`}
+  if(C.cups)for(const k of ['fa','efl']){const cup=C.cups[k];if(!cup)continue;const cd=CUPS[k];
+    const path=cup.hist.map(x=>({ri:x.ri,t:x.ties.find(t=>t.a===me||t.b===me)})).filter(x=>x.t);const curMine=cup.ties.find(t=>(t.a===me||t.b===me));
+    if(curMine&&!cup.hist.some(x=>x.ties===cup.ties))path.push({ri:cup.ri,t:curMine});
+    const show=cup.done?cup.hist[cup.hist.length-1]:{ri:cup.ri,ties:cup.ties};
+    h+=`<div class="box" style="border:2px solid ${cd.col}"><h3>${cd.ico} ${cd.n}</h3>
+      <p class="mini"><b>${cup.done?(cup.winner===me?'🏆 WINNERS!':'Winners: '+esc(cup.winner)):cup.out?'Knocked out':'Still in it!'}</b>${C.mode==='manager'&&cup.prize?` · prize money ${money(cup.prize)}`:''}</p>
+      ${path.length?'<h3 style="margin-top:8px">Your cup run</h3>'+path.map(x=>`<p class="mini"><b>${esc(CUPR[k][x.ri].n)}:</b> ${tieTxt(x.t)}${x.t.w?(x.t.w===me?' ✅':' ❌'):''}</p>`).join(''):'<p class="mini">Your club hasn’t played yet.</p>'}
+      ${show&&show.ties&&show.ties.length?`<h3 style="margin-top:8px">${esc(CUPR[k][show.ri].n)}${cup.done?'':' draw'}</h3>`+show.ties.map(t=>`<p class="mini"${t.a===me||t.b===me?' style="font-weight:800;color:#ffd23f"':''}>${tieTxt(t)}</p>`).join(''):''}
+      ${cup.carry.length&&!cup.done?`<p class="mini">Bye: ${cup.carry.map(esc).join(', ')}</p>`:''}</div>`}
+  h+='<button class="go" data-act="hub">Back</button>';return h}
+function nextMatch(){const C=CAR,c=[lgNext(),C.eu?euMine():null,qlMine()].filter(Boolean);let d0=Infinity;for(const m of c)d0=Math.min(d0,m.day);
+  if(C.cups)for(const k of ['fa','efl']){const cup=C.cups[k];if(cup){cupSettle(cup,d0);const m=cupMine(k);if(m)c.push(m)}}
+  let best=null;for(const m of c)if(!best||m.day<best.day)best=m;return best}
 function upcoming(n){const C=CAR,out=[];for(let k=C.md;k<C.fix.length;k++){const g=C.fix[k].find(x=>x.h===C.team||x.a===C.team);if(g)out.push({day:lgDay(k),o:g.h===C.team?g.a:g.h,home:g.h===C.team,tag:'MD '+(k+1)})}
-  const eu=C.eu;if(eu&&!eu.done&&!eu.out){const c=COMPS[eu.c];if(eu.stage==='lp')for(let d=eu.md;d<c.mds;d++){const p=eu.pairs[d].find(([h,a])=>eu.teams[h]===C.team||eu.teams[a]===C.team);out.push({day:euDay('lp',0,d),o:eu.teams[p[0]]===C.team?eu.teams[p[1]]:eu.teams[p[0]],home:eu.teams[p[0]]===C.team,tag:c.a,eu:1})}
-    else{const m=euMine();if(m)out.push({day:m.day,o:m.h===C.team?m.a:m.h,home:m.h===C.team,tag:c.a+' '+RND[eu.ko.round].replace('Round of ','R').replace('Quarter-finals','QF').replace('Semi-finals','SF'),eu:1})}}
+  const eu=C.eu;if(eu&&!eu.done&&!eu.out){const c=COMPS[eu.c];if(eu.stage==='lp')for(let d=eu.md;d<c.mds;d++){const p=eu.pairs[d].find(([h,a])=>eu.teams[h]===C.team||eu.teams[a]===C.team);out.push({day:euDay('lp',0,d),o:eu.teams[p[0]]===C.team?eu.teams[p[1]]:eu.teams[p[0]],home:eu.teams[p[0]]===C.team,tag:c.a,eu:1,ico:c.ico})}
+    else{const m=euMine();if(m)out.push({day:m.day,o:m.h===C.team?m.a:m.h,home:m.h===C.team,tag:c.a+' '+RND[eu.ko.round].replace('Round of ','R').replace('Quarter-finals','QF').replace('Semi-finals','SF'),eu:1,ico:c.ico})}}
+  for(const k of ['fa','efl']){const m=C.cups&&cupMine(k);if(m)out.push({day:m.day,o:m.h===C.team?m.a:m.h,home:m.h===C.team,tag:CUPS[k].a,ico:CUPS[k].ico})}
+  {const m=qlMine();if(m)out.push({day:m.day,o:m.h===C.team?m.a:m.h,home:m.h===C.team,tag:'QL',ico:QLC.ico})}
   return out.sort((x,y)=>x.day-y.day).slice(0,n)}
 function recordMyResult(nm,hs,as){const C=CAR;
   if(nm.kind==='lg'){addResult(nm.f,hs,as);for(const o of C.fix[C.md])if(o!==nm.f&&o.hs===null){const[x,y]=simScore(o.h,o.a);addResult(o,x,y)}C.md++;return ''}
+  if(nm.kind==='cup')return cupRecord(nm,hs,as);if(nm.kind==='ql')return qlRecord(nm,hs,as);
   return euRecord(nm,hs,as)}
 function payEU(v){if(CAR.mode!=='manager'||!v)return;CAR.eu.prize=Math.round((CAR.eu.prize+v)*10)/10;CAR.budget=Math.round((CAR.budget+v)*10)/10}
 function decideTie(t,fin){let ga=0,gb=0;for(const[h,x,y]of t.legs){if(h===t.a){ga+=x;gb+=y}else{gb+=x;ga+=y}}
@@ -3663,6 +3942,7 @@ function euSeasonEnd(out,lg0){const C=CAR;let q=euQualify(lg0,out.pos);
   if(C.eu){euSettle();if(!C.eu.done){C.eu.out=C.eu.out||'lp';euSettle()}out.eu=euResultText(C.eu);
     const fin=EUFIN[C.eu.c],nm=COMPS[C.eu.c].n;if(C.eu.winner===C.team)out.euFin=[fin[0],'winning the '+nm];else if(C.eu.out==='f')out.euFin=[fin[1],'reaching the '+nm+' final'];
     if(C.eu.winner===C.team&&(C.eu.c==='cl'||C.eu.c==='el')&&TOPL().includes(C.league))q='cl'}
+  if(C.cups){const rk={cl:3,el:2,ecl:1},bt=(a,b)=>(rk[a]||0)>=(rk[b]||0)?a:b;if(C.cups.fa&&C.cups.fa.winner===C.team)q=bt(q,'el');if(C.cups.efl&&C.cups.efl.winner===C.team)q=bt(q,'ecl')}
   if(!TOPL().includes(C.league))q=null;
   C.euQ=q;out.next=q?`Next season: ${COMPS[q].n}!`:'';
   const L=C.log[C.log.length-1];if(L&&out.eu)L.eu=out.eu}
@@ -3782,6 +4062,7 @@ function renderCareer(){
     <div class="grp"><p>Your name</p><input id="cName" maxlength="12" value="${esc(CS.draft.name)}" placeholder="e.g. NOAH" autocomplete="off"></div>
     <button class="go" data-act="toLeague">Pick your club</button><button class="ghost wide" data-act="toSlots">Back to saves</button>`;
   }else if(CS.step==='hub'&&CAR&&CAR.mode==='manager'){h=mgrHub();
+  }else if(CS.step==='cups'){h=cupsScreen();
   }else if(CS.step==='eu'){h=euScreen();
   }else if(CS.step==='mxi'){h=mgrXI();
   }else if(CS.step==='msquad'){h=mgrSquad();
@@ -3790,6 +4071,7 @@ function renderCareer(){
   }else if(CS.step==='mneg'){h=mgrNeg();
   }else if(CS.step==='mhlpick'){h=mgrHlPick();
   }else if(CS.step==='mqhl'){h=mgrQhl();
+  }else if(CS.step==='mqpick'){h=qmPick();
   }else if(CS.step==='mstad'){h=mgrStad();
   }else if(CS.step==='mstats'){h=mgrStats();
   }else if(CS.step==='pstats'){h=pStats();
@@ -3823,19 +4105,19 @@ function renderCareer(){
     <div class="box"><h3>Your stats ${C.pts?`<span class="pts">${C.pts} point${C.pts>1?'s':''} to spend</span>`:''}</h3>
       ${STATK.map(([k,lab,why])=>`<div class="st"><span>${lab}</span><i><b style="width:${C.stats[k]}%"></b></i><em>${C.stats[k]}</em>${C.pts&&C.stats[k]<99?`<button data-act="up" data-v="${k}" aria-label="Add a point to ${lab}">+</button>`:'<u></u>'}</div>`).join('')}
       <p class="mini">Score 8 or more in a match to earn points. 9+ earns extra.</p><button class="ghost wide" data-act="pstats" style="margin-top:8px">📊 My season &amp; career stats</button></div>
-    <div class="box"${nm&&nm.kind==='eu'?` style="border:2px solid ${COMPS[C.eu.c].col}"`:''}><h3>${nm?esc(nm.label)+' · '+fmtDay(nm.day):'Season finished'}</h3>
+    <div class="box"${nm&&nm.kind!=='lg'?` style="border:2px solid ${compOf(nm).col}"`:''}><h3>${nm?esc(nm.label)+' · '+fmtDay(nm.day):'Season finished'}</h3>
       ${f?`<p class="fx"><b>${esc(home?C.team:opp)}</b> v <b>${esc(home?opp:C.team)}</b><br><small>${home?'Home':'Away'} · ${C.starter?'You’re starting!':'You’re on the bench, ready to come on'}</small><br><small>Opponent: <span class="lvl" style="background:${hardLabel(opp)[1]};color:#111">${hardLabel(opp)[0]}</span> <span style="opacity:.7">(${esc(TEAMS[opp].a)} ${TEAMS[opp].s} v ${esc(TEAMS[C.team].a)} ${TEAMS[C.team].s})</span></small></p>`:'<p class="fx">Season finished</p>'}
       <div class="playrow"><button class="go" data-act="play">Play match</button><button class="go car" data-act="hl">Play highlights</button></div><p class="mini">Highlights: you play just 7 big chances, including free kicks and penalties. Everything else is simulated.</p></div>
-    ${euBox()}
+    ${euBox()}${cupsBox()}
     <div class="box"><h3>${esc(L.name)} table</h3><div class="tbl">${tab.map(([nm,r],i)=>{const zone=zoneOf(C.league,i,n);
       return `<div class="${nm===C.team?'me ':''}${zone}"><span>${i+1}</span><b>${esc(TEAMS[nm].a)}</b><small>${esc(nm)}</small><span>${r.p}</span><span>${r.gf-r.ga>0?'+':''}${r.gf-r.ga}</span><b>${r.pts}</b></div>`}).join('')}</div></div>
-    ${C.log.length?`<div class="box"><h3>Past seasons</h3>${C.log.map(x=>`<p class="mini">Season ${x.s}: ${esc(x.lg)}, finished ${x.pos}${x.eu?' · '+esc(x.eu):''}</p>`).join('')}</div>`:''}
+    ${C.log.length?`<div class="box"><h3>Past seasons</h3>${C.log.map(x=>`<p class="mini">Season ${x.s}: ${esc(x.lg)}, finished ${x.pos}${x.eu?' · '+esc(x.eu):''}${x.cups?' · '+esc(x.cups):''}</p>`).join('')}</div>`:''}
     <div class="row2"><button class="ghost" data-act="back">Menu &amp; settings</button><button class="ghost" data-act="toSlots">Switch career</button></div>`;
   }else if(CS.step==='season'){
     const S=CS.seasonOut;
     h=`<h1>Season ${S.season} over</h1><div class="fs">${S.pos}${['th','st','nd','rd'][S.pos%10>3||[11,12,13].includes(S.pos%100)?0:S.pos%10]}</div>
     <p class="sub">${esc(S.league)}${S.msg?'<br><b class="big2">'+esc(S.msg)+'</b>':''}</p>
-    <p class="mini">Top three: ${S.top.map(esc).join(', ')}</p>${S.eu?`<p class="mini"><b>${esc(S.eu)}</b></p>`:''}${S.next?`<p class="mini"><b>${esc(S.next)}</b></p>`:''}${S.money?`<p class="mini"><b>${esc(S.money)}</b></p>`:''}
+    <p class="mini">Top three: ${S.top.map(esc).join(', ')}</p>${S.eu?`<p class="mini"><b>${esc(S.eu)}</b></p>`:''}${S.cups?`<p class="mini"><b>${esc(S.cups)}</b></p>`:''}${S.ql?`<p class="mini"><b>${esc(S.ql)}</b></p>`:''}${S.cupNext?`<p class="mini"><b>🎟️ ${esc(S.cupNext)}</b></p>`:''}${S.next?`<p class="mini"><b>${esc(S.next)}</b></p>`:''}${S.money?`<p class="mini"><b>${esc(S.money)}</b></p>`:''}
     <button class="go" data-act="hub">Start season ${CAR.season}</button>`;
   }
   el.innerHTML=h;if(!CS.keepScroll){el.scrollTop=0;$('career').scrollTop=0}CS.keepScroll=false;
@@ -3860,9 +4142,10 @@ $('carIn').addEventListener('click',e=>{const b=e.target.closest('[data-act]');i
   else if(a==='kind'){CS.kind=v;CS.step=v==='manager'?'mcreate':'create';renderCareer()}
   else if(a==='toMcreate'){CS.step='mcreate';renderCareer()}
   else if(a==='adv'){if(CS.advT)stopAdv();else{CS.advT=setInterval(advTick,1000)}CS.keepScroll=true;renderCareer()}
+  else if(a==='cups'){stopAdv();CS.step='cups';renderCareer()}
   else if(a==='eu'){if(CAR.eu){stopAdv();CS.step='eu';renderCareer()}}
   else if(a==='mhl'){if(!nextMatch()){CS.seasonOut=mgrSeasonEnd();CS.step='season';renderCareer();return}if(CAR.hlLeft>0){stopAdv();CS.step='mhlpick';renderCareer()}}
-  else if(a==='msim'){if(!nextMatch()){CS.seasonOut=mgrSeasonEnd();CS.step='season';renderCareer();return}mgrQuick()}
+  else if(a==='msim'){if(!nextMatch()){CS.seasonOut=mgrSeasonEnd();CS.step='season';renderCareer();return}stopAdv();CS.step='mqpick';renderCareer()}
   else if(a==='mxi'){MS.xiSel=null;CS.step='mxi';renderCareer()}
   else if(a==='form'){CAR.form=v;const b=bestXI(CAR.squad,v);CAR.xi=b.xi;CAR.bench=b.bench;saveCar();CS.keepScroll=true;renderCareer()}
   else if(a==='auto'){const b=bestXI(CAR.squad,CAR.form);CAR.xi=b.xi;CAR.bench=b.bench;MS.xiSel=null;saveCar();CS.keepScroll=true;renderCareer()}
@@ -3929,7 +4212,7 @@ function careerAfterStart(){
     G.cm.subMin=minute;if(!G.cm.hl)setTimeout(()=>{if(G.career&&G.state==='play')toast('You’re coming on! '+minute+"' · "+G.lab[0]+' '+G.score[0]+'-'+G.score[1]+' '+G.lab[1],3)},900)}
   else if(!G.cm.hl)setTimeout(()=>{if(G.career)toast('You’re in the starting XI!',2)},900);
   if(G.cm.hl)hlInit();
-  if(G.cm.nm&&G.cm.nm.kind==='eu')setTimeout(()=>{if(G.career)toast(COMPS[CAR.eu.c].ico+' '+G.cm.nm.label,2.6)},1600);
+  if(G.cm.nm&&G.cm.nm.kind!=='lg')setTimeout(()=>{if(G.career)toast(compOf(G.cm.nm).ico+' '+G.cm.nm.label,2.6)},1600);
 }
 function careerFullTime(why){
   if(CAR&&CAR.mode==='manager'){mgrFullTime();return}
@@ -3943,7 +4226,7 @@ function careerFullTime(why){
   let note='';
   if(!C.starter){if(r>=7.5)C.good++;if(C.good>=3||ovr(C)>=78){C.starter=true;note='The manager’s impressed: you’re in the starting XI from now on!'}
     else if(r>=7.5)note=(3-C.good)+' more good game'+(3-C.good>1?'s':'')+' (7.5+) to earn a starting place.'}
-  C.lastR={r,pts,note:[motm?'⭐ Man of the match!':'',ast?'🅰️ '+ast+' assist'+(ast>1?'s':'')+'.':'',eum,note].filter(Boolean).join(' '),txt:`${cm.nm.kind==='eu'?COMPS[C.eu.c].a+': ':''}${f.h} ${hs}-${as} ${f.a}`};
+  C.lastR={r,pts,note:[motm?'⭐ Man of the match!':'',ast?'🅰️ '+ast+' assist'+(ast>1?'s':'')+'.':'',eum,note].filter(Boolean).join(' '),txt:`${cm.nm.kind!=='lg'?compOf(cm.nm).a+': ':''}${f.h} ${hs}-${as} ${f.a}`};
   saveCar();
   G.career=false;
   $('hud').classList.add('hide');$('over').classList.add('hide');
@@ -4028,6 +4311,7 @@ function render(rdt){
     if(G.waveCam&&!G.cine){waveCamView(rdt);hud(rdt);renderer.render(scene,camera);return}
     if(G.ballCam&&!G.cine){ballCamView(rdt);hud(rdt);renderer.render(scene,camera);return}
     if(G.cine){cineCam(rdt);hud(rdt);renderer.render(scene,camera);return}
+    if(G.w){wCam(rdt);hud(rdt);renderer.render(scene,camera);return}
     if(G.mgr){tvCam(rdt);hud(rdt);renderer.render(scene,camera);return}
     const yaw=camYaw(),shake=G.shake>0?G.shake*0.25:0,e=eye(yaw);
     let ey=e.y+(third()?0:Math.sin(human.bob*2)*Math.min(0.05,sp*0.007)-(human.lunge>0?0.45:0));
@@ -4092,7 +4376,7 @@ function frame(now){
   requestAnimationFrame(frame);
   const rdt=Math.min(0.05,(now-last)/1000);last=now;
   musicTick();
-  if(['play','goal','out','foul','cine','pie','invref','party','six','god','cross'].includes(G.state)){const n=G.mgr&&G.state==='play'?(G.mspeed||1):1;for(let i=0;i<n;i++){try{update(rdt*G.ts,rdt)}catch(e){console.error(e)}}}
+  if(['play','goal','out','foul','cine','pie','invref','party','six','god','cross','watch'].includes(G.state)){const n=G.mgr&&G.state==='play'?(G.mspeed||1):1;for(let i=0;i<n;i++){try{update(rdt*G.ts,rdt)}catch(e){console.error(e)}}}
   render(rdt);
 }
 drawBoard('KICK OFF');
@@ -4116,7 +4400,7 @@ function toggleMusic(){set.music=set.music==='off'?'on':'off';try{localStorage.s
   $('musBtn').textContent='Music: '+(set.music==='off'?'Off':'On');for(const b of $('musSeg').children)b.classList.toggle('sel',b.dataset.v===set.music);if(G.state!=='menu')toast('Music '+(set.music==='off'?'off':'on'),0.8)}
 $('musBtn').onclick=toggleMusic;$('musBtn').textContent='Music: '+(set.music==='off'?'Off':'On');
 $('resume').onclick=resume;$('restart').onclick=()=>G.mode==='practice'?startPractice(G.pkind):G.career?startCareerMatch():startMatch();$('again').onclick=startMatch;
-$('quit').onclick=$('menuBtn').onclick=()=>{G.mgr=false;$('mgrBar').classList.remove('on');$('subs').classList.add('hide');G.hl=null;$('hlCard').classList.remove('on');clearTimeout(G.hlTimer);['pause','over'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.add('hide');$('touch').classList.add('hide');G.state='menu';
+$('quit').onclick=$('menuBtn').onclick=()=>{G.mgr=false;if(G.w){G.w=null;G.wc=null;$('wBar').classList.remove('on')}$('mgrBar').classList.remove('on');$('subs').classList.add('hide');G.hl=null;$('hlCard').classList.remove('on');clearTimeout(G.hlTimer);['pause','over'].forEach(i=>$(i).classList.add('hide'));$('hud').classList.add('hide');$('touch').classList.add('hide');G.state='menu';
   if(G.career){G.career=false;$('career').classList.remove('hide');CS.step='hub';renderCareer();return}showMenu()};
 $('play').onclick=()=>startMatch();
 function setView(v){set.view=v;try{localStorage.setItem('fpf-pro-set',JSON.stringify(set))}catch(e){}
